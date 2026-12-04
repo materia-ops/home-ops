@@ -23,6 +23,7 @@ spec:
         enabled: true
         storageClassName: ceph-block
         size: 50Gi
+      retentionMaxDiskUsagePercent: 80
       retentionPeriod: 90d
       route:
         enabled: true
