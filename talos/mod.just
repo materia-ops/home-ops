@@ -30,10 +30,7 @@ reboot-node node:
 [doc('Render Talos config for a node')]
 render-config node:
     schematic="$(just talos schematic-id "{{ node }}")"
-    role="$(just talos node-role "{{ node }}")"
-    talosctl machineconfig patch <(just template "{{ source_directory() }}/cluster.yaml.j2" -D "schematic=${schematic}") \
-        -p @<(just template "{{ source_directory() }}/${role}.yaml.j2") \
-        -p @<(just template "{{ source_directory() }}/nodes/${role}/{{ node }}.yaml.j2" -D "schematic=${schematic}")
+    just talos compose "{{ node }}" "${schematic}" template
 
 [confirm('Reset node ' + node + ' [y|N] ?')]
 [doc('Reset a node')]
@@ -54,6 +51,41 @@ upgrade-k8s version:
 [doc('Upgrade Talos version on a node')]
 upgrade-node node *args:
     talosctl -n "{{ node }}" upgrade -i "$(just talos machine-image "{{ node }}")" -m powercycle --timeout=10m {{ args }}
+
+[doc('Validate every node config, rendered with throwaway secrets instead of 1Password')]
+validate:
+    export TALOS_THROWAWAY_SECRETS="$(mktemp)"
+    trap 'rm -f "${TALOS_THROWAWAY_SECRETS}" "${TALOS_THROWAWAY_SECRETS}.config"' EXIT
+    talosctl gen secrets -o - | yq '[
+        [.certs.k8saggregator.crt, "CLUSTER_AGGREGATORCA_CRT"],
+        [.certs.k8saggregator.key, "CLUSTER_AGGREGATORCA_KEY"],
+        [.certs.k8s.crt, "CLUSTER_CA_CRT"],
+        [.certs.k8s.key, "CLUSTER_CA_KEY"],
+        [.certs.etcd.crt, "CLUSTER_ETCD_CA_CRT"],
+        [.certs.etcd.key, "CLUSTER_ETCD_CA_KEY"],
+        [.cluster.id, "CLUSTER_ID"],
+        [.cluster.secret, "CLUSTER_SECRET"],
+        [.secrets.secretboxencryptionsecret, "CLUSTER_SECRETBOXENCRYPTIONSECRET_KEY3"],
+        [.certs.k8sserviceaccount.key, "CLUSTER_SERVICEACCOUNT_KEY"],
+        [.secrets.bootstraptoken, "CLUSTER_TOKEN"],
+        [.certs.os.crt, "MACHINE_CA_CRT"],
+        [.certs.os.key, "MACHINE_CA_KEY"],
+        [.trustdinfo.token, "MACHINE_TOKEN"]
+    ] | map({"key": .[1], "value": .[0]}) | from_entries' > "${TALOS_THROWAWAY_SECRETS}"
+    for file in "{{ source_directory() }}"/nodes/*/*.yaml.j2; do
+        [[ "${file}" == *.schematic.yaml.j2 ]] && continue
+        node="$(basename "${file}" .yaml.j2)"
+        just talos compose "${node}" validate "talos template-throwaway" > "${TALOS_THROWAWAY_SECRETS}.config"
+        talosctl validate --strict --mode metal --config "${TALOS_THROWAWAY_SECRETS}.config" > /dev/null
+        echo "${node}: valid"
+    done
+
+[private]
+compose node schematic templater:
+    role="$(just talos node-role "{{ node }}")"
+    talosctl machineconfig patch <(just {{ templater }} "{{ source_directory() }}/cluster.yaml.j2" -D "schematic={{ schematic }}") \
+        -p @<(just {{ templater }} "{{ source_directory() }}/${role}.yaml.j2") \
+        -p @<(just {{ templater }} "{{ source_directory() }}/nodes/${role}/{{ node }}.yaml.j2" -D "schematic={{ schematic }}")
 
 [private]
 machine-image node:
@@ -80,3 +112,12 @@ schematic-id node iso="false":
     node_file="{{ source_directory() }}/nodes/$(just talos node-role "{{ node }}")/{{ node }}.yaml.j2"
     node_ip="$(grep -m1 '^# talos:node-ip=' "${node_file}" | cut -d= -f2 || true)"
     curl -sX POST --data-binary @<(just template "$(just talos schematic-file "{{ node }}")" -D "iso={{ iso }}" -D "node_ip=${node_ip}") "https://factory.talos.dev/schematics" | jq -r '.id'
+
+[private]
+template-throwaway file *args:
+    rendered="$(minijinja-cli "{{ file }}" {{ args }} | sed -E "s|ref\+op://kubernetes/talos/([A-Z0-9_]+)|ref+file://${TALOS_THROWAWAY_SECRETS}#/\1|g")"
+    if grep -q 'ref+op://' <<< "${rendered}"; then
+        echo "{{ file }}: a 1Password reference has no throwaway value in 'just talos validate'" >&2
+        exit 1
+    fi
+    vals eval -f - <<< "${rendered}"

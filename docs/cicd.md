@@ -446,6 +446,19 @@ offline. Re-record a fixture with the command in the test module's docstring aft
 deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH tree in
 a temp directory, and the api-version-drift tests a small index and manifest tree.
 
+### `talos.yaml` — validate the Talos machine configs
+
+On PRs that touch `talos/**`, the render recipes or the pinned tool versions, runs
+`just talos validate`: every node's config is rendered through the same layers as
+`just talos render-config` and checked with `talosctl validate --strict --mode metal`.
+It needs no 1Password access. The recipe generates a throwaway secrets bundle with
+`talosctl gen secrets` and substitutes it for the `ref+op://kubernetes/talos/...`
+references, and the schematic ID is a placeholder, so nothing is sent to the Image
+Factory. It catches template errors, unknown document kinds and fields, and a new secret
+reference that has no throwaway value yet; it cannot tell whether a config is right for
+the cluster. Because the pinned `talosctl` does the checking, a Talos version bump PR
+validates the templates against the new release.
+
 ### `zizmor.yaml` — workflow security lint
 
 Runs zizmor on pushes to `main` and PRs that

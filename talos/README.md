@@ -76,6 +76,7 @@ string and the args are silently left out, as they are when it is omitted.
 ## Common tasks
 
 ```sh
+just talos validate                      # check every node's config with throwaway secrets (no 1Password)
 just talos render-config <node>          # render a node's full machine config to stdout
 just talos apply-node <node>             # render and apply (talosctl apply-config)
 just talos apply-node <node> --dry-run   # show what would change, apply nothing
@@ -87,3 +88,8 @@ just talos download-image <node> <version> true   # same, with the baremetal bon
 
 Verify a refactor of these templates by diffing rendered output before and after, then confirming
 `just talos apply-node <node> --dry-run` reports no changes on every node.
+
+`just talos validate` is the same check CI runs on pull requests: it renders each node through the
+layers above with a throwaway `talosctl gen secrets` bundle in place of 1Password and a placeholder
+schematic ID, then runs `talosctl validate --strict --mode metal`. A new `ref+op://` field needs a
+matching entry in the recipe's map, or the recipe fails.
