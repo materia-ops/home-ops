@@ -12,3 +12,4 @@ spec:
   values:
     crds:
       create: true
+    replicaCount: 2
