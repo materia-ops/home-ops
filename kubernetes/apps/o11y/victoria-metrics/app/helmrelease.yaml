@@ -189,6 +189,23 @@ spec:
               regex: "extensions_talos_dev_.+"
             - action: labeldrop
               regex: "node_kubernetes_io_.+"
+    kubeApiServer:
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              metricRelabelConfigs:
+                - action: drop
+                  regex: '(etcd_request|apiserver_request_slo|apiserver_request_sli|apiserver_request)_duration_seconds_bucket;(0\.15|0\.2|0\.3|0\.35|0\.4|0\.45|0\.6|0\.7|0\.8|0\.9|1\.25|1\.5|1\.75|2|3|3\.5|4|4\.5|6|7|8|9|15|20|40|45|50)(\.0)?'
+                  sourceLabels: [__name__, le]
+                - action: drop
+                  regex: "(apiserver_request_body_size_bytes|apiserver_response_sizes|apiserver_storage_list_duration_seconds|apiserver_watch_cache_initialization_duration_seconds|apiserver_watch_cache_read_wait_seconds|apiserver_watch_events_dispatch_duration_seconds|apiserver_watch_events_sizes|apiserver_watch_list_duration_seconds|etcd_request_duration_seconds)_(bucket|count|sum)"
+                  sourceLabels: [__name__]
+              port: https
+              scheme: https
+              tlsConfig:
+                caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                serverName: kubernetes
     kubeControllerManager:
       vmScrape:
         spec:
@@ -291,7 +308,7 @@ spec:
             cpu: 150m
             memory: 1Gi
           limits:
-            memory: 3Gi
+            memory: 4Gi
         retentionPeriod: 90d
         # 90d retention holds 4 monthly partitions at peak (~39G) + ~10G indexdb;
         # 50Gi breached the 20%-free merge headroom VM needs (DiskRunsOutOfSpace 2026-08).
