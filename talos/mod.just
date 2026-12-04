@@ -54,8 +54,11 @@ upgrade-node node *args:
 
 [doc('Validate every node config, rendered with throwaway secrets instead of 1Password')]
 validate:
-    export TALOS_THROWAWAY_SECRETS="$(mktemp)"
+    TALOS_THROWAWAY_SECRETS="$(mktemp)"
+    export TALOS_THROWAWAY_SECRETS
     trap 'rm -f "${TALOS_THROWAWAY_SECRETS}" "${TALOS_THROWAWAY_SECRETS}.config"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
     talosctl gen secrets -o - | yq '[
         [.certs.k8saggregator.crt, "CLUSTER_AGGREGATORCA_CRT"],
         [.certs.k8saggregator.key, "CLUSTER_AGGREGATORCA_KEY"],
@@ -75,6 +78,9 @@ validate:
     for file in "{{ source_directory() }}"/nodes/*/*.yaml.j2; do
         [[ "${file}" == *.schematic.yaml.j2 ]] && continue
         node="$(basename "${file}" .yaml.j2)"
+        schematic="$(just talos schematic-file "${node}")"
+        minijinja-cli "${schematic}" -D "iso=false" -D "node_ip=192.0.2.1" > /dev/null
+        minijinja-cli "${schematic}" -D "iso=true" -D "node_ip=192.0.2.1" > /dev/null
         just talos compose "${node}" validate "talos template-throwaway" > "${TALOS_THROWAWAY_SECRETS}.config"
         talosctl validate --strict --mode metal --config "${TALOS_THROWAWAY_SECRETS}.config" > /dev/null
         echo "${node}: valid"
@@ -116,8 +122,8 @@ schematic-id node iso="false":
 [private]
 template-throwaway file *args:
     rendered="$(minijinja-cli "{{ file }}" {{ args }} | sed -E "s|ref\+op://kubernetes/talos/([A-Z0-9_]+)|ref+file://${TALOS_THROWAWAY_SECRETS}#/\1|g")"
-    if grep -q 'ref+op://' <<< "${rendered}"; then
-        echo "{{ file }}: a 1Password reference has no throwaway value in 'just talos validate'" >&2
+    if grep -oE 'ref\+[a-z0-9]+://[^[:space:]]+' <<< "${rendered}" | grep -qvF "ref+file://${TALOS_THROWAWAY_SECRETS}#/"; then
+        echo "{{ file }}: a vals reference has no throwaway value in 'just talos validate'" >&2
         exit 1
     fi
     vals eval -f - <<< "${rendered}"

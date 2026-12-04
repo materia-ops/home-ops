@@ -91,5 +91,6 @@ Verify a refactor of these templates by diffing rendered output before and after
 
 `just talos validate` is the same check CI runs on pull requests: it renders each node through the
 layers above with a throwaway `talosctl gen secrets` bundle in place of 1Password and a placeholder
-schematic ID, then runs `talosctl validate --strict --mode metal`. A new `ref+op://` field needs a
-matching entry in the recipe's map, or the recipe fails.
+schematic ID, then runs `talosctl validate --strict --mode metal`. It also renders the schematic
+templates, for template errors only. A new `ref+op://` field needs a matching entry in the recipe's
+map, or the recipe fails.
