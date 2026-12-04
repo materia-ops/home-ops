@@ -29,7 +29,8 @@ reboot-node node:
 
 [doc('Render Talos config for a node')]
 render-config node:
-    just talos compose "{{ node }}" "$(just talos schematic-id "{{ node }}")" template
+    schematic="$(just talos schematic-id "{{ node }}")"
+    just talos compose "{{ node }}" "${schematic}" template
 
 [confirm('Reset node ' + node + ' [y|N] ?')]
 [doc('Reset a node')]
