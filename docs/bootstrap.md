@@ -154,7 +154,10 @@ shell's own.
 The moment the `FluxInstance` is ready, Flux clones `main`, applies
 [`kubernetes/flux/cluster/ks.yaml`](../kubernetes/flux/cluster/ks.yaml), and reconciles
 everything under `kubernetes/apps/` — including the eight bootstrap releases, which it
-adopts cleanly because helmfile installed them from the very same values. Stateful apps
+adopts cleanly because helmfile installed them from the very same values. Cilium is the
+one exception: bootstrap installs it without Hubble relay, which cannot become ready until
+CoreDNS exists, and Flux turns relay on. Re-running the `apps` stage on a live cluster
+therefore removes relay until helm-controller next reconciles the release. Stateful apps
 with the `kopiur/backup` component have their PVC populated by a kopiur `Restore` as it is
 provisioned, so **application data restores automatically from the Kopia repository on the
 NAS** during a rebuild.

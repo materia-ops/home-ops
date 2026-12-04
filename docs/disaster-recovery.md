@@ -105,7 +105,8 @@ Full detail per stage in [bootstrap.md](./bootstrap.md#stage-1--just-bootstrap-c
 
 The moment the `FluxInstance` is ready, Flux clones `main` and reconciles everything
 under `kubernetes/apps/` — adopting the eight bootstrap releases cleanly, since
-helmfile installed them from the same values Flux uses. Expect 10–20 minutes of churn
+helmfile installed them from the same values Flux uses (Cilium aside: bootstrap leaves
+Hubble relay off and Flux enables it). Expect 10–20 minutes of churn
 while the dependency ordering works itself out; transient `dependency not ready`
 messages are normal. To nudge it (or after fixing something):
 
