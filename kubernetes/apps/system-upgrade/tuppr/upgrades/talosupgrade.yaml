@@ -36,4 +36,4 @@ spec:
         - name: alertgroup
           value: tuppr.*
           matchType: "!~"
-      maxDuration: 1h
+      maxDuration: 2h
