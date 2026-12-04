@@ -11,7 +11,8 @@ its own chart versions or values; every release's chart URL, version, and values
 read at runtime from the _same_ files Flux reconciles later
 (`kubernetes/apps/<ns>/<app>/app/ocirepository.yaml` + `helmrelease.yaml`, via
 [`bootstrap/helmfile/templates/`](../bootstrap/helmfile/templates)). When Flux takes
-over it adopts identical releases — zero drift, nothing to keep in sync.
+over it adopts identical releases — zero drift, nothing to keep in sync. The one
+exception is Cilium's Hubble relay, which bootstrap leaves off (see Stage 2).
 
 Secrets follow the same rule: nothing secret is stored in `bootstrap/`. Manifests
 contain `ref+op://` references that [`vals`](https://github.com/helmfile/vals) resolves
