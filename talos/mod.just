@@ -122,7 +122,7 @@ schematic-id node iso="false":
 [private]
 template-throwaway file *args:
     rendered="$(minijinja-cli "{{ file }}" {{ args }} | sed -E "s|ref\+op://kubernetes/talos/([A-Z0-9_]+)|ref+file://${TALOS_THROWAWAY_SECRETS}#/\1|g")"
-    if grep -oE 'ref\+[a-z0-9]+://[^[:space:]]+' <<< "${rendered}" | grep -qvF "ref+file://${TALOS_THROWAWAY_SECRETS}#/"; then
+    if grep -oiE 'ref\+[a-z0-9]+://[^[:space:]+]+' <<< "${rendered}" | grep -qvF "ref+file://${TALOS_THROWAWAY_SECRETS}#/"; then
         echo "{{ file }}: a vals reference has no throwaway value in 'just talos validate'" >&2
         exit 1
     fi
