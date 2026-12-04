@@ -9,3 +9,7 @@ spec:
     kind: OCIRepository
     name: prometheus-operator-crds
   interval: 1h
+  values:
+    crds:
+      annotations:
+        helm.sh/resource-policy: keep
