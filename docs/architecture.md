@@ -180,7 +180,7 @@ flowchart TD
 | Layer           | Choice        | Notes                                                                                                  |
 | :-------------- | :------------ | :----------------------------------------------------------------------------------------------------- |
 | OS              | Talos Linux   | Immutable, API-managed, no SSH; config templated with minijinja + vals                                 |
-| Kubernetes      | Talos-managed | `HPAScaleToZero` feature gate, topology-spread defaults in the scheduler                               |
+| Kubernetes      | Talos-managed | Topology-spread defaults in the scheduler                                                              |
 | CNI             | Cilium        | kube-proxy replacement, BGP control plane (L2 announcements disabled)                                  |
 | Runtime tuning  |               | BBR congestion control, jumbo frames end-to-end, `nvme_tcp`/`vfio` modules, 5-minute hardware watchdog |
 | Registry mirror | Spegel        | Node-to-node P2P image caching — pulls survive registry outages                                        |
