@@ -203,13 +203,12 @@ spec:
     kubelet:
       vmScrape:
         spec:
-          metricRelabelConfigs:
-            - action: labeldrop
-              regex: "feature_node_kubernetes_io_.+"
-            - action: labeldrop
-              regex: "extensions_talos_dev_.+"
-            - action: labeldrop
-              regex: "node_kubernetes_io_.+"
+          relabelConfigs:
+            - sourceLabels:
+                - __metrics_path__
+              targetLabel: metrics_path
+            - replacement: kubelet
+              targetLabel: job
     kubeApiServer:
       vmScrape:
         spec:
