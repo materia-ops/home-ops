@@ -130,7 +130,7 @@ Defence in depth, roughly outermost-in:
 Vertical headroom is the primary axis (32 GB/node, NVMe-backed everything); the
 automation in place:
 
-- **Scale-to-zero** — the `zeroscaler` component (HPA + `HPAScaleToZero` feature gate)
+- **Scale-to-zero** — the `zeroscaler` component (an HPA with `minReplicas: 0`)
   parks NFS-dependent workloads at 0 replicas while the `nfs_probe` blackbox probe fails
   and restores them to 1 when it recovers; idleness plays no part. prometheus-adapter
   serves the probe result as an external metric.
