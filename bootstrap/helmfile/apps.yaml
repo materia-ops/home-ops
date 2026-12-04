@@ -47,6 +47,9 @@ releases:
         events:
           - postsync
         showlogs: true
+    set:
+      - name: hubble.relay.enabled
+        value: false
 
   - name: coredns
     namespace: kube-system
