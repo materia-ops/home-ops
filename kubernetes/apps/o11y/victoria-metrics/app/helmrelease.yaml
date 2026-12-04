@@ -300,6 +300,7 @@ spec:
       spec:
         extraArgs:
           maxLabelsPerTimeseries: "100"
+          memory.allowedBytes: 1843MiB
           search.maxConcurrentRequests: "8"
           search.maxQueueDuration: "30s"
           search.maxMemoryPerQuery: "300MB"
