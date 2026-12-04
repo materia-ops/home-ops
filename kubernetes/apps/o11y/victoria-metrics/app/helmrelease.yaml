@@ -148,6 +148,27 @@ spec:
                   storage: 1Gi
       useManagedConfig: true
     defaultDashboards:
+      dashboards:
+        k8s-resources-multicluster:
+          enabled: false
+        k8s-resources-windows-cluster:
+          enabled: false
+        k8s-resources-windows-namespace:
+          enabled: false
+        k8s-resources-windows-pod:
+          enabled: false
+        k8s-windows-cluster-rsrc-use:
+          enabled: false
+        k8s-windows-node-rsrc-use:
+          enabled: false
+        nodes-aix:
+          enabled: false
+        nodes-darwin:
+          enabled: false
+        prometheus:
+          enabled: false
+        prometheus-remote-write:
+          enabled: false
       grafanaOperator:
         enabled: true
         spec:
@@ -252,6 +273,15 @@ spec:
         additionalScrapeConfigs:
           name: victoriametrics-notifiarr-scrape-secret
           key: notifiarr.yaml
+        affinity:
+          podAntiAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                podAffinityTerm:
+                  labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: vmsingle
+                  topologyKey: kubernetes.io/hostname
         extraArgs:
           promscrape.dropOriginalLabels: "true"
           promscrape.maxScrapeSize: 50MiB
