@@ -29,7 +29,7 @@ spec:
             nameOverride: authserver
             image: &image
               repository: ghcr.io/materia-ops/azerothcore-wotlk-playerbots
-              tag: 1.9.13@sha256:43a5a641d99fd8cd33ee3bf90b956cfe16a64ebc1f45e5fe57008c3abe1584dd
+              tag: 1.9.14@sha256:aaf853caef87929a8f03902fb0fc574ea92017c59864ed18a86cb9f27f055129
             # Image CMD is worldserver; same image runs both servers.
             command: ["authserver"]
             env:
