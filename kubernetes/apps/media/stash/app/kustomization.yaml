@@ -2,6 +2,17 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+patches:
+  - patch: |
+      - op: add
+        path: /spec/files
+        value:
+          ignoreRules:
+            - /cache/
+            - /generated/
+            - /lost+found
+    target:
+      kind: SnapshotPolicy
 resources:
   - ./helmrelease.yaml
   - ./ocirepository.yaml
