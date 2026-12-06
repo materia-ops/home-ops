@@ -89,7 +89,7 @@ jobs:
 
       - name: Load Secrets
         id: load-secrets
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: 2.43.0
         env:
@@ -259,7 +259,7 @@ jobs:
       - name: Load the Pushover secrets
         if: failure() && github.event_name != 'pull_request_target'
         id: pushover
-        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
         with:
           version: 2.43.0
         env:
