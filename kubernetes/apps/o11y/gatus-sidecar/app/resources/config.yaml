@@ -122,6 +122,24 @@ endpoints:
     interval: 15m
     conditions:
       - "[STATUS] == 200"
+  - name: garage-sso-guard
+    group: security
+    url: https://garage.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: kopia-sso-guard
+    group: security
+    url: https://kopia.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
   # raidscope's OIDC is app-level and silently off when a required OIDC_*
   # variable is missing: unauthenticated, / answers 401 or 307, never 200.
   - name: raidscope-sso-guard
