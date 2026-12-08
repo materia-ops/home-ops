@@ -31,4 +31,5 @@ spec:
               has not been Ready for an hour; its copy in 1Password is stale. 400s from connect-api
               on the item mean Connect's cache is behind
           labels:
+            depends_on: internet
             severity: warning
