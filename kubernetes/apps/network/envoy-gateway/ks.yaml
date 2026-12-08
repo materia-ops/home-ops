@@ -45,6 +45,8 @@ kind: Kustomization
 metadata:
   name: envoy-external-services
 spec:
+  components:
+    - ../../../../components/authentik-forward-auth
   dependsOn:
     - name: certificates-import
       namespace: network
@@ -52,6 +54,10 @@ spec:
       namespace: network
   interval: 1h
   path: ./kubernetes/apps/network/envoy-gateway/external-services
+  postBuild:
+    substitute:
+      APP: garage
+      APP_ROUTE: external-service-httproute-garage
   prune: true
   sourceRef:
     kind: GitRepository
