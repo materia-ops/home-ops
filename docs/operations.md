@@ -158,6 +158,10 @@ For routine changes the PR checks are the checklist. For **significant** changes
 - [ ] New namespace behind forward-auth? Authentik ReferenceGrant/SecurityPolicy updated
       (the app fails closed with a 500 otherwise)
 - [ ] Renovate majors: upstream changelog read, values schema changes accounted for
+- [ ] Envoy Gateway bump? Read `DefaultEnvoyProxyImage` (`api/v1alpha1/shared_types.go`)
+      at the new tag and the Envoy changelogs for ecdh, pqc and quic entries; after
+      reconcile each gateway must still negotiate X25519MLKEM768 (OpenSSL 3.5+:
+      `openssl s_client -connect <gateway>:443 -groups X25519MLKEM768 -brief`)
 - [ ] Networking/VLAN changes: switch ports stay trunked (native 20, tagged 70/90)
 
 **After merge**
