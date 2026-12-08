@@ -23,6 +23,9 @@ spec:
             - receiver: blackhole
               matchers:
                 - alertname = InfoInhibitor
+            - receiver: blackhole
+              matchers:
+                - alertname =~ "TlsKeyExchangeNotPostQuantum|TlsKeyExchangeProbeFailed"
             # Only deliverable once the WAN is back; don't re-send through a long outage.
             - receiver: pushover
               matchers:

@@ -41,3 +41,57 @@ spec:
     - targetLabel: job
       replacement: nfs_probe
       action: replace
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/probe_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: lan-tls-kex
+spec:
+  module: tls_kex
+  prober:
+    url: blackbox-exporter-lan.o11y.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      static:
+        - auth.materia.wtf:443
+  metricRelabelings:
+    - targetLabel: job
+      replacement: tls-kex
+      action: replace
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/probe_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: lan-tls-kex-envoy-internal
+spec:
+  module: tls_kex_envoy_internal
+  prober:
+    url: blackbox-exporter-lan.o11y.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      static:
+        - envoy-internal.network.svc.cluster.local:443
+  metricRelabelings:
+    - targetLabel: job
+      replacement: tls-kex
+      action: replace
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/probe_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: lan-tls-kex-kube-api
+spec:
+  module: tls_kex_kube_api
+  prober:
+    url: blackbox-exporter-lan.o11y.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      static:
+        - matalos.internal:6443
+  metricRelabelings:
+    - targetLabel: job
+      replacement: tls-kex
+      action: replace
