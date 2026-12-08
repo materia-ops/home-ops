@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: envoy-gateway-rules
+spec:
+  groups:
+    - name: envoy-gateway.rules
+      rules:
+        - alert: EnvoyXdsUpdateRejected
+          expr: |-
+            sum by (namespace, pod, xds) (
+                label_replace(increase(envoy_listener_manager_lds_update_rejected[30m]), "xds", "lds", "", "")
+              or label_replace(increase(envoy_cluster_manager_cds_update_rejected[30m]), "xds", "cds", "", "")
+              or label_replace(increase(envoy_http_rds_update_rejected[30m]), "xds", "rds", "", "")
+              or label_replace(increase(envoy_sds_update_rejected[30m]), "xds", "sds", "", "")
+              or label_replace(increase(envoy_cluster_update_rejected[30m]), "xds", "eds", "", "")
+            ) > 0
+          for: 5m
+          annotations:
+            summary: >-
+              {{ $labels.pod }} rejected an xDS update ({{ $labels.xds }}); a restarting proxy will fail to load it
+          labels:
+            severity: critical
