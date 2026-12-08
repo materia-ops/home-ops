@@ -156,7 +156,7 @@ For routine changes the PR checks are the checklist. For **significant** changes
 - [ ] DB migration in the release? Plan is roll-forward; don't merge right before
       walking away
 - [ ] New namespace behind forward-auth? Authentik ReferenceGrant/SecurityPolicy updated
-      (fails open otherwise)
+      (the app fails closed with a 500 otherwise)
 - [ ] Renovate majors: upstream changelog read, values schema changes accounted for
 - [ ] Networking/VLAN changes: switch ports stay trunked (native 20, tagged 70/90)
 
