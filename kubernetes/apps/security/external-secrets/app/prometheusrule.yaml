@@ -21,3 +21,15 @@ spec:
               field names it reads
           labels:
             severity: warning
+        - alert: PushSecretNotReady
+          expr: |-
+            pushsecret_status_condition{condition="Ready", status="False"} == 1
+          for: 1h
+          annotations:
+            summary: >-
+              PushSecret {{ or $labels.exported_namespace $labels.namespace }}/{{ $labels.name }}
+              has not been Ready for an hour; its copy in 1Password is stale. 400s from connect-api
+              on the item mean Connect's cache is behind
+          labels:
+            depends_on: internet
+            severity: warning
