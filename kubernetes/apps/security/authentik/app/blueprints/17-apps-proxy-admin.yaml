@@ -251,3 +251,36 @@ entries:
       group: !Find [authentik_core.group, [name, "infra"]]
     attrs:
       order: 0
+
+  - id: provider_kopia
+    model: authentik_providers_proxy.proxyprovider
+    identifiers:
+      name: kopia
+    attrs:
+      mode: forward_single
+      external_host: https://kopia.materia.wtf
+      authorization_flow:
+        !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "proxy-outpost-reduced"]]
+
+  - id: app_kopia
+    model: authentik_core.application
+    identifiers:
+      slug: kopia
+    attrs:
+      name: Kopia
+      provider: !KeyOf provider_kopia
+      group: infra
+      meta_launch_url: https://kopia.materia.wtf
+      meta_description: Backup browser
+      open_in_new_tab: true
+
+  - id: policy_binding_kopia
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf app_kopia
+      group: !Find [authentik_core.group, [name, "infra"]]
+    attrs:
+      order: 0

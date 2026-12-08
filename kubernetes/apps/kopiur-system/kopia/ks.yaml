@@ -6,6 +6,7 @@ metadata:
   name: kopia
 spec:
   components:
+    - ../../../../components/authentik-forward-auth
     - ../../../../components/zeroscaler
   interval: 1h
   path: ./kubernetes/apps/kopiur-system/kopia/app

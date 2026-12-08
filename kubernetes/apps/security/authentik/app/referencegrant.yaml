@@ -24,6 +24,8 @@ spec:
     - <<: *policy
       namespace: games
     - <<: *policy
+      namespace: kopiur-system
+    - <<: *policy
       namespace: media
     - <<: *policy
       namespace: network
@@ -58,6 +60,8 @@ spec:
       namespace: flux-system
     - <<: *route
       namespace: games
+    - <<: *route
+      namespace: kopiur-system
     - <<: *route
       namespace: media
     - <<: *route
