@@ -49,12 +49,6 @@ spec:
           timeout: 5s
           tcp:
             preferred_ip_protocol: ip4
-        tls_kex:
-          prober: tcp
-          timeout: 5s
-          tcp:
-            preferred_ip_protocol: ip4
-            tls: true
     serviceMonitor:
       enabled: true
       selfMonitor:
