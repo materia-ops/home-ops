@@ -23,6 +23,7 @@ spec:
   interval: 1h
   path: ./kubernetes/apps/security/onepassword-connect/app
   prune: true
+  retryInterval: 1m
   sourceRef:
     kind: GitRepository
     name: flux-system
