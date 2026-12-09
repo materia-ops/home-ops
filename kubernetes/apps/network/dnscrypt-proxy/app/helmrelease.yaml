@@ -35,7 +35,7 @@ spec:
             nameOverride: *app
             image:
               repository: ghcr.io/klutchell/dnscrypt-proxy
-              tag: 2.1.21@sha256:058435a8cb813840954b21417dfe26eb707d01f455fd599ef1e24d67a217b3ed
+              tag: 2.1.21@sha256:e8e9b8a07cad4ff645d1e56154d962b587044b900411794cad38e29f1fc32a25
             probes:
               liveness: &dnscrypt-probes
                 enabled: true
