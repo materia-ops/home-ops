@@ -52,6 +52,14 @@ spec:
             tls: true
             tls_config:
               server_name: status.materia.wtf
+        tls_kex_envoy_plex:
+          prober: tcp
+          timeout: 5s
+          tcp:
+            preferred_ip_protocol: ip4
+            tls: true
+            tls_config:
+              server_name: plex.materia.wtf
         tls_kex_kube_api:
           prober: tcp
           timeout: 5s

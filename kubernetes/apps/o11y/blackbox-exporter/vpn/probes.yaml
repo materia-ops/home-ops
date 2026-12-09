@@ -34,21 +34,3 @@ spec:
     - targetLabel: service
       replacement: blackbox-exporter-vpn
       action: replace
----
-# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/probe_v1.json
-apiVersion: monitoring.coreos.com/v1
-kind: Probe
-metadata:
-  name: vpn-tls-kex
-spec:
-  module: tls_kex
-  prober:
-    url: blackbox-exporter-vpn.o11y.svc.cluster.local:9115
-  targets:
-    staticConfig:
-      static:
-        - plex.materia.wtf:32400
-  metricRelabelings:
-    - targetLabel: job
-      replacement: tls-kex
-      action: replace

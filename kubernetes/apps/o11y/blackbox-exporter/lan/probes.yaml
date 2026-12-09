@@ -82,6 +82,24 @@ spec:
 apiVersion: monitoring.coreos.com/v1
 kind: Probe
 metadata:
+  name: lan-tls-kex-envoy-plex
+spec:
+  module: tls_kex_envoy_plex
+  prober:
+    url: blackbox-exporter-lan.o11y.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      static:
+        - envoy-plex.network.svc.cluster.local:32400
+  metricRelabelings:
+    - targetLabel: job
+      replacement: tls-kex
+      action: replace
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/probe_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
   name: lan-tls-kex-kube-api
 spec:
   module: tls_kex_kube_api
