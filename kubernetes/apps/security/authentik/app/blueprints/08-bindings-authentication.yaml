@@ -172,7 +172,7 @@ entries:
 
   # --- materia-source-authentication ---
   # Social sign-in gets the main flow's checks minus identification and password,
-  # which the source provider replaces. Keep the two flows in step.
+  # which the source provider replaces. Keep the two flows in step, bar the MFA stage.
   - id: binding_source_auth_deny
     model: authentik_flows.flowstagebinding
     identifiers:
@@ -234,15 +234,26 @@ entries:
       order: 1
       failure_result: false
 
+  # Unlike the main flow's MFA stage this one denies a user with no device: nothing
+  # precedes it but the source identity, which must not be enough to enrol a factor.
+  # Defined here, not in 07-stages.yaml, so this file never applies before it exists.
+  - id: stage_source_mfa_validate
+    model: authentik_stages_authenticator_validate.authenticatorvalidatestage
+    identifiers:
+      name: materia-source-mfa-validation
+    attrs:
+      device_classes:
+        - static
+        - totp
+        - webauthn
+      not_configured_action: deny
+      webauthn_user_verification: preferred
+
   - id: binding_source_auth_mfa
     model: authentik_flows.flowstagebinding
     identifiers:
       target: !Find [authentik_flows.flow, [slug, "materia-source-authentication"]]
-      stage:
-        !Find [
-          authentik_stages_authenticator_validate.authenticatorvalidatestage,
-          [name, "materia-authentication-mfa-validation"],
-        ]
+      stage: !KeyOf stage_source_mfa_validate
     attrs:
       order: 40
       policy_engine_mode: all
