@@ -212,6 +212,19 @@ spec:
               targetLabel: metrics_path
             - replacement: kubelet
               targetLabel: job
+      vmScrapes:
+        cadvisor:
+          spec:
+            metricRelabelConfigs:
+              - action: labeldrop
+                regex: (uid)
+              - action: labeldrop
+                regex: (id|name)
+              - action: drop
+                regex: (rest_client_request_duration_seconds_bucket|rest_client_request_duration_seconds_sum|rest_client_request_duration_seconds_count)
+                source_labels: [__name__]
+              - action: drop
+                if: '{__name__=~"container_network_.+", interface!~"eth0|net[0-9]+"}'
     kubeApiServer:
       vmScrape:
         spec:

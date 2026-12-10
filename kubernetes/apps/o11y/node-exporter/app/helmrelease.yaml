@@ -15,6 +15,8 @@ spec:
       - --collector.ethtool
       - --collector.ethtool.device-include=^enp[34]s0$
       - --collector.ethtool.metrics-include=^(rx_flow_control_xo(n|ff)|tx_flow_control_xo(n|ff)|rx_missed_errors|rx_no_buffer_count|rx_queue_[0-9]+_(packets|drops)|rx_lpi_counter|tx_lpi_counter)$
+      - --collector.netclass.ignored-devices=^lxc
+      - --collector.netdev.device-exclude=^lxc
     fullnameOverride: node-exporter
     prometheus:
       monitor:
