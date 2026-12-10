@@ -429,7 +429,7 @@ entries:
       create_users_as_inactive: false
       user_creation_mode: never_create
 
-  # Password-change flow bindings (flow is in 04-flows.yaml, stages are above)
+  # Password-change flow bindings (flow is in 05-flows.yaml, stages are above)
   - id: binding_pc_prompt
     model: authentik_flows.flowstagebinding
     identifiers:
