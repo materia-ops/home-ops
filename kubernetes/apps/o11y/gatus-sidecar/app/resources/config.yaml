@@ -153,6 +153,51 @@ endpoints:
     conditions:
       # the gateway's 5xx codes pass, so raidscope being down is not a security page
       - "[STATUS] == any(307, 401, 500, 502, 503, 504)"
+  - name: sabnzbd-sso-guard
+    group: security
+    url: https://sabnzbd.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: stash-sso-guard
+    group: security
+    url: https://stash.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: vmalert-sso-guard
+    group: security
+    url: https://vmalert.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: vmalertmanager-sso-guard
+    group: security
+    url: https://vmalertmanager.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: vmsingle-sso-guard
+    group: security
+    url: https://vmsingle.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
   # Forward-auth guard: wow.materia.wtf is SSO-fronted by the authentik-forward-auth
   # component, so unauthenticated the gateway must redirect to Authentik (302). A 200
   # means the SecurityPolicy is skipped and the app serves with no auth (fail-open).

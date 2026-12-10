@@ -17,3 +17,70 @@ spec:
     namespace: flux-system
   targetNamespace: o11y
   wait: false
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+# The component makes one SecurityPolicy per APP, so each chart route gets its own Kustomization.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: vmalert-forward-auth
+spec:
+  components:
+    - ../../../../components/authentik-forward-auth
+  interval: 1h
+  path: ./kubernetes/apps/o11y/victoria-metrics/forward-auth
+  postBuild:
+    substitute:
+      APP: vmalert
+      APP_ROUTE: vmalert-victoria-metrics
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: o11y
+  wait: false
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: vmalertmanager-forward-auth
+spec:
+  components:
+    - ../../../../components/authentik-forward-auth
+  interval: 1h
+  path: ./kubernetes/apps/o11y/victoria-metrics/forward-auth
+  postBuild:
+    substitute:
+      APP: vmalertmanager
+      APP_ROUTE: vmalertmanager-victoria-metrics
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: o11y
+  wait: false
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: vmsingle-forward-auth
+spec:
+  components:
+    - ../../../../components/authentik-forward-auth
+  interval: 1h
+  path: ./kubernetes/apps/o11y/victoria-metrics/forward-auth
+  postBuild:
+    substitute:
+      APP: vmsingle
+      APP_ROUTE: vmsingle-victoria-metrics
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: o11y
+  wait: false
