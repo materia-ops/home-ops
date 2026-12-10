@@ -171,8 +171,113 @@ entries:
       policy_engine_mode: all # all([]) = True → always run when no policies
 
   # --- materia-source-authentication ---
-  # Used by all OAuth/social sources after the provider has authenticated the user.
-  # Single stage: log the matched user in. No identification or password needed.
+  # Social sign-in gets the main flow's checks minus identification and password,
+  # which the source provider replaces. Keep the two flows in step.
+  - id: binding_source_auth_deny
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-source-authentication"]]
+      stage: !Find [authentik_stages_deny.denystage, [name, "materia-reputation-deny"]]
+    attrs:
+      order: 5
+      policy_engine_mode: all
+
+  - id: policy_binding_source_auth_deny_reputation
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_source_auth_deny
+      policy:
+        !Find [authentik_policies_reputation.reputationpolicy, [name, "materia-reputation-block"]]
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
+  - id: binding_source_auth_captcha
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-source-authentication"]]
+      stage: !Find [authentik_stages_captcha.captchastage, [name, "materia-authentication-captcha"]]
+    attrs:
+      order: 10
+      policy_engine_mode: all
+
+  - id: policy_binding_source_auth_captcha_remote
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_source_auth_captcha
+      policy: !Find [authentik_policies_expression.expressionpolicy, [name, "materia-lan-check"]]
+    attrs:
+      order: 0
+      negate: true
+      failure_result: true
+
+  - id: binding_source_auth_passkey
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-source-authentication"]]
+      stage:
+        !Find [
+          authentik_stages_authenticator_validate.authenticatorvalidatestage,
+          [name, "materia-authentication-passkey-validation"],
+        ]
+    attrs:
+      order: 25
+      policy_engine_mode: all
+
+  - id: policy_binding_source_auth_passkey_has
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_source_auth_passkey
+      policy: !Find [authentik_policies_expression.expressionpolicy, [name, "materia-has-passkey"]]
+    attrs:
+      order: 1
+      failure_result: false
+
+  - id: binding_source_auth_mfa
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-source-authentication"]]
+      stage:
+        !Find [
+          authentik_stages_authenticator_validate.authenticatorvalidatestage,
+          [name, "materia-authentication-mfa-validation"],
+        ]
+    attrs:
+      order: 40
+      policy_engine_mode: all
+
+  - id: policy_binding_source_auth_mfa_no_passkey
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_source_auth_mfa
+      policy: !Find [authentik_policies_expression.expressionpolicy, [name, "materia-no-passkey"]]
+    attrs:
+      order: 1
+      failure_result: true
+
+  - id: binding_source_auth_passkey_enroll
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-source-authentication"]]
+      stage:
+        !Find [
+          authentik_stages_authenticator_webauthn.authenticatorwebauthnstage,
+          [name, "materia-authenticator-webauthn-setup"],
+        ]
+    attrs:
+      order: 45
+      policy_engine_mode: all
+
+  - id: policy_binding_source_auth_passkey_enroll_no_passkey
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_source_auth_passkey_enroll
+      policy: !Find [authentik_policies_expression.expressionpolicy, [name, "materia-no-passkey"]]
+    attrs:
+      order: 1
+      failure_result: false
+
   - id: binding_source_auth_login
     model: authentik_flows.flowstagebinding
     identifiers:
@@ -180,5 +285,5 @@ entries:
       stage:
         !Find [authentik_stages_user_login.userloginstage, [name, "materia-authentication-login"]]
     attrs:
-      order: 10
+      order: 100
       policy_engine_mode: all # all([]) = True → always run when no policies
