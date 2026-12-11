@@ -88,7 +88,7 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
    (public via the tunnel). external-dns handles the records.
 6. If the app is behind Authentik forward-auth in a **new namespace**, add the
    namespace to Authentik's ReferenceGrant/SecurityPolicy wiring — otherwise the
-   SecurityPolicy silently fails **open** (no SSO).
+   app fails **closed** (a 500 on every request, or a login that cannot complete).
 
 ### Handling Renovate PRs
 
