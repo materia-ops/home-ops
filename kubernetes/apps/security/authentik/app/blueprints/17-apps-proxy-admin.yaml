@@ -143,13 +143,18 @@ entries:
   # see the flux-operator entries in 15-apps-oidc.yaml.
 
   # ── Proxmox ───────────────────────────────────────────────────────────────────
-  # Tombstone: deletes the provider, which a removed entry would leave behind.
-  # Nothing may !KeyOf it; drop the entry once the blueprint has applied.
   - id: provider_pve_0
     model: authentik_providers_proxy.proxyprovider
-    state: absent
     identifiers:
       name: proxmox
+    attrs:
+      mode: forward_single
+      external_host: https://pve-0.materia.wtf
+      authorization_flow:
+        !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "proxy-outpost-reduced"]]
 
   - id: app_pve_0
     model: authentik_core.application
@@ -157,7 +162,7 @@ entries:
       slug: pve-0
     attrs:
       name: Proxmox
-      provider: null
+      provider: !KeyOf provider_pve_0
       group: infra
       meta_launch_url: https://pve-0.materia.wtf
       meta_description: Hypervisor
@@ -173,13 +178,18 @@ entries:
       order: 0
 
   # ── Pi-hole (0) ───────────────────────────────────────────────────────────────
-  # Tombstone: deletes the provider, which a removed entry would leave behind.
-  # Nothing may !KeyOf it; drop the entry once the blueprint has applied.
   - id: provider_pi_0
     model: authentik_providers_proxy.proxyprovider
-    state: absent
     identifiers:
       name: "pi-hole (0)"
+    attrs:
+      mode: forward_single
+      external_host: https://pi-0.materia.wtf
+      authorization_flow:
+        !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "proxy-outpost-reduced"]]
 
   - id: app_pi_0
     model: authentik_core.application
@@ -187,7 +197,7 @@ entries:
       slug: pi-0
     attrs:
       name: "Pi-hole (0)"
-      provider: null
+      provider: !KeyOf provider_pi_0
       group: infra
       meta_launch_url: https://pi-0.materia.wtf
       meta_description: DNS & ad blocking
@@ -203,13 +213,18 @@ entries:
       order: 0
 
   # ── Pi-hole (1) ───────────────────────────────────────────────────────────────
-  # Tombstone: deletes the provider, which a removed entry would leave behind.
-  # Nothing may !KeyOf it; drop the entry once the blueprint has applied.
   - id: provider_pi_1
     model: authentik_providers_proxy.proxyprovider
-    state: absent
     identifiers:
       name: "pi-hole (1)"
+    attrs:
+      mode: forward_single
+      external_host: https://pi-1.materia.wtf
+      authorization_flow:
+        !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "proxy-outpost-reduced"]]
 
   - id: app_pi_1
     model: authentik_core.application
@@ -217,7 +232,7 @@ entries:
       slug: pi-1
     attrs:
       name: "Pi-hole (1)"
-      provider: null
+      provider: !KeyOf provider_pi_1
       group: infra
       meta_launch_url: https://pi-1.materia.wtf
       meta_description: DNS & ad blocking
