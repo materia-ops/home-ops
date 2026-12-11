@@ -91,16 +91,9 @@ entries:
   # ── Status ────────────────────────────────────────────────────────────────────
   - id: provider_status
     model: authentik_providers_proxy.proxyprovider
+    state: absent
     identifiers:
       name: status
-    attrs:
-      mode: forward_single
-      external_host: https://status.materia.wtf
-      authorization_flow:
-        !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
-      invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
-      property_mappings:
-        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "proxy-outpost-reduced"]]
 
   - id: app_status
     model: authentik_core.application
@@ -108,7 +101,7 @@ entries:
       slug: status
     attrs:
       name: Status
-      provider: !KeyOf provider_status
+      provider: null
       group: infra
       meta_launch_url: https://status.materia.wtf
       meta_description: Uptime monitoring
