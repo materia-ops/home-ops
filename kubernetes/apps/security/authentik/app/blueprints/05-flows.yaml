@@ -73,8 +73,6 @@ entries:
       policy_engine_mode: all
 
   # Used by all social/OAuth sources after the provider authenticates the user.
-  # Simply logs the matched/enrolled user in — no identification or password needed
-  # since the external provider already handled that.
   - id: flow_source_authentication
     model: authentik_flows.flow
     identifiers:
