@@ -180,12 +180,20 @@ entries:
       order: 5
       policy_engine_mode: all
 
+  - id: policy_source_reputation_block
+    model: authentik_policies_reputation.reputationpolicy
+    identifiers:
+      name: materia-source-reputation-block
+    attrs:
+      threshold: -5
+      check_ip: true
+      check_username: false
+
   - id: policy_binding_source_auth_deny_reputation
     model: authentik_policies.policybinding
     identifiers:
       target: !KeyOf binding_source_auth_deny
-      policy:
-        !Find [authentik_policies_reputation.reputationpolicy, [name, "materia-reputation-block"]]
+      policy: !KeyOf policy_source_reputation_block
     attrs:
       order: 0
       negate: false
