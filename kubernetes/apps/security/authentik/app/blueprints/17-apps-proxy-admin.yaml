@@ -5,12 +5,6 @@ metadata:
   name: Materia - Apps - Proxy (Admin)
 entries:
   # ── VictoriaMetrics ───────────────────────────────────────────────────────────
-  - id: provider_vmsingle
-    model: authentik_providers_proxy.proxyprovider
-    state: absent
-    identifiers:
-      name: victoriametrics
-
   - id: app_vmsingle
     model: authentik_core.application
     identifiers:
@@ -33,12 +27,6 @@ entries:
       order: 0
 
   # ── VMAlert ───────────────────────────────────────────────────────────────────
-  - id: provider_vmalert
-    model: authentik_providers_proxy.proxyprovider
-    state: absent
-    identifiers:
-      name: vmalert
-
   - id: app_vmalert
     model: authentik_core.application
     identifiers:
@@ -61,12 +49,6 @@ entries:
       order: 0
 
   # ── AlertManager ─────────────────────────────────────────────────────────────
-  - id: provider_vmalertmanager
-    model: authentik_providers_proxy.proxyprovider
-    state: absent
-    identifiers:
-      name: alertmanager
-
   - id: app_vmalertmanager
     model: authentik_core.application
     identifiers:
@@ -89,12 +71,6 @@ entries:
       order: 0
 
   # ── Status ────────────────────────────────────────────────────────────────────
-  - id: provider_status
-    model: authentik_providers_proxy.proxyprovider
-    state: absent
-    identifiers:
-      name: status
-
   - id: app_status
     model: authentik_core.application
     identifiers:
@@ -119,20 +95,7 @@ entries:
   # Flux Operator moved from forward-auth (proxy provider) to native OIDC —
   # see the flux-operator entries in 15-apps-oidc.yaml.
 
-  # ── Proxmox ───────────────────────────────────────────────────────────────────
-  - id: provider_pve_0
-    model: authentik_providers_proxy.proxyprovider
-    state: absent
-    identifiers:
-      name: proxmox
-
   # ── Pi-hole (0) ───────────────────────────────────────────────────────────────
-  - id: provider_pi_0
-    model: authentik_providers_proxy.proxyprovider
-    state: absent
-    identifiers:
-      name: "pi-hole (0)"
-
   - id: app_pi_0
     model: authentik_core.application
     identifiers:
@@ -155,12 +118,6 @@ entries:
       order: 0
 
   # ── Pi-hole (1) ───────────────────────────────────────────────────────────────
-  - id: provider_pi_1
-    model: authentik_providers_proxy.proxyprovider
-    state: absent
-    identifiers:
-      name: "pi-hole (1)"
-
   - id: app_pi_1
     model: authentik_core.application
     identifiers:

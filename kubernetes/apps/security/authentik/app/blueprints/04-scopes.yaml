@@ -10,7 +10,7 @@ entries:
       name: Groups
       scope_name: groups
     attrs:
-      expression: "return list(request.user.ak_groups.values_list('name', flat=True))"
+      expression: "return list(request.user.groups.values_list('name', flat=True))"
 
   # Reduced proxy outpost scope: strips large attributes (avatars) from the JWT the
   # embedded outpost forwards, ~18kB off every forward-auth header. All proxy providers
