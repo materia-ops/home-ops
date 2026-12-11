@@ -110,8 +110,6 @@ entries:
       order: 0
 
   # ── Status ────────────────────────────────────────────────────────────────────
-  # Tombstone: deletes the provider, which a removed entry would leave behind.
-  # Nothing may !KeyOf it; drop the entry once the blueprint has applied.
   - id: provider_status
     model: authentik_providers_proxy.proxyprovider
     state: absent
