@@ -80,8 +80,9 @@ those two files trigger on has to be in it, so a new trigger in either file need
 policy changed first. A blocked run ends in `startup_failure` before any job starts. It
 puts no check on the PR and no `Renovate canary` status on its head, and without that
 status Renovate merges a runner pin on the other checks alone. The gatus
-`claude-review-startup` check pages when the review's latest run ended that way; the
-runbook is in [operations.md](operations.md#known-failure-modes-and-their-runbooks).
+`claude-review-startup` and `renovate-canary-startup` checks page when a workflow's
+latest run ended that way; the runbook is in
+[operations.md](operations.md#known-failure-modes-and-their-runbooks).
 
 ## Workflows in this repo
 
