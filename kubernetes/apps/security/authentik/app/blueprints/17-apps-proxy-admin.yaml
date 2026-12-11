@@ -7,16 +7,9 @@ entries:
   # ── VictoriaMetrics ───────────────────────────────────────────────────────────
   - id: provider_vmsingle
     model: authentik_providers_proxy.proxyprovider
+    state: absent
     identifiers:
       name: victoriametrics
-    attrs:
-      mode: forward_single
-      external_host: https://vmsingle.materia.wtf
-      authorization_flow:
-        !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
-      invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
-      property_mappings:
-        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "proxy-outpost-reduced"]]
 
   - id: app_vmsingle
     model: authentik_core.application
@@ -24,7 +17,7 @@ entries:
       slug: vmsingle
     attrs:
       name: VictoriaMetrics
-      provider: !KeyOf provider_vmsingle
+      provider: null
       group: infra
       meta_launch_url: https://vmsingle.materia.wtf
       meta_description: Metrics
@@ -42,16 +35,9 @@ entries:
   # ── VMAlert ───────────────────────────────────────────────────────────────────
   - id: provider_vmalert
     model: authentik_providers_proxy.proxyprovider
+    state: absent
     identifiers:
       name: vmalert
-    attrs:
-      mode: forward_single
-      external_host: https://vmalert.materia.wtf
-      authorization_flow:
-        !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
-      invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
-      property_mappings:
-        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "proxy-outpost-reduced"]]
 
   - id: app_vmalert
     model: authentik_core.application
@@ -59,7 +45,7 @@ entries:
       slug: vmalert
     attrs:
       name: VMAlert
-      provider: !KeyOf provider_vmalert
+      provider: null
       group: infra
       meta_launch_url: https://vmalert.materia.wtf
       meta_description: Alerting rules
@@ -77,16 +63,9 @@ entries:
   # ── AlertManager ─────────────────────────────────────────────────────────────
   - id: provider_vmalertmanager
     model: authentik_providers_proxy.proxyprovider
+    state: absent
     identifiers:
       name: alertmanager
-    attrs:
-      mode: forward_single
-      external_host: https://vmalertmanager.materia.wtf
-      authorization_flow:
-        !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
-      invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
-      property_mappings:
-        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "proxy-outpost-reduced"]]
 
   - id: app_vmalertmanager
     model: authentik_core.application
@@ -94,7 +73,7 @@ entries:
       slug: vmalertmanager
     attrs:
       name: AlertManager
-      provider: !KeyOf provider_vmalertmanager
+      provider: null
       group: infra
       meta_launch_url: https://vmalertmanager.materia.wtf
       meta_description: Alert routing
@@ -185,16 +164,9 @@ entries:
   # ── Pi-hole (0) ───────────────────────────────────────────────────────────────
   - id: provider_pi_0
     model: authentik_providers_proxy.proxyprovider
+    state: absent
     identifiers:
       name: "pi-hole (0)"
-    attrs:
-      mode: forward_single
-      external_host: https://pi-0.materia.wtf
-      authorization_flow:
-        !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
-      invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
-      property_mappings:
-        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "proxy-outpost-reduced"]]
 
   - id: app_pi_0
     model: authentik_core.application
@@ -202,7 +174,7 @@ entries:
       slug: pi-0
     attrs:
       name: "Pi-hole (0)"
-      provider: !KeyOf provider_pi_0
+      provider: null
       group: infra
       meta_launch_url: https://pi-0.materia.wtf
       meta_description: DNS & ad blocking
@@ -220,16 +192,9 @@ entries:
   # ── Pi-hole (1) ───────────────────────────────────────────────────────────────
   - id: provider_pi_1
     model: authentik_providers_proxy.proxyprovider
+    state: absent
     identifiers:
       name: "pi-hole (1)"
-    attrs:
-      mode: forward_single
-      external_host: https://pi-1.materia.wtf
-      authorization_flow:
-        !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
-      invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
-      property_mappings:
-        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "proxy-outpost-reduced"]]
 
   - id: app_pi_1
     model: authentik_core.application
@@ -237,7 +202,7 @@ entries:
       slug: pi-1
     attrs:
       name: "Pi-hole (1)"
-      provider: !KeyOf provider_pi_1
+      provider: null
       group: infra
       meta_launch_url: https://pi-1.materia.wtf
       meta_description: DNS & ad blocking

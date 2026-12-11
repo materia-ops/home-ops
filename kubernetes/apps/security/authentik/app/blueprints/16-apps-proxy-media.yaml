@@ -115,16 +115,9 @@ entries:
   # ── SABnzbd ──────────────────────────────────────────────────────────────────
   - id: provider_sabnzbd
     model: authentik_providers_proxy.proxyprovider
+    state: absent
     identifiers:
       name: sabnzbd
-    attrs:
-      mode: forward_single
-      external_host: https://sabnzbd.materia.wtf
-      authorization_flow:
-        !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
-      invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
-      property_mappings:
-        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "proxy-outpost-reduced"]]
 
   - id: app_sabnzbd
     model: authentik_core.application
@@ -132,7 +125,7 @@ entries:
       slug: sabnzbd
     attrs:
       name: SABnzbd
-      provider: !KeyOf provider_sabnzbd
+      provider: null
       group: media
       meta_launch_url: https://sabnzbd.materia.wtf
       meta_description: Usenet downloader
@@ -185,16 +178,9 @@ entries:
   # ── Stash ────────────────────────────────────────────────────────────────────
   - id: provider_stash
     model: authentik_providers_proxy.proxyprovider
+    state: absent
     identifiers:
       name: stash
-    attrs:
-      mode: forward_single
-      external_host: https://stash.materia.wtf
-      authorization_flow:
-        !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
-      invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
-      property_mappings:
-        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, "proxy-outpost-reduced"]]
 
   - id: app_stash
     model: authentik_core.application
@@ -202,7 +188,7 @@ entries:
       slug: stash
     attrs:
       name: Stash
-      provider: !KeyOf provider_stash
+      provider: null
       group: media
       meta_launch_url: https://stash.materia.wtf
       meta_description: Media library

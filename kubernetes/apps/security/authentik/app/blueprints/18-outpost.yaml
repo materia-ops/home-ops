@@ -16,20 +16,13 @@ entries:
         - !Find [authentik_providers_proxy.proxyprovider, [name, "bazarr anime"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "notifiarr"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "prowlarr"]]
-        - !Find [authentik_providers_proxy.proxyprovider, [name, "sabnzbd"]]
-        - !Find [authentik_providers_proxy.proxyprovider, [name, "stash"]]
         # Games apps
         - !Find [authentik_providers_proxy.proxyprovider, [name, "wow-panel"]]
         # Admin apps
-        - !Find [authentik_providers_proxy.proxyprovider, [name, "alertmanager"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "garage"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "kopia"]]
-        - !Find [authentik_providers_proxy.proxyprovider, [name, "pi-hole (0)"]]
-        - !Find [authentik_providers_proxy.proxyprovider, [name, "pi-hole (1)"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "proxmox"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "status"]]
-        - !Find [authentik_providers_proxy.proxyprovider, [name, "victoriametrics"]]
-        - !Find [authentik_providers_proxy.proxyprovider, [name, "vmalert"]]
       config:
         authentik_host: https://auth.materia.wtf
         authentik_host_insecure: false
