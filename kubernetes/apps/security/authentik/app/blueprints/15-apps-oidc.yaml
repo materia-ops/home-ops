@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://version-2026-5.goauthentik.io/blueprints/v1/schema.json
+# yaml-language-server: $schema=https://version-2026-11.goauthentik.io/blueprints/schema.json
 # All native-OIDC (OAuth2) applications. Proxy/forward-auth apps live in
 # 16-apps-proxy-media.yaml / 17-apps-proxy-admin.yaml; the embedded outpost is 18.
 # NOTE: this is a single shared failure domain - a bad entry (e.g. a !Find that can't
