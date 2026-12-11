@@ -114,6 +114,17 @@ Defence in depth, roughly outermost-in:
   `materia-minion` App uninstalled, repository gone — prune it from `RENOVATE_AUTODISCOVER_FILTER`);
   any other value is Renovate's abort reason, detailed in the `Run Renovate` log. A
   yellow warning names transient or by-design skips and needs no action.
+- **Claude Review or the Renovate canary never starts** (the run list shows
+  `startup_failure`; for the review, gatus `claude-review-startup` goes red and PRs get
+  no comment; for the canary, which has no check, a PR that touches `renovate.yaml`
+  gets no `Renovate canary` status) → open the run's page: its one annotation gives the
+  reason. `gh run view` only says "workflow file issue" and the API only the
+  conclusion. "GitHub restricts `pull_request_target` on public repositories
+  by default" means the Actions policy that allows the event is gone or no longer
+  covers that workflow file. "Event '…' is not allowed to trigger Actions workflows"
+  means it covers the file but lacks that event. Fix the policy under **Settings →
+  Actions → Policies** ([cicd.md](cicd.md#runners)). Nothing retries a blocked run: push
+  to the PR, or close and reopen it, to get its review.
 - **`NodeSystemdServiceFailed`** (a systemd unit failed on an Ansible-managed host) →
   `sudo journalctl -u <unit>` on that host says why. A timer's unit stays failed until
   its next run; a daemon stays failed until restarted. Once the cause is fixed, a clean
