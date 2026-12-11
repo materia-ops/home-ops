@@ -65,3 +65,79 @@ spec:
     namespace: flux-system
   targetNamespace: network
   wait: false
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+# The component makes one SecurityPolicy per APP, so each external-services route gets its own Kustomization.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: pi-0-forward-auth
+spec:
+  components:
+    - ../../../../components/authentik-forward-auth
+  dependsOn:
+    - name: envoy-external-services
+      namespace: network
+  interval: 1h
+  path: ./kubernetes/apps/network/envoy-gateway/forward-auth
+  postBuild:
+    substitute:
+      APP: pi-0
+      APP_ROUTE: external-pi-0
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: network
+  wait: false
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: pi-1-forward-auth
+spec:
+  components:
+    - ../../../../components/authentik-forward-auth
+  dependsOn:
+    - name: envoy-external-services
+      namespace: network
+  interval: 1h
+  path: ./kubernetes/apps/network/envoy-gateway/forward-auth
+  postBuild:
+    substitute:
+      APP: pi-1
+      APP_ROUTE: external-pi-1
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: network
+  wait: false
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: pve-0-forward-auth
+spec:
+  components:
+    - ../../../../components/authentik-forward-auth
+  dependsOn:
+    - name: envoy-external-services
+      namespace: network
+  interval: 1h
+  path: ./kubernetes/apps/network/envoy-gateway/forward-auth
+  postBuild:
+    substitute:
+      APP: pve-0
+      APP_ROUTE: external-pve-0
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: network
+  wait: false

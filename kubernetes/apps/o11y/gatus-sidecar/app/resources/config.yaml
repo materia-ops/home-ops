@@ -140,6 +140,35 @@ endpoints:
       ignore-redirect: true
     conditions:
       - "[STATUS] == 302"
+  - name: pi-0-sso-guard
+    group: security
+    # not /: the route redirects / to /admin with a 302 even without forward-auth
+    url: https://pi-0.materia.wtf/admin/login
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: pi-1-sso-guard
+    group: security
+    # not /: the route redirects / to /admin with a 302 even without forward-auth
+    url: https://pi-1.materia.wtf/admin/login
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: pve-0-sso-guard
+    group: security
+    url: https://pve-0.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
   # raidscope's OIDC is app-level and silently off when a required OIDC_*
   # variable is missing: unauthenticated, / answers 401 or 307, never 200.
   - name: raidscope-sso-guard
