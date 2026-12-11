@@ -26,7 +26,6 @@ entries:
         - !Find [authentik_providers_proxy.proxyprovider, [name, "kopia"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "pi-hole (0)"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "pi-hole (1)"]]
-        - !Find [authentik_providers_proxy.proxyprovider, [name, "proxmox"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "status"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "victoriametrics"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "vmalert"]]
