@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://version-2026-5.goauthentik.io/blueprints/v1/schema.json
+# yaml-language-server: $schema=https://version-2026-11.goauthentik.io/blueprints/schema.json
 version: 1
 metadata:
   name: Materia - Policies
