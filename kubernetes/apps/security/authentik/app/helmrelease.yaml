@@ -31,13 +31,6 @@ spec:
         # TODO netpol to limit traffic to gateway pods
         - name: AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS
           value: 10.42.0.0/16
-        # Raise policy cache TTL from default 120s — with 30+ proxy apps the
-        # cold evaluation path hits 7-8s p99; keeping results warm longer
-        # prevents every post-blueprint-flush request from being slow.
-        - name: AUTHENTIK_POLICY__CACHE_TIMEOUT
-          value: "600"
-        - name: AUTHENTIK_POLICY__CACHE_TIMEOUT_FLOWS
-          value: "600"
         # PostgreSQL SSL — encrypted transport, no client cert (password auth)
         - name: AUTHENTIK_POSTGRESQL__SSLMODE
           value: require
@@ -145,7 +138,7 @@ spec:
     worker:
       # One pod (chart default, no HPA; maxSurge 0 so rollouts never overlap), one thread: parallel
       # blueprint applies deadlock rebuilding the embedded outpost's permissions and can strand a
-      # blueprint in `error`. Revert when goauthentik/authentik#26928 ships (not in 2026.8.5).
+      # blueprint in `error`. Fixed in 2026.11.0 (goauthentik/authentik#26928); unpin after a staged test.
       deploymentStrategy:
         rollingUpdate:
           maxSurge: 0
