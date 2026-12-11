@@ -113,12 +113,6 @@ entries:
       order: 0
 
   # ── SABnzbd ──────────────────────────────────────────────────────────────────
-  - id: provider_sabnzbd
-    model: authentik_providers_proxy.proxyprovider
-    state: absent
-    identifiers:
-      name: sabnzbd
-
   - id: app_sabnzbd
     model: authentik_core.application
     identifiers:
@@ -176,12 +170,6 @@ entries:
       order: 0
 
   # ── Stash ────────────────────────────────────────────────────────────────────
-  - id: provider_stash
-    model: authentik_providers_proxy.proxyprovider
-    state: absent
-    identifiers:
-      name: stash
-
   - id: app_stash
     model: authentik_core.application
     identifiers:
