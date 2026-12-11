@@ -63,8 +63,7 @@ Defence in depth, roughly outermost-in:
   password with TOTP (set in the UI, kept in 1Password) and a shared app password for
   automation (`webserver.api.app_pwhash`, enforced by the role from the 1Password item
   `pihole/pihole`, a vault only CI and the cluster's Connect token can read). People reach the
-  UI only through `pi-0`/`pi-1.materia.wtf`, LAN-only routes on `envoy-internal`, then the
-  Pi-hole login.
+  UI only through `pi-0`/`pi-1.materia.wtf`, behind Authentik, then the Pi-hole login.
   The Gatus `pihole-*-api-*guard` checks (ports 80 and 443, run from `o11y`) alert if
   an ordinary pod can connect.
 - **Node-level** — hardware watchdog (5 min) reboots a hung node; the descheduler
