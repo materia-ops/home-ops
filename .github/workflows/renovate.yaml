@@ -332,4 +332,4 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           gh pr comment "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" \
-            --body "The canary passed but the merge job failed: ${RUN_URL}. Merge this PR by hand once the cause is clear."
+            --body "The canary passed but this PR was not merged. The merge job's error says why: ${RUN_URL}. Re-run that job to retry, or merge by hand."
