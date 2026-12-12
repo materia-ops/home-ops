@@ -45,8 +45,8 @@ spec:
           value: "true"
         - name: AUTHENTIK_STORAGE__MEDIA__S3__QUERYSTRING_AUTH
           value: "false"
-        - name: TZ
-          value: Australia/Melbourne
+        - name: PGTZ
+          value: UTC
       envFrom:
         - secretRef:
             name: authentik-secret
