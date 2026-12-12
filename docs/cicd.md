@@ -124,9 +124,12 @@ a canary that fails or never starts leaves the PR open.
 The `merge` job holds no 1Password secret and merges with `GITHUB_TOKEN`. It takes
 only a PR that `materia-minion[bot]` opened from `renovate/renovate-runner`, the
 branch name the rule's `groupSlug` pins, and refuses one that carries a commit by
-anyone else. A merge made with `GITHUB_TOKEN` starts no `push` workflow,
-so Zizmor and Secret Scan do not run on that commit on `main`; both ran on the PR. If
-the merge fails, the job says so in a comment on the PR.
+anyone else. It then waits up to ten minutes for the commit's other checks, as
+Renovate's own automerge did: none may have failed, and Renovate Lint, which validates
+the config with the new runner, must have passed. A merge made with `GITHUB_TOKEN`
+starts no `push` workflow, so Zizmor and Secret Scan do not run on that commit on
+`main`; both ran on the PR. If the job does not merge, it says so in a comment on the
+PR.
 
 The canary runs on `pull_request_target`, so it is main's copy of the workflow
 under `ci-main`. It takes only the candidate version from the PR head, read through
