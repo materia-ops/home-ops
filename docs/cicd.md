@@ -112,15 +112,27 @@ explicitly never auto-merged; everything else waits for review. The config file 
 full list.
 
 The Renovate runner pin (`RUNNER_VERSION` in the workflow) is the one
-self-update Renovate cannot recover from on its own, so it auto-merges only after
+self-update Renovate cannot recover from on its own, so its PR opens only after
 a 1-day soak (tracked as a GitHub release: GHCR carries no release timestamps),
-and a PR that moves it is **canaried**, and the automerge waits for the canary.
+and a PR that moves it is **canaried**. Renovate does not merge that PR: it calls a
+branch green when no check has failed, and it twice merged a pin whose canary had not
+run ([#2800](https://github.com/materia-ops/home-ops/pull/2800),
+[#2868](https://github.com/materia-ops/home-ops/pull/2868)). The workflow's `merge`
+job merges it instead, and only after the canary job succeeded on the same commit, so
+a canary that fails or never starts leaves the PR open.
+
+The `merge` job holds no 1Password secret and merges with `GITHUB_TOKEN`. It takes
+only a PR that `materia-minion[bot]` opened from `renovate/renovate-runner`, the
+branch name Renovate derives from the rule's group name, and refuses one that carries
+a commit by anyone else. A merge made with `GITHUB_TOKEN` starts no `push` workflow,
+so Zizmor and Secret Scan do not run on that commit on `main`; both ran on the PR. If
+the merge fails, the job says so in a comment on the PR.
 
 The canary runs on `pull_request_target`, so it is main's copy of the workflow
 under `ci-main`. It takes only the candidate version from the PR head, read through
 the API and accepted only as a bare `X.Y.Z`. It runs that image as a full dry run
-with a read-only App token. Such a run's own check lands on main's commit, which
-Renovate's merge gate never reads. The verdict therefore goes on the PR head as a
+with a read-only App token. Such a run's own check lands on main's commit, where a
+reader of the PR never sees it. The verdict therefore goes on the PR head as a
 **`Renovate canary`** commit status: pending from the job's first step, then
 success, failure or error. Before every run the image's keyless signature is verified against
 Renovate's own build workflow identity, since the soak does nothing against a

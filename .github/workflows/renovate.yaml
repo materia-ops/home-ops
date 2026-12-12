@@ -10,8 +10,8 @@ on:
       - .renovaterc.json5
       - .renovate/**.json5
   # Canary: a PR that moves the runner pin dry-runs the candidate image through the
-  # same assertion; platformAutomerge: false makes Renovate, not GitHub, wait on it to
-  # automerge. main's copy of this file runs, so a branch never holds the github-bot key.
+  # same assertion, and the merge job merges that PR only when the dry run is green.
+  # main's copy of this file runs, so a branch never holds the github-bot key.
   pull_request_target: # zizmor: ignore[dangerous-triggers]
     branches:
       - main
@@ -75,8 +75,8 @@ jobs:
       # The runner pin. Not RENOVATE_-prefixed: it must not reach the container.
       RUNNER_VERSION: "45.19.0"
     steps:
-      # A pull_request_target run's own check lands on main's commit, which
-      # Renovate's merge gate never reads, so the verdict is a PR-head status.
+      # A pull_request_target run's own check lands on main's commit, where a
+      # reader of the PR never sees it, so the verdict is a PR-head status.
       - name: Mark the canary pending
         if: github.event_name == 'pull_request_target'
         env:
@@ -294,3 +294,42 @@ jobs:
           esac
           gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" -f state="${state}" -f context="Renovate canary" \
             -f description="Dry run of the candidate runner: ${JOB_STATUS}" -f target_url="${RUN_URL}" --silent
+
+  merge:
+    name: Renovate - Merge Canaried Pin
+    needs: main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      ${{
+        github.event_name == 'pull_request_target' &&
+        needs.main.result == 'success' &&
+        github.event.pull_request.user.login == 'materia-minion[bot]' &&
+        github.event.pull_request.head.ref == 'renovate/renovate-runner'
+      }}
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge the pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          authors="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/commits" --paginate --jq '.[].author.login // "unknown"' | sort -u | paste -sd, -)"
+          if [ "${authors}" != "materia-minion[bot]" ]; then
+            echo "::error title=Runner pin not merged::PR #${PR_NUMBER} carries commits by ${authors:-an unreadable author list}; this job merges only a branch Renovate alone wrote"
+            exit 1
+          fi
+          gh pr merge "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" --squash --match-head-commit "${HEAD_SHA}"
+
+      - name: Report a failed merge on the PR
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh pr comment "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" \
+            --body "The canary passed but the merge job failed: ${RUN_URL}. Merge this PR by hand once the cause is clear."
