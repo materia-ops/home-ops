@@ -78,8 +78,7 @@ allows it. The policy is under **Settings → Actions → Policies**, not in Git
 covers `claude-review.yaml` and `renovate.yaml` only. It is an allow list: every event
 those two files trigger on has to be in it, so a new trigger in either file needs the
 policy changed first. A blocked run ends in `startup_failure` before any job starts. It
-puts no check on the PR and no `Renovate canary` status on its head, and without that
-status Renovate merges a runner pin on the other checks alone. The gatus
+puts no check on the PR and no `Renovate canary` status on its head. The gatus
 `claude-review-startup` and `renovate-canary-startup` checks page when a workflow's
 latest run ended that way; the runbook is in
 [operations.md](operations.md#known-failure-modes-and-their-runbooks).
@@ -127,8 +126,7 @@ full list.
 The Renovate runner pin (`RUNNER_VERSION` in the workflow) is the one
 self-update Renovate cannot recover from on its own, so it auto-merges only after
 a 1-day soak (tracked as a GitHub release: GHCR carries no release timestamps),
-and a PR that moves it is **canaried**, and the automerge waits for the canary, as long
-as the canary run starts at all (see [Runners](#runners)).
+and a PR that moves it is **canaried**, and the automerge waits for the canary.
 
 The canary runs on `pull_request_target`, so it is main's copy of the workflow
 under `ci-main`. It takes only the candidate version from the PR head, read through
