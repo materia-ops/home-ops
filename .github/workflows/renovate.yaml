@@ -10,8 +10,8 @@ on:
       - .renovaterc.json5
       - .renovate/**.json5
   # Canary: a PR that moves the runner pin dry-runs the candidate image through the
-  # same assertion; platformAutomerge: false makes Renovate, not GitHub, wait on it to
-  # automerge. main's copy of this file runs, so a branch never holds the github-bot key.
+  # same assertion, and the merge job merges that PR only when the dry run is green.
+  # main's copy of this file runs, so a branch never holds the github-bot key.
   pull_request_target: # zizmor: ignore[dangerous-triggers]
     branches:
       - main
@@ -75,8 +75,8 @@ jobs:
       # The runner pin. Not RENOVATE_-prefixed: it must not reach the container.
       RUNNER_VERSION: "45.19.0"
     steps:
-      # A pull_request_target run's own check lands on main's commit, which
-      # Renovate's merge gate never reads, so the verdict is a PR-head status.
+      # A pull_request_target run's own check lands on main's commit, where a
+      # reader of the PR never sees it, so the verdict is a PR-head status.
       - name: Mark the canary pending
         if: github.event_name == 'pull_request_target'
         env:
@@ -294,3 +294,60 @@ jobs:
           esac
           gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" -f state="${state}" -f context="Renovate canary" \
             -f description="Dry run of the candidate runner: ${JOB_STATUS}" -f target_url="${RUN_URL}" --silent
+
+  merge:
+    name: Renovate - Merge Canaried Pin
+    needs: main
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: >-
+      ${{
+        github.event_name == 'pull_request_target' &&
+        needs.main.result == 'success' &&
+        github.event.pull_request.user.login == 'materia-minion[bot]' &&
+        github.event.pull_request.head.ref == 'renovate/renovate-runner'
+      }}
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge the pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REQUIRED_CHECK: Renovate Lint - Config Validator
+        run: |
+          refuse() {
+            echo "::error title=Runner pin not merged::PR #${PR_NUMBER}: $1"
+            exit 1
+          }
+          authors="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/commits" --paginate --jq '.[].author.login // "unknown"' | sort -u | paste -sd, -)"
+          [ "${authors}" = "materia-minion[bot]" ] || refuse "it carries commits by ${authors:-an unreadable author list}, and this job merges only a branch Renovate alone wrote"
+
+          attempts=60
+          for ((attempt = 1; attempt <= attempts; attempt++)); do
+            all="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs" --paginate --jq '.check_runs[] | [.details_url, .name, .status, (.conclusion // "none")] | @tsv')" \
+              || refuse "the checks on ${HEAD_SHA} could not be read"
+            others="$(grep -v "/actions/runs/${GITHUB_RUN_ID}/" <<<"${all}" || true)"
+            failed="$(awk -F'\t' '$3 == "completed" && $4 !~ /^(success|skipped|neutral)$/ { print $2 "=" $4 }' <<<"${others}" | paste -sd, -)"
+            [ -z "${failed}" ] || refuse "a check failed on ${HEAD_SHA}: ${failed}"
+            pending="$(awk -F'\t' '$3 != "" && $3 != "completed" { print $2 }' <<<"${others}" | paste -sd, -)"
+            required="$(awk -F'\t' -v name="${REQUIRED_CHECK}" '$2 == name { state = $4 } END { print state }' <<<"${others}")"
+            if [ -z "${pending}" ] && [ "${required}" = "success" ]; then
+              break
+            fi
+            [ "${attempt}" -lt "${attempts}" ] || refuse "after 10 minutes still waiting for ${pending:-${REQUIRED_CHECK}}"
+            sleep 10
+          done
+          gh pr merge "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" --squash --match-head-commit "${HEAD_SHA}"
+
+      - name: Report a failed merge on the PR
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh pr comment "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" \
+            --body "The canary passed but this PR was not merged: it carries a commit Renovate did not write, another check failed or did not finish, or GitHub refused the merge. The job's error says which: ${RUN_URL}. Re-run that job to retry, or merge by hand."
