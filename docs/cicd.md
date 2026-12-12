@@ -71,6 +71,18 @@ action. So:
   code to execute: claude-review and the Renovate canary below.
 - Everything else on `pull_request` uses `GITHUB_TOKEN` only, labeler for example.
 
+`pull_request_target` also depends on a repository setting. Since 2 December 2026
+GitHub blocks the event in public repositories unless an
+[Actions policy](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target)
+allows it. The policy is under **Settings → Actions → Policies**, not in Git, and
+covers `claude-review.yaml` and `renovate.yaml` only. It is an allow list: every event
+those two files trigger on has to be in it, so a new trigger in either file needs the
+policy changed first. A blocked run ends in `startup_failure` before any job starts. It
+puts no check on the PR and no `Renovate canary` status on its head. The gatus
+`claude-review-startup` and `renovate-canary-startup` checks page when a workflow's
+latest run ended that way; the runbook is in
+[operations.md](operations.md#known-failure-modes-and-their-runbooks).
+
 ## Workflows in this repo
 
 ### `image-pull.yaml` — verify changed images on PRs
