@@ -332,4 +332,4 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           gh pr comment "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" \
-            --body "The canary passed but this PR was not merged. The merge job's error says why: ${RUN_URL}. Re-run that job to retry, or merge by hand."
+            --body "The canary passed but this PR was not merged: either it carries a commit Renovate did not write, or GitHub refused the merge. The job's error says which: ${RUN_URL}. Re-run that job to retry, or merge by hand."

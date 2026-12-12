@@ -113,10 +113,11 @@
       // After the github-actions rules so its automerge and soak win for the
       // lint image: those rules match it too (the trusted-actions rule by its
       // overridden name, renovatebot/renovate, on the later passes).
-      description: "The Renovate runner pin — workflow version and lint image in one grouped PR — opened daily after a 1-day soak and canaried on its PR (#1715). Renovate never merges it, because it reads a check that never ran as green (#2800, #2868): the merge job in renovate.yaml does, after a green canary, and finds the PR by this group's branch name, renovate/renovate-runner. A broken runner cannot open the PR that fixes itself (#1681)",
+      description: "The Renovate runner pin — workflow version and lint image in one grouped PR — opened daily after a 1-day soak and canaried on its PR (#1715). Renovate never merges it, because it reads a check that never ran as green (#2800, #2868): the merge job in renovate.yaml does, after a green canary, and finds the PR by its branch name, renovate/renovate-runner, which groupSlug pins. A broken runner cannot open the PR that fixes itself (#1681)",
       matchPackageNames: ["ghcr.io/renovatebot/renovate", "renovatebot/renovate"],
       matchUpdateTypes: ["minor", "patch"],
       groupName: "Renovate runner",
+      groupSlug: "renovate-runner",
       automerge: false,
       minimumReleaseAge: "1 day",
       schedule: ["before 4am"],

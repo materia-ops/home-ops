@@ -123,8 +123,8 @@ a canary that fails or never starts leaves the PR open.
 
 The `merge` job holds no 1Password secret and merges with `GITHUB_TOKEN`. It takes
 only a PR that `materia-minion[bot]` opened from `renovate/renovate-runner`, the
-branch name Renovate derives from the rule's group name, and refuses one that carries
-a commit by anyone else. A merge made with `GITHUB_TOKEN` starts no `push` workflow,
+branch name the rule's `groupSlug` pins, and refuses one that carries a commit by
+anyone else. A merge made with `GITHUB_TOKEN` starts no `push` workflow,
 so Zizmor and Secret Scan do not run on that commit on `main`; both ran on the PR. If
 the merge fails, the job says so in a comment on the PR.
 
