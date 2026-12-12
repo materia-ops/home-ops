@@ -36,3 +36,4 @@ jobs:
       # config; an explicit path is validated as (looser) global config.
       - name: Validate renovate config
         run: renovate-config-validator --strict
+# throwaway edit for the token merge test
