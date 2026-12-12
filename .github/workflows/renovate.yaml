@@ -75,8 +75,6 @@ jobs:
       # The runner pin. Not RENOVATE_-prefixed: it must not reach the container.
       RUNNER_VERSION: "45.19.0"
     steps:
-      # A pull_request_target run's own check lands on main's commit, where a
-      # reader of the PR never sees it, so the verdict is a PR-head status.
       - name: Mark the canary pending
         if: github.event_name == 'pull_request_target'
         env:
@@ -308,6 +306,7 @@ jobs:
         github.event.pull_request.head.ref == 'renovate/renovate-runner'
       }}
     permissions:
+      checks: read
       contents: write
       pull-requests: write
     steps:
@@ -329,6 +328,7 @@ jobs:
           for ((attempt = 1; attempt <= attempts; attempt++)); do
             all="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs" --paginate --jq '.check_runs[] | [.details_url, .name, .status, (.conclusion // "none")] | @tsv')" \
               || refuse "the checks on ${HEAD_SHA} could not be read"
+            # This job's own check is on the PR head too: waiting for it would time out every merge.
             others="$(grep -v "/actions/runs/${GITHUB_RUN_ID}/" <<<"${all}" || true)"
             failed="$(awk -F'\t' '$3 == "completed" && $4 !~ /^(success|skipped|neutral)$/ { print $2 "=" $4 }' <<<"${others}" | paste -sd, -)"
             [ -z "${failed}" ] || refuse "a check failed on ${HEAD_SHA}: ${failed}"

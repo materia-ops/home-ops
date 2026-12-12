@@ -134,10 +134,10 @@ PR.
 The canary runs on `pull_request_target`, so it is main's copy of the workflow
 under `ci-main`. It takes only the candidate version from the PR head, read through
 the API and accepted only as a bare `X.Y.Z`. It runs that image as a full dry run
-with a read-only App token. Such a run's own check lands on main's commit, where a
-reader of the PR never sees it. The verdict therefore goes on the PR head as a
-**`Renovate canary`** commit status: pending from the job's first step, then
-success, failure or error. Before every run the image's keyless signature is verified against
+with a read-only App token. The run's own check is named only `Renovate`, so the
+verdict also goes on the PR head as a **`Renovate canary`** commit status: pending
+from the job's first step, then success, failure or error. Before every run the
+image's keyless signature is verified against
 Renovate's own build workflow identity, since the soak does nothing against a
 re-pushed tag. The check is tried up to three times, 20 seconds apart, because
 cosign's exit code does not separate a registry blip from a bad signature; only a
