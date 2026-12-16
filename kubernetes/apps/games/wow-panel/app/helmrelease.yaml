@@ -33,7 +33,7 @@ spec:
             image:
               # Rolling :latest, digest-pinned so Renovate PRs each new build.
               repository: ghcr.io/materia-ops/wow-panel
-              tag: 1.13.74@sha256:264142e908ab657ade9f21cf6cc47c41917582ea205406b099e88dc086a6ddd7
+              tag: 1.13.75@sha256:0d6e19ce86b162998a6f98dc95cbfa71fa587977e220249298691a9b5d1d0ae6
             env:
               # /my-characters ownership beyond the automatic case-insensitive
               # "game account == Authentik username" match: vince's game account
