@@ -27,6 +27,7 @@ spec:
               RADARR__AUTH__OIDCAUTHORITY: https://auth.materia.wtf/application/o/radarr-4k/
               RADARR__AUTH__OIDCUSERIDENTIFIER: vince
               RADARR__AUTH__REQUIRED: Enabled
+              RADARR__LOG__CONSOLELEVEL: debug
               RADARR__LOG__DBENABLED: "False"
               RADARR__LOG__LEVEL: info
               RADARR__SERVER__PORT: &port 80
