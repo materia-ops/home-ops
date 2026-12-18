@@ -15,6 +15,11 @@ spec:
     grafanaDashboard:
       enabled: true
     leaderElect: true
+    processClusterExternalSecret: false
+    processClusterGenerator: false
+    processClusterPushSecret: false
+    rbac:
+      serviceAccountTokenCreate: false
     serviceMonitor:
       enabled: true
     webhook:
