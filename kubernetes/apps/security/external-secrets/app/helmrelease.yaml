@@ -18,4 +18,8 @@ spec:
     serviceMonitor:
       enabled: true
     webhook:
+      podDisruptionBudget:
+        enabled: true
+        minAvailable: 1
+        unhealthyPodEvictionPolicy: AlwaysAllow
       replicaCount: 2
