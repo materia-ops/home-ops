@@ -8,6 +8,16 @@ spec:
   groups:
     - name: external-secrets.rules
       rules:
+        - alert: ClusterSecretStoreNotReady
+          expr: |-
+            clustersecretstore_status_condition{condition="Ready", status="False"} == 1
+          for: 10m
+          annotations:
+            summary: >-
+              ClusterSecretStore {{ $labels.name }} has not been Ready for 10 minutes; nothing that
+              uses it can sync. Check that onepassword-connect is up and its token is valid
+          labels:
+            severity: warning
         - alert: ExternalSecretNotReady
           expr: |-
             externalsecret_status_condition{condition="Ready", status="False"} == 1
