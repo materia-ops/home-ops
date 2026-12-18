@@ -10,6 +10,8 @@ spec:
     name: external-secrets
   interval: 1h
   values:
+    generatorStatePolicy:
+      create: true
     grafanaDashboard:
       enabled: true
     leaderElect: true
