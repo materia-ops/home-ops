@@ -406,6 +406,17 @@ spec:
                 labels:
                   depends_on: internet
                   severity: warning
+      network-rules:
+        create: true
+        groups:
+          - name: network
+            rules:
+              - alert: NetworkLinkFlap
+                annotations:
+                  summary: Interface {{ $labels.device }} on {{ $labels.instance }} lost or regained its link in the last 15 minutes.
+                expr: increase_prometheus(node_network_carrier_changes_total{job="node-exporter",device=~"en[ops].+|eth[0-9]+|nic[0-9]+"}[15m]) > 0 and on (instance) (time() - node_boot_time_seconds{job="node-exporter"}) > 3600
+                labels:
+                  severity: warning
       oom-rules:
         create: true
         groups:
