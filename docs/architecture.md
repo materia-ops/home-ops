@@ -132,6 +132,7 @@ advertise IPv6 to it. Notable VIPs:
 | `192.168.10.7`                     | `envoy-internal-tls` gateway (TLS passthrough)                      |
 | `192.168.10.8`                     | `envoy-plex` gateway (target of the WAN:443/32400 forwards)         |
 | `192.168.10.20`                    | Kubernetes API (`matalos.materia.wtf`)                              |
+| `192.168.10.30`                    | VictoriaLogs syslog receiver (TCP and UDP 514)                      |
 | `192.168.10.110` / `.111` / `.113` | Emby / Plex / Notifiarr                                             |
 | `192.168.10.120`                   | AzerothCore realm (`Materia`)                                       |
 
