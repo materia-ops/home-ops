@@ -67,3 +67,4 @@ spec:
       memory: 256Mi
     limits:
       memory: ${DB_MEMORY_LIMIT:-2Gi}
+  resourcesUpdateStrategy: inPlace
