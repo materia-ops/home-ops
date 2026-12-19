@@ -29,6 +29,7 @@ spec:
                 sabnzbd.media.svc.cluster,
                 sabnzbd.media.svc.cluster.local,
                 sabnzbd.materia.wtf
+              SABNZBD__VERIFY_XFF_HEADER: "1"
               TZ: Australia/Melbourne
             envFrom:
               - secretRef:
