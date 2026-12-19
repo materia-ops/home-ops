@@ -11,9 +11,9 @@ spec:
     operation: copy
   ref:
     tag: 1.24.0
-  url: oci://ghcr.io/home-operations/charts-mirror/external-dns
+  url: oci://registry.k8s.io/external-dns/charts/external-dns
   verify:
     provider: cosign
     matchOIDCIdentity:
-      - issuer: ^https://token.actions.githubusercontent.com$
-        subject: ^https://github.com/home-operations/charts-mirror/.*$
+      - issuer: ^https://accounts\.google\.com$
+        subject: ^krel-trust@k8s-releng-prod\.iam\.gserviceaccount\.com$
