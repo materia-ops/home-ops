@@ -497,6 +497,8 @@ spec:
               - alert: SyslogNotShipping
                 annotations:
                   summary: Host {{ $labels.hostname }} sent no syslog to VictoriaLogs in the last 3 hours.
+                  description: >-
+                    A host retired on purpose keeps this firing until its last log line is 7 days old: silence it for that week.
                 expr: |-
                   _time:7d3h {hostname=~".+"} -cef.version:* | stats by (hostname, _time:1h) count() lines | stats by (hostname) count() active_hours, count() if (_time:3h) recent_hours | filter active_hours:>=12 recent_hours:=0 | fields hostname, recent_hours
                 labels:

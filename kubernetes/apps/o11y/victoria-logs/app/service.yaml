@@ -8,6 +8,10 @@ metadata:
     lbipam.cilium.io/ips: 192.168.10.30
 spec:
   type: LoadBalancer
+  loadBalancerSourceRanges:
+    - 192.168.1.1/32
+    - 192.168.20.1/32
+    - 192.168.20.22/32
   selector:
     app: server
     app.kubernetes.io/instance: victoria-logs
