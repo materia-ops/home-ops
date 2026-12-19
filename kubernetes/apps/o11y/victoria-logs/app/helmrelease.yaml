@@ -18,6 +18,8 @@ spec:
       grafanaOperator:
         enabled: true
     server:
+      extraArgs:
+        syslog.timezone: Australia/Melbourne
       fullnameOverride: victoria-logs
       persistentVolume:
         enabled: true
@@ -34,3 +36,12 @@ spec:
             namespace: network
       serviceMonitor:
         enabled: true
+      syslog:
+        tcp:
+          - name: syslog-tcp
+            streamFields: '["hostname","app_name"]'
+            value: ":5140"
+        udp:
+          - name: syslog-udp
+            streamFields: '["hostname","app_name"]'
+            value: ":5140"

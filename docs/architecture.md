@@ -127,6 +127,7 @@ advertise IPv6 to it. Notable VIPs:
 | VIP                                | Service                                                             |
 | :--------------------------------- | :------------------------------------------------------------------ |
 | `192.168.10.2`                     | dnscrypt-proxy (cluster DNS upstream, NextDNS "kubernetes" profile) |
+| `192.168.10.3`                     | VictoriaLogs syslog receiver (TCP and UDP 514)                      |
 | `192.168.10.5`                     | `envoy-internal` gateway                                            |
 | `192.168.10.6`                     | `envoy-external` gateway                                            |
 | `192.168.10.7`                     | `envoy-internal-tls` gateway (TLS passthrough)                      |
