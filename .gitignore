@@ -7,6 +7,7 @@
 /github-deploy.key
 /github-deploy.key.pub
 /github-push-token.txt
+/.secrets.env
 # Template config files
 /cluster.yaml
 /nodes.yaml
