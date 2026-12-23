@@ -34,7 +34,6 @@ Everything runs from a workstation checkout of this repo:
   stages, so the rebuild neither depends on an existing kubeconfig nor uses the old
   cluster's. That file is a plaintext admin credential: once the rebuild is done,
   store it in 1Password and delete the file (the last stage logs a reminder).
-- **Local environment file** (gitignored): `.secrets.env`, loaded by mise.
 - **1Password:** an authenticated `op` session (or service account) that can read the
   `kubernetes` vault — `vals` resolves every `ref+op://` reference through it. The two
   1Password Connect seed secrets applied during bootstrap are the only secrets ever
