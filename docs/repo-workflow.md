@@ -24,7 +24,7 @@ mise trust && mise install   # installs pinned talosctl, flux, kubectl, helmfile
 just                         # lists available recipes (bootstrap, kube, talos modules)
 ```
 
-`mise` loads `.secrets.env`. It sets neither `KUBECONFIG` nor `TALOSCONFIG`: `kubectl`,
+`mise` sets neither `KUBECONFIG` nor `TALOSCONFIG`: `kubectl`,
 `flux` and the `just kube` recipes use whatever kubeconfig your shell already points at
 (here it is obtained through 1Password). The bootstrap recipes do not depend on that:
 they export `KUBECONFIG` for themselves, pointing at a `kubeconfig` file in the repo root
