@@ -152,21 +152,21 @@ url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/864925
 provenance = "github-attestations"
 
 [[tools."aqua:helmfile/vals"]]
-version = "0.53.0"
+version = "0.54.0"
 backend = "aqua:helmfile/vals"
-specifiers = ["0.53.0"]
+specifiers = ["0.54.0"]
 
 [tools."aqua:helmfile/vals"."platforms.linux-x64"]
-checksum = "sha256:933a2b14da018f8e3cc4752598371ffd9e6a39dfb026ad87d481fc0a2464c211"
+checksum = "sha256:432922b1d72ede53d458e67ec6b60027f2845b5337606d8d2e27b7d8609c8c90"
 checksum_source = "mise-versions"
-url = "https://github.com/helmfile/vals/releases/download/v0.53.0/vals_0.53.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/vals/releases/assets/839174149"
+url = "https://github.com/helmfile/vals/releases/download/v0.54.0/vals_0.54.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/vals/releases/assets/908588000"
 
 [tools."aqua:helmfile/vals"."platforms.windows-x64"]
-checksum = "sha256:9e2db47772e44ae0c4027b85932a7498c719afd2e9e35bd0541e4304f2a71015"
+checksum = "sha256:2b0533a6e640c10ea2c38f92ecac99983d3b81febfbe4df1a122372fce96e673"
 checksum_source = "mise-versions"
-url = "https://github.com/helmfile/vals/releases/download/v0.53.0/vals_0.53.0_windows_amd64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/vals/releases/assets/839173992"
+url = "https://github.com/helmfile/vals/releases/download/v0.54.0/vals_0.54.0_windows_amd64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/vals/releases/assets/908587897"
 
 [[tools."aqua:jqlang/jq"]]
 version = "1.8.2"
