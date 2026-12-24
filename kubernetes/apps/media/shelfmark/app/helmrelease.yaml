@@ -27,9 +27,13 @@ spec:
               CUSTOM_DNS: cloudflare
               FLASK_PORT: &port 8084
               GID: 1000
+              LIBGEN_SEARCH_ENABLED: true
               OIDC_ADMIN_GROUP: admins
               OIDC_DISCOVERY_URL: https://auth.materia.wtf/application/o/shelfmark/.well-known/openid-configuration
               OIDC_SCOPES: openid,email,profile,groups
+              SLSKD_API_KEY: unused
+              SLSKD_ENABLED: true
+              SLSKD_URL: http://slskd.media.svc.cluster.local
               TZ: Australia/Melbourne
               UID: 1000
               USE_DOH: true
@@ -106,5 +110,11 @@ spec:
         path: /mnt/apps/apps-nfs/torrents/ebooks_watch
         globalMounts:
           - path: /cwa-book-ingest
+      soulseek:
+        type: nfs
+        server: nas.internal
+        path: /mnt/tank/data/soulseek
+        globalMounts:
+          - path: /data/soulseek
       tmp:
         type: emptyDir

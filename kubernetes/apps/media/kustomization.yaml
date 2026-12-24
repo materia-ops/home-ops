@@ -29,6 +29,7 @@ resources:
   - ./sabnzbd/ks.yaml
   - ./seerr/ks.yaml
   - ./shelfmark/ks.yaml
+  - ./slskd/ks.yaml
   - ./stash/ks.yaml
   - ./tautulli/ks.yaml
   - ./tracearr/ks.yaml
