@@ -50,7 +50,7 @@ just talos download-image <node> <version> true   # bare metal, e.g. matalos-c2 
 just talos download-image matalos-c1 <version>    # the VM takes no third argument
 ```
 
-`<version>` is the tag on `machine.install.image` in
+`<version>` is the tag on `installer.image` (`UnattendedInstallConfig`) in
 [`talos/cluster.yaml.j2`](../talos/cluster.yaml.j2); Renovate keeps the example version
 above in step with it. This renders the node's Image Factory
 schematic (system extensions, kernel args) and fetches the ISO; the trailing `true` is

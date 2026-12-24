@@ -44,9 +44,8 @@ Two conventions keep the layers honest:
   references resolved at render time.
 
 The content uses the Talos 1.15 multi-document kinds. The residual legacy `v1alpha1` document
-carries only what has no successor kind or was kept deliberately: the Talos CA (`machine.ca`), the
-machine and cluster tokens, `machine.features` (apidCheckExtKeyUsage, diskQuotaSupport, rbac)
-and `machine.install` (per-node diskSelector + grubUseUKICmdline).
+carries only what has no successor kind: the Talos CA (`machine.ca`), the machine and cluster
+tokens and `machine.features` (apidCheckExtKeyUsage, diskQuotaSupport, rbac).
 `controlplane.yaml.j2` layers `machine.type` and the Talos CA key onto the same document, and
 carries the Kubernetes, aggregator and etcd CAs, the etcd member settings and the service-account
 key as documents of their own. Nameservers live in `ResolverConfig`, and control planes are
@@ -57,12 +56,14 @@ schedulable because `KubeNodeConfig` declares no taints, not via
 
 The schematic defines the Image Factory build (system extensions, kernel args). `just talos
 schematic-id <node>` POSTs it to the factory and gets back a content-addressed ID, which is
-templated into `machine.install.image` and used by `download-image` and `upgrade-node`.
+templated into `installer.image` of `UnattendedInstallConfig` and used by `download-image` and
+`upgrade-node`. That document also selects the install disk per node, with `wipe: false` set
+explicitly because Talos defaults it to `true`.
 
 Resolution is per node: `nodes/<role>/<node>.schematic.yaml.j2` wins when present, otherwise the
 shared `schematic.yaml.j2` applies. `matalos-c1` is a VM and carries an override (guest agent, no
-iGPU); it also overrides `machine.install.image` in its node file to the generic `installer`
-path, where the baremetal nodes use `metal-installer` from `cluster.yaml.j2`.
+iGPU); it also overrides `installer.image` in its node file to the generic `installer` path, where
+the baremetal nodes use `metal-installer` from `cluster.yaml.j2`.
 
 `just talos download-image <node> <version> true` bakes the static bond + `ip=` kernel args
 (from the node file's `# talos:node-ip=` marker) into a baremetal install ISO. The third argument

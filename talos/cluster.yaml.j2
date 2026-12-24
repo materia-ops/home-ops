@@ -7,10 +7,6 @@ machine:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
     rbac: true
-  install:
-    image: factory.talos.dev/metal-installer/{{ schematic }}:v1.15.0
-    wipe: false
-    grubUseUKICmdline: true
   token: ref+op://kubernetes/talos/MACHINE_TOKEN
 cluster:
   token: ref+op://kubernetes/talos/CLUSTER_TOKEN
@@ -61,6 +57,13 @@ apiVersion: v1alpha1
 kind: DiscoveryIdentityConfig
 clusterID: ref+op://kubernetes/talos/CLUSTER_ID
 clusterSecret: ref+op://kubernetes/talos/CLUSTER_SECRET
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+  image: factory.talos.dev/metal-installer/{{ schematic }}:v1.15.0
+provisioning:
+  wipe: false
 ---
 apiVersion: v1alpha1
 kind: UserVolumeConfig

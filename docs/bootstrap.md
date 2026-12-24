@@ -54,7 +54,7 @@ just talos download-image matalos-c2 v1.15.0 true   # bare metal: builds the sch
 just talos download-image matalos-c1 v1.15.0        # VM: no third argument
 ```
 
-The version is the tag on `machine.install.image` in
+The version is the tag on `installer.image` (`UnattendedInstallConfig`) in
 [`talos/cluster.yaml.j2`](../talos/cluster.yaml.j2). Renovate bumps the example above in
 the same PR as that pin (a regex manager in
 [`.renovaterc.json5`](../.renovaterc.json5) matches the version on a `download-image`

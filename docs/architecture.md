@@ -187,8 +187,8 @@ flowchart TD
 | Registry mirror | Spegel        | Node-to-node P2P image caching — pulls survive registry outages                                        |
 | Upgrades        | tuppr         | Automated Talos and Kubernetes upgrades from `system-upgrade/`                                         |
 
-Versions are deliberately not repeated here. Talos is the tag on `machine.install.image`
-and Kubernetes the kubelet image tag, both in
+Versions are deliberately not repeated here. Talos is the tag on `installer.image`
+(`UnattendedInstallConfig`) and Kubernetes the kubelet image tag, both in
 [`talos/cluster.yaml.j2`](../talos/cluster.yaml.j2); the badges in the
 [README](../README.md) show what is running.
 

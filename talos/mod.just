@@ -100,7 +100,7 @@ compose node schematic templater:
 
 [private]
 machine-image node:
-    just talos render-config "{{ node }}" | yq -e 'select(.machine.install) | .machine.install.image'
+    just talos render-config "{{ node }}" | yq -e 'select(.kind == "UnattendedInstallConfig") | .installer.image'
 
 [private]
 node-role node:
