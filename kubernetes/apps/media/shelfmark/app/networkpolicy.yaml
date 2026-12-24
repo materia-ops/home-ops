@@ -18,6 +18,15 @@ spec:
         - ports:
             - port: "8084"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: media
+            app.kubernetes.io/controller: prowlarr
+            app.kubernetes.io/name: prowlarr
+        - matchLabels:
+            io.kubernetes.pod.namespace: media
+            app.kubernetes.io/controller: slskd
+            app.kubernetes.io/name: slskd
     - fromEntities:
         - host
       toPorts: *http
