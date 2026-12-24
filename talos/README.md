@@ -37,13 +37,18 @@ a value by its path in the bundle (`{{ certs.k8s.crt }}`). The bundle holds cert
 base64-encoded. The legacy `v1alpha1` fields take that form as it is; the CA and service-account
 documents take PEM, so their values carry a `!!binary` tag and `talosctl` decodes them.
 
-The bundle can be rebuilt from a running control plane node, for example after a CA rotation:
+Build the bundle from a running control plane node, never from an older `talosctl gen secrets`
+file. Its `secrets.secretboxencryptionsecret` must be the current `key3` key, which only the live
+config holds; an older key rendered under that name leaves the API server unable to read Secrets.
+The same command rebuilds it after a CA rotation:
 
 ```sh
-talosctl -n <node> get machineconfig v1alpha1 -o jsonpath='{.spec}' |
-    talosctl gen secrets --from-controlplane-config /dev/stdin -o - |
-    op document edit talos-secrets - --vault kubernetes
+secrets="$(talosctl -n <node> get machineconfig v1alpha1 -o jsonpath='{.spec}' |
+    talosctl gen secrets --from-controlplane-config /dev/stdin -o -)" &&
+    printf '%s\n' "${secrets}" | op document edit talos-secrets - --vault kubernetes
 ```
+
+The `&&` matters: a failed read must not overwrite the bundle.
 
 Two conventions keep the layers honest:
 

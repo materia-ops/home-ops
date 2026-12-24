@@ -31,7 +31,7 @@ reboot-node node:
 render-config node:
     schematic="$(just talos schematic-id "{{ node }}")"
     secrets="$(just talos secrets)"
-    just talos compose "{{ node }}" "${schematic}" <<< "${secrets}"
+    printf '%s\n' "${secrets}" | just talos compose "{{ node }}" "${schematic}"
 
 [confirm('Reset node ' + node + ' [y|N] ?')]
 [doc('Reset a node')]
@@ -79,8 +79,8 @@ compose node schematic:
         local err
         { err="$(minijinja-cli "$@" 2>&1 >&3 3>&-)"; } 3>&1 || { head -n 1 <<< "${err}" >&2; return 1; }
     }
-    cluster="$(template "{{ source_directory() }}/cluster.yaml.j2" - -D "schematic={{ schematic }}" <<< "${secrets}")"
-    role_patch="$(template "{{ source_directory() }}/${role}.yaml.j2" - <<< "${secrets}")"
+    cluster="$(printf '%s\n' "${secrets}" | template "{{ source_directory() }}/cluster.yaml.j2" - -D "schematic={{ schematic }}")"
+    role_patch="$(printf '%s\n' "${secrets}" | template "{{ source_directory() }}/${role}.yaml.j2" -)"
     node_patch="$(minijinja-cli "{{ source_directory() }}/nodes/${role}/{{ node }}.yaml.j2" -D "schematic={{ schematic }}")"
     talosctl machineconfig patch <(printf '%s\n' "${cluster}") \
         -p @<(printf '%s\n' "${role_patch}") \
