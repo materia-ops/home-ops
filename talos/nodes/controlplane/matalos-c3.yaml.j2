@@ -1,9 +1,10 @@
 ---
 # talos:node-ip=192.168.20.12
-machine:
-  install:
-    diskSelector:
-      model: Samsung SSD 980 1TB
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.model == "Samsung SSD 980 1TB"
 ---
 apiVersion: v1alpha1
 kind: HostnameConfig

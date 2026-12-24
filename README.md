@@ -88,7 +88,7 @@ Cilium over BGP to route LoadBalancer VIPs.
 │   ├── apps/          # one directory per namespace, one per app (ks.yaml + app/)
 │   ├── components/    # reusable Kustomize components (kopiur, alerts, authentik-forward-auth, …)
 │   └── flux/cluster/  # the single Flux entrypoint
-├── talos/             # machine config templates (minijinja + 1Password refs)
+├── talos/             # machine config templates (minijinja + a 1Password secrets bundle)
 ├── bootstrap/         # day-0 helmfile bring-up (CRDs → core apps → Flux)
 ├── infrastructure/    # Ansible for the Pi-hole hosts
 └── docs/              # documentation

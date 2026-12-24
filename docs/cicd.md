@@ -479,11 +479,12 @@ On PRs that touch `talos/**`, the render recipes or the pinned tool versions, ru
 `just talos validate`: every node's config is rendered through the same layers as
 `just talos render-config` and checked with `talosctl validate --strict --mode metal`.
 It needs no 1Password access. The recipe generates a throwaway secrets bundle with
-`talosctl gen secrets` and substitutes it for the `ref+op://kubernetes/talos/...`
-references, and the schematic ID is a placeholder, so nothing is sent to the Image
+`talosctl gen secrets` and renders the templates with it in place of the bundle in
+1Password, and the schematic ID is a placeholder, so nothing is sent to the Image
 Factory. The schematic templates are rendered too, in both ISO modes, but only for template
-errors. It catches template errors, unknown document kinds and fields, and a secret
-reference that has no throwaway value yet. It does not check that values are right for
+errors. It catches template errors, unknown document kinds and fields, a template that
+names a value the bundle does not hold, and a `ref+op://` reference left in a template,
+which the Talos render never resolves. It does not check that values are right for
 the cluster: an unknown `extraArgs` flag or an image tag that does not exist still
 passes. Because the pinned `talosctl` does the checking, a Talos version bump PR
 validates the templates against the new release.

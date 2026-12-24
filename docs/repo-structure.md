@@ -108,7 +108,7 @@ unset — failed upgrades fail-and-hold for roll-forward). Any new `ks.yaml` und
 
 ```text
 talos/
-├── cluster.yaml.j2          # documents applied to every node (secrets via ref+op:// vals refs)
+├── cluster.yaml.j2          # documents applied to every node (secrets from the bundle)
 ├── controlplane.yaml.j2     # control-plane-only documents, including machine.type
 ├── nodes/controlplane/      # per-node: install disk, links/bonds, hostname (+ optional
 │                            #   <node>.schematic.yaml.j2 override — the VM node has one)
@@ -116,7 +116,7 @@ talos/
 └── README.md                # layering, merge rules, gotchas
 ```
 
-Rendering is minijinja + `vals` (1Password resolution) driven by `just talos` recipes; a
+Rendering is minijinja, with secrets from one bundle in 1Password, driven by `just talos` recipes; a
 node's role is the directory its file lives in, and the three layers are merged by
 `talosctl machineconfig patch` (cluster → role → node).
 Disk roles are model-matched (`diskSelector` / `UserVolumeConfig`), so hardware swaps

@@ -13,7 +13,7 @@ you expect. Pipelines themselves are documented in [cicd.md](./cicd.md).
    Companion repos cut releases from these; this repo's tags and history depend on them.
 4. **Secrets never touch Git.** New secret material goes into 1Password (one item per
    app); the repo only ever references it (`ExternalSecret` in-cluster, `ref+op://` in
-   Talos/bootstrap templates).
+   bootstrap manifests, the secrets bundle for Talos).
 5. **Alphabetical ordering** in resource lists, `ExternalSecret` data, and similar —
    insert new entries in their slot (see [repo-structure.md](./repo-structure.md#conventions)).
 

@@ -1,26 +1,15 @@
 ---
-# Deliberately still legacy (no successor kind): CAs/tokens, clusterName,
-# controlPlane.endpoint, machine.features, machine.install.
 version: v1alpha1
 machine:
   ca:
-    crt: ref+op://kubernetes/talos/MACHINE_CA_CRT
+    crt: {{ certs.os.crt }}
   features:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
     rbac: true
-  install:
-    image: factory.talos.dev/metal-installer/{{ schematic }}:v1.15.0
-    wipe: false
-    grubUseUKICmdline: true
-  token: ref+op://kubernetes/talos/MACHINE_TOKEN
+  token: {{ trustdinfo.token }}
 cluster:
-  ca:
-    crt: ref+op://kubernetes/talos/CLUSTER_CA_CRT
-  clusterName: matalos
-  controlPlane:
-    endpoint: https://matalos.internal:6443
-  token: ref+op://kubernetes/talos/CLUSTER_TOKEN
+  token: {{ secrets.bootstraptoken }}
 ---
 apiVersion: v1alpha1
 kind: VLANConfig
@@ -66,8 +55,15 @@ endpoint: https://discovery.talos.dev/
 ---
 apiVersion: v1alpha1
 kind: DiscoveryIdentityConfig
-clusterID: ref+op://kubernetes/talos/CLUSTER_ID
-clusterSecret: ref+op://kubernetes/talos/CLUSTER_SECRET
+clusterID: {{ cluster.id }}
+clusterSecret: {{ cluster.secret }}
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+  image: factory.talos.dev/metal-installer/{{ schematic }}:v1.15.0
+provisioning:
+  wipe: false
 ---
 apiVersion: v1alpha1
 kind: UserVolumeConfig
@@ -158,6 +154,11 @@ content: |
     discard_unpacked_layers = false
   [plugins."io.containerd.cri.v1.runtime"]
     device_ownership_from_security_context = true
+---
+apiVersion: v1alpha1
+kind: KubeClusterConfig
+clusterName: matalos
+endpoint: https://matalos.internal:6443
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
