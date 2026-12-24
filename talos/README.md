@@ -52,8 +52,8 @@ The `&&` matters: a failed read must not overwrite the bundle.
 
 The first time there is no Document to edit: end the pipe with
 `op document create - --title talos-secrets --file-name secrets.yaml`, then move the Document into
-the `kubernetes` vault. A new cluster starts from `talosctl gen secrets -o -` in place of the node
-read.
+the `kubernetes` vault. A new cluster has no node to read from: pipe `talosctl gen secrets -o -`
+straight into that `op document create`.
 
 Two conventions keep the layers honest:
 
