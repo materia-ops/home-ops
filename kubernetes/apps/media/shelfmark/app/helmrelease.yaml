@@ -31,7 +31,7 @@ spec:
               OIDC_ADMIN_GROUP: admins
               OIDC_DISCOVERY_URL: https://auth.materia.wtf/application/o/shelfmark/.well-known/openid-configuration
               OIDC_SCOPES: openid,email,profile,groups
-              SLSKD_API_KEY: unused
+              SLSKD_DOWNLOAD_PATH: /data/soulseek/complete
               SLSKD_ENABLED: true
               SLSKD_URL: http://slskd.media.svc.cluster.local
               TZ: Australia/Melbourne
