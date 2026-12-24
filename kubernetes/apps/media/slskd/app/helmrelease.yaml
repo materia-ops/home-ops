@@ -31,6 +31,11 @@ spec:
               SLSKD_NO_DISK_LOGGER: true
               SLSKD_NO_HTTPS: true
               SLSKD_NO_VERSION_CHECK: true
+              SLSKD_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: "{{ .Release.Name }}-secret"
+                    key: SLSKD_PASSWORD
               SLSKD_SLSK_LISTEN_PORT: 50300
               SLSKD_SLSK_SERVER_MTU: 1420
               TZ: Australia/Melbourne
