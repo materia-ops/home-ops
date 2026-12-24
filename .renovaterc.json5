@@ -174,7 +174,7 @@
       automerge: false,
     },
     {
-      description: "Hold Kubernetes at 1.37 — Talos 1.14 supports nothing newer, so tuppr's upgrade to 1.38 fails. Lifts with the Talos 1.15 bump",
+      description: "Hold Kubernetes at 1.38 — Talos 1.15 supports nothing newer, so tuppr's upgrade to 1.39 would fail. Lifts with the next Talos minor",
       matchDatasources: ["docker"],
       matchPackageNames: [
         "/kube-apiserver/",
@@ -183,7 +183,7 @@
         "/kube-scheduler/",
         "/kubelet/",
       ],
-      allowedVersions: "<1.38",
+      allowedVersions: "<1.39",
     },
     {
       description: "Flag every Talos minor: it is the unlock trigger for the Kubernetes hold",
