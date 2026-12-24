@@ -77,7 +77,7 @@ compose node schematic:
     secrets="$(cat)"
     template() {
         local err
-        { err="$(minijinja-cli "$@" 2>&1 >&3 3>&-)"; } 3>&1 || { head -n 1 <<< "${err}" >&2; return 1; }
+        { err="$(minijinja-cli "$@" 2>&1 >&3 3>&-)"; } 3>&1 || { printf '%s\n' "${err%%$'\n'*}" >&2; return 1; }
     }
     cluster="$(printf '%s\n' "${secrets}" | template "{{ source_directory() }}/cluster.yaml.j2" - -D "schematic={{ schematic }}")"
     role_patch="$(printf '%s\n' "${secrets}" | template "{{ source_directory() }}/${role}.yaml.j2" -)"

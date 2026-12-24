@@ -54,7 +54,7 @@ spec:
               # Pause between members so quorum never sees two stalls at once
               - --wait-between-defrags=30s
               # Talos default quota-backend-bytes (2GiB) — keep in sync with
-              # cluster.etcd.extraArgs if that is ever overridden
+              # EtcdMemberConfig extraArgs if that is ever overridden
               - --etcd-storage-quota-bytes=2147483648
               # Auto-disarm space quota alarms once usage drops below threshold
               - --auto-disalarm

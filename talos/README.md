@@ -50,6 +50,11 @@ secrets="$(talosctl -n <node> get machineconfig v1alpha1 -o jsonpath='{.spec}' |
 
 The `&&` matters: a failed read must not overwrite the bundle.
 
+The first time there is no Document to edit: end the pipe with
+`op document create - --title talos-secrets --file-name secrets.yaml`, then move the Document into
+the `kubernetes` vault. A new cluster starts from `talosctl gen secrets -o -` in place of the node
+read.
+
 Two conventions keep the layers honest:
 
 - **Directory placement is the single source of truth for a node's role.** The role patch is chosen
