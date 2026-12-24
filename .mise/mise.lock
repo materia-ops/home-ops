@@ -299,20 +299,20 @@ url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/9279520
 provenance = "cosign"
 
 [[tools."github:home-operations/flate"]]
-version = "0.8.2"
+version = "0.8.3"
 backend = "github:home-operations/flate"
-specifiers = ["v0.8.2"]
+specifiers = ["v0.8.3"]
 
 [tools."github:home-operations/flate"."platforms.linux-x64"]
-checksum = "sha256:04ace7eae3a7f4ed3b3636ce08aeb5f5146866476501005c820efbde0656f2a1"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.2/flate_0.8.2_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/822362512"
+checksum = "sha256:b014584efef9ce2f6525f0c08ba5aaba6ee17310721b94ffe38d6c8bc44ef322"
+url = "https://github.com/home-operations/flate/releases/download/v0.8.3/flate_0.8.3_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/931409782"
 provenance = "github-attestations"
 
 [tools."github:home-operations/flate"."platforms.windows-x64"]
-checksum = "sha256:aedcc679ba70a4b390f84af073f209f0aa54a674a829055769cfd6544608a22e"
-url = "https://github.com/home-operations/flate/releases/download/v0.8.2/flate_0.8.2_windows_amd64.zip"
-url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/822362720"
+checksum = "sha256:f7ad5e213074a006147842cdbd641e0b95fa337fefb1778267d69d77ae8900bc"
+url = "https://github.com/home-operations/flate/releases/download/v0.8.3/flate_0.8.3_windows_amd64.zip"
+url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/931409951"
 provenance = "github-attestations"
 
 [[tools."github:woodruffw/zizmor"]]
