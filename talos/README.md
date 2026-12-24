@@ -31,6 +31,10 @@ define) and `vals` (1Password `ref+op://` resolution) before `talosctl` merges t
 strategically merge into earlier ones: maps deep-merge, documents with the same kind/name
 deep-merge, new documents are appended.
 
+1Password holds the CAs and keys base64-encoded, the form the legacy `v1alpha1` fields take. The
+CA and service-account documents take PEM instead, so `compose` decodes those fields with `yq` on
+each layer, after `vals` and before the merge.
+
 Two conventions keep the layers honest:
 
 - **Directory placement is the single source of truth for a node's role.** The role patch is chosen
@@ -39,13 +43,15 @@ Two conventions keep the layers honest:
 - **Secrets never live in this repo.** All sensitive values are `ref+op://kubernetes/talos/...`
   references resolved at render time.
 
-The content uses the Talos 1.14 multi-document kinds. The residual legacy `v1alpha1` document
-carries only what has no successor kind or was kept deliberately: CAs/tokens, `clusterName`,
-`controlPlane.endpoint`, `machine.features` (apidCheckExtKeyUsage, diskQuotaSupport, rbac)
+The content uses the Talos 1.15 multi-document kinds. The residual legacy `v1alpha1` document
+carries only what has no successor kind or was kept deliberately: the Talos CA (`machine.ca`), the
+machine and cluster tokens, `machine.features` (apidCheckExtKeyUsage, diskQuotaSupport, rbac)
 and `machine.install` (per-node diskSelector + grubUseUKICmdline).
-`controlplane.yaml.j2` layers `machine.type`, the CA keys, etcd and the service-account key onto
-the same document. Nameservers live in `ResolverConfig`, and control planes are schedulable
-because `KubeNodeConfig` declares no taints, not via `cluster.allowSchedulingOnControlPlanes`.
+`controlplane.yaml.j2` layers `machine.type` and the Talos CA key onto the same document, and
+carries the Kubernetes, aggregator and etcd CAs, the etcd member settings and the service-account
+key as documents of their own. Nameservers live in `ResolverConfig`, and control planes are
+schedulable because `KubeNodeConfig` declares no taints, not via
+`cluster.allowSchedulingOnControlPlanes`.
 
 ## Schematics
 
@@ -65,11 +71,17 @@ string and the args are silently left out, as they are when it is omitted.
 
 ## Gotchas
 
-- `machine.ca` and `cluster.ca` merge as a cert+key **unit**: a patch supplying only `key` blanks
-  `crt`. This is why `controlplane.yaml.j2` repeats the `crt` references alongside the keys.
+- `machine.ca` merges as a cert+key **unit**: a patch supplying only `key` blanks `crt`. This is
+  why `controlplane.yaml.j2` repeats the `crt` reference alongside the key.
+- Talos rejects a config that carries a legacy field together with its successor document (for
+  example `cluster.etcd` with `EtcdMemberConfig`). Move a field by replacing it, never by adding
+  the document beside it.
+- A document that takes PEM from 1Password needs its field in the `pem` expression in `compose`.
+  Without it `just talos validate` fails with `no PEM blocks found`.
 - Rendering a worker before `workers.yaml.j2` and `nodes/workers/` exist fails loudly. Adding the
-  first worker means creating `workers.yaml.j2` (with `machine: { type: worker }` and a `ca` block
-  carrying `crt` only) plus `nodes/workers/<node>.yaml.j2`.
+  first worker means creating `workers.yaml.j2` (with `machine: { type: worker }`, a `ca` block
+  carrying `crt` only, and a `KubeAPIServerCAConfig` listing the Kubernetes CA certificate under
+  `acceptedCAs`, which also needs decoding in `compose`) plus `nodes/workers/<node>.yaml.j2`.
 - Talos dry-run diffs print secret material (tokens, CA keys, the secretbox key). Redact before
   sharing a diff anywhere.
 

@@ -89,9 +89,14 @@ validate:
 [private]
 compose node schematic templater:
     role="$(just talos node-role "{{ node }}")"
-    talosctl machineconfig patch <(just {{ templater }} "{{ source_directory() }}/cluster.yaml.j2" -D "schematic={{ schematic }}") \
-        -p @<(just {{ templater }} "{{ source_directory() }}/${role}.yaml.j2") \
-        -p @<(just {{ templater }} "{{ source_directory() }}/nodes/${role}/{{ node }}.yaml.j2" -D "schematic={{ schematic }}")
+    pem='(select(.kind == "EtcdCAConfig" or .kind == "KubeAPIServerCAConfig" or .kind == "KubeAggregatorCAConfig") | .issuingCA[]) |= @base64d | (select(.kind == "KubeServiceAccountConfig") | .issuer.privateKey) |= @base64d'
+    layer() { just {{ templater }} "$@" | yq "${pem}"; }
+    cluster="$(layer "{{ source_directory() }}/cluster.yaml.j2" -D "schematic={{ schematic }}")"
+    role_patch="$(layer "{{ source_directory() }}/${role}.yaml.j2")"
+    node_patch="$(layer "{{ source_directory() }}/nodes/${role}/{{ node }}.yaml.j2" -D "schematic={{ schematic }}")"
+    talosctl machineconfig patch <(printf '%s\n' "${cluster}") \
+        -p @<(printf '%s\n' "${role_patch}") \
+        -p @<(printf '%s\n' "${node_patch}")
 
 [private]
 machine-image node:
