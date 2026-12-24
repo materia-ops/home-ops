@@ -23,6 +23,10 @@ spec:
             env:
               DOTNET_BUNDLE_EXTRACT_BASE_DIR: /tmp/.net
               SLSKD_APP_DIR: /config
+              SLSKD_HTTP_IP_ADDRESS:
+                valueFrom:
+                  fieldRef:
+                    fieldPath: status.podIP
               SLSKD_HTTP_PORT: &port 80
               SLSKD_NO_AUTH: true
               SLSKD_NO_DISK_LOGGER: true

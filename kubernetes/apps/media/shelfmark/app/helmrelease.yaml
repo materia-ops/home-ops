@@ -110,5 +110,11 @@ spec:
         path: /mnt/apps/apps-nfs/torrents/ebooks_watch
         globalMounts:
           - path: /cwa-book-ingest
+      soulseek:
+        type: nfs
+        server: nas.internal
+        path: /mnt/tank/data/soulseek
+        globalMounts:
+          - path: /data/soulseek
       tmp:
         type: emptyDir
