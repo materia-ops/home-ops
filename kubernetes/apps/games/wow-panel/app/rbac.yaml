@@ -1,6 +1,5 @@
 ---
-# Exactly materia-vault projects/wow-server/context/11-panel-rbac-spec.md —
-# anything the panel
+# Exactly vault: 11-panel-rbac-spec — anything the panel
 # "needs" beyond this is an escalation, not an addition here.
 apiVersion: v1
 kind: ServiceAccount
