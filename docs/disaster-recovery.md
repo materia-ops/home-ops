@@ -35,7 +35,8 @@ Everything runs from a workstation checkout of this repo:
   cluster's. That file is a plaintext admin credential: once the rebuild is done,
   store it in 1Password and delete the file (the last stage logs a reminder).
 - **1Password:** an authenticated `op` session (or service account) that can read the
-  `kubernetes` vault — `vals` resolves every `ref+op://` reference through it. The two
+  `kubernetes` vault — the Talos secrets bundle and every `ref+op://` reference are read
+  through it. The two
   1Password Connect seed secrets applied during bootstrap are the only secrets ever
   injected from a workstation.
 - **NAS reachable:** the Kopia repository on the NAS is the restore source for all

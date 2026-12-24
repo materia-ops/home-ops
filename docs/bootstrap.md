@@ -33,7 +33,8 @@ flowchart LR
 - **Toolchain:** `mise trust && mise install` (talosctl, kubectl, helmfile, kustomize,
   minijinja, vals, gum, just — all pinned in [`.mise/config.toml`](../.mise/config.toml)).
 - **1Password:** an authenticated `op` session (or service account) that can read the
-  `kubernetes` vault — vals resolves every `ref+op://` reference through it.
+  `kubernetes` vault — the Talos secrets bundle and every `ref+op://` reference are read
+  through it.
 - **Network:** switch ports for the bare-metal nodes trunked (native VLAN 20, tagged
   70 + 90); DHCP or the static bond IPs reachable on `192.168.20.0/24`.
 - **Machines:** boot media built for the right node type (below).
@@ -78,7 +79,7 @@ For every node in `talosconfig`: compose its machine config from three
 layers ([`talos/cluster.yaml.j2`](../talos/cluster.yaml.j2) → role patch
 [`talos/controlplane.yaml.j2`](../talos/controlplane.yaml.j2) → the node file
 under [`talos/nodes/<role>/`](../talos/nodes) with install disk, links/bonds,
-hostname), each rendered through minijinja + vals (secrets from 1Password)
+hostname), each rendered through minijinja (secrets from the bundle in 1Password)
 and merged by `talosctl machineconfig patch` — see [`talos/README.md`](../talos/README.md) — then `talosctl apply-config --insecure`. Idempotent: a node that answers with
 "certificate required" is already configured and is skipped.
 

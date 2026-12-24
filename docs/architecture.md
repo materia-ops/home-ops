@@ -180,7 +180,7 @@ flowchart TD
 
 | Layer           | Choice        | Notes                                                                                                  |
 | :-------------- | :------------ | :----------------------------------------------------------------------------------------------------- |
-| OS              | Talos Linux   | Immutable, API-managed, no SSH; config templated with minijinja + vals                                 |
+| OS              | Talos Linux   | Immutable, API-managed, no SSH; config templated with minijinja                                        |
 | Kubernetes      | Talos-managed | Topology-spread defaults in the scheduler                                                              |
 | CNI             | Cilium        | kube-proxy replacement, BGP control plane (L2 announcements disabled)                                  |
 | Runtime tuning  |               | BBR congestion control, jumbo frames end-to-end, `nvme_tcp`/`vfio` modules, 5-minute hardware watchdog |
@@ -254,8 +254,9 @@ independently by `KOPIUR_CACHE_CAPACITY`.
 
 - **In-cluster:** 1Password Connect + External Secrets Operator (ESO). Apps declare an
   `ExternalSecret` referencing one 1Password item per app (multiple fields per item).
-- **At template/bootstrap time:** `vals` resolves `ref+op://` references inside the
-  Talos machine configs and helmfile bootstrap, so no secret material is committed.
+- **At template/bootstrap time:** the Talos machine configs read one secrets bundle from
+  1Password, and `vals` resolves the `ref+op://` references in the bootstrap manifests,
+  so no secret material is committed.
 
 Nothing secret lives in Git; `.gitignore` additionally guards local artifacts
 (`kubeconfig`, `talosconfig`, tunnel credentials, deploy keys).

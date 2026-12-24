@@ -27,21 +27,31 @@ talosctl machineconfig patch <(cluster.yaml.j2) \
 ```
 
 Each layer passes through `minijinja-cli` (strict templating; the schematic ID arrives as a `-D`
-define) and `vals` (1Password `ref+op://` resolution) before `talosctl` merges them. Later patches
-strategically merge into earlier ones: maps deep-merge, documents with the same kind/name
-deep-merge, new documents are appended.
+define) before `talosctl` merges them. Later patches strategically merge into earlier ones: maps
+deep-merge, documents with the same kind/name deep-merge, new documents are appended.
 
-1Password holds the CAs and keys base64-encoded, the form the legacy `v1alpha1` fields take. The
-CA and service-account documents take PEM instead, so `compose` decodes those fields with `yq` on
-each layer, after `vals` and before the merge.
+Secrets come from one place: the Talos secrets bundle, the YAML that `talosctl gen secrets`
+writes, kept as the 1Password Document `talos-secrets` in the `kubernetes` vault. `render-config`
+reads it once and passes it to the cluster and role layers as template data, so a template names
+a value by its path in the bundle (`{{ certs.k8s.crt }}`). The bundle holds certificates and keys
+base64-encoded. The legacy `v1alpha1` fields take that form as it is; the CA and service-account
+documents take PEM, so their values carry a `!!binary` tag and `talosctl` decodes them.
+
+The bundle can be rebuilt from a running control plane node, for example after a CA rotation:
+
+```sh
+talosctl -n <node> get machineconfig v1alpha1 -o jsonpath='{.spec}' |
+    talosctl gen secrets --from-controlplane-config /dev/stdin -o - |
+    op document edit talos-secrets - --vault kubernetes
+```
 
 Two conventions keep the layers honest:
 
 - **Directory placement is the single source of truth for a node's role.** The role patch is chosen
   by which `nodes/<role>/` directory contains the node file, and `machine.type` is set by the role
   patch, not the node file.
-- **Secrets never live in this repo.** All sensitive values are `ref+op://kubernetes/talos/...`
-  references resolved at render time.
+- **Secrets never live in this repo.** Every sensitive value is read from the secrets bundle at
+  render time.
 
 The content uses the Talos 1.15 multi-document kinds. The residual legacy `v1alpha1` document
 carries only what has no successor kind: the Talos CA (`machine.ca`), the machine and cluster
@@ -77,19 +87,23 @@ string and the args are silently left out, as they are when it is omitted.
 - Talos rejects a config that carries a legacy field together with its successor document (for
   example `cluster.etcd` with `EtcdMemberConfig`). Move a field by replacing it, never by adding
   the document beside it.
-- A document that takes PEM from 1Password needs its field in the `pem` expression in `compose`.
-  Without it `just talos validate` fails with `no PEM blocks found`.
+- A document that takes PEM needs `!!binary` in front of its bundle value. Without it
+  `just talos validate` fails with a PEM parse error.
+- The Talos templates do not pass through `vals`. A `ref+op://` reference in one is never
+  resolved, and `just talos validate` rejects it.
+- `compose` prints only the first line of a `minijinja-cli` error. The rest of that output dumps
+  the template data, which is the secrets bundle.
 - Rendering a worker before `workers.yaml.j2` and `nodes/workers/` exist fails loudly. Adding the
   first worker means creating `workers.yaml.j2` (with `machine: { type: worker }`, a `ca` block
   carrying `crt` only, and a `KubeAPIServerCAConfig` listing the Kubernetes CA certificate under
-  `acceptedCAs`, which also needs decoding in `compose`) plus `nodes/workers/<node>.yaml.j2`.
+  `acceptedCAs` with `!!binary`) plus `nodes/workers/<node>.yaml.j2`.
 - Talos dry-run diffs print secret material (tokens, CA keys, the secretbox key). Redact before
   sharing a diff anywhere.
 
 ## Common tasks
 
 ```sh
-just talos validate                      # check every node's config with throwaway secrets (no 1Password)
+just talos validate                      # check every node's config with a generated bundle (no 1Password)
 just talos render-config <node>          # render a node's full machine config to stdout
 just talos apply-node <node>             # render and apply (talosctl apply-config)
 just talos apply-node <node> --dry-run   # show what would change, apply nothing
@@ -103,7 +117,6 @@ Verify a refactor of these templates by diffing rendered output before and after
 `just talos apply-node <node> --dry-run` reports no changes on every node.
 
 `just talos validate` is the same check CI runs on pull requests: it renders each node through the
-layers above with a throwaway `talosctl gen secrets` bundle in place of 1Password and a placeholder
-schematic ID, then runs `talosctl validate --strict --mode metal`. It also renders the schematic
-templates, for template errors only. A new `ref+op://` field needs a matching entry in the recipe's
-map, or the recipe fails.
+layers above with a freshly generated `talosctl gen secrets` bundle in place of the one in
+1Password and a placeholder schematic ID, then runs `talosctl validate --strict --mode metal`. It
+also renders the schematic templates, for template errors only.
