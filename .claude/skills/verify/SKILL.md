@@ -24,7 +24,8 @@ Prefix it with `mise x --` in a shell where mise is not activated.
   `envoy-gateway`, `envoy-config` and `envoy-external-services`, and
   `o11y/blackbox-exporter` has only `blackbox-exporter-lan` and
   `blackbox-exporter-vpn`. Render each one whose `path` holds a changed
-  file.
+  file. A changed `ks.yaml` sits outside every `path`: render every
+  Kustomization it declares.
 - A namespace's own `kustomization.yaml`, and whatever it pulls in, is
   rendered only by `flux-system cluster-apps`.
 - A change under `kubernetes/components/` reaches whatever includes the
