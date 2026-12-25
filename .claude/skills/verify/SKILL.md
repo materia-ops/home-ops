@@ -86,6 +86,10 @@ curl -s https://konflate.materia.wtf/api/prs/<number>/diff
   app manifests with other files, is a konflate bug (before 0.7.4). The
   affected HelmRelease, or the whole of `diff.resources`, is then
   missing. Split the PR.
+- konflate 0.7.3 can also list a HelmRelease and its OCIRepository as
+  `added` on a PR that did not touch them, with `diff.failures` null.
+  That is a known bug, not your change. Say that you saw it and name the
+  resources.
 
 ## Report
 
