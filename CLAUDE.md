@@ -63,14 +63,18 @@ when he explicitly says `land` (global agent rules, PR / CI).
 - The `kopiur/backup` component OWNS the `${APP}` PVC. Never declare a
   second PVC for an app that opts into it. KOPIUR_CAPACITY sizes the PVC
   and KOPIUR_CACHE_CAPACITY is deliberately independent of it.
-- Flux Kustomizations with `substitute: disabled` skip `${VAR}`
-  substitution — check before relying on variables in that app.
+- Resources annotated `kustomize.toolkit.fluxcd.io/substitute: disabled`
+  skip `${VAR}` substitution — check before relying on variables in
+  that app.
 - app-template 5.x needs `createDefaultServiceAccount: false` plus an
   explicit rbac ServiceAccount.
 - MySQL is pinned to 8.4 LTS: never bump the major, never automerge
   database images.
 
 ## Definition of done
+
+The `verify` skill (`.claude/skills/verify`) holds the mechanics of
+steps 1 and 3.
 
 1. `just kube render-local-ks <ns> <ks>` (flate) renders clean for every
    affected app. `kustomize build` is only a rough fallback — it can't
