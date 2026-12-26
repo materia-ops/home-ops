@@ -111,13 +111,12 @@
       ignoreTests: true,
     },
     {
-      description: "The shared materia-ops/.github workflows are pinned to a commit of its main, which has no release date, so the 3-day age above held every bump as pending forever. Each commit there is one the maintainer merged: no age, and merge once the checks are green",
+      description: "The shared materia-ops/.github workflows are pinned to a commit of its main, which has no release date, so the 3-day age above held every bump as pending forever. No age, so the PR opens, and no automerge: it runs org-shared code on main, so a person merges it",
       matchManagers: ["github-actions"],
       matchPackageNames: ["materia-ops/.github"],
       matchUpdateTypes: ["digest"],
+      automerge: false,
       minimumReleaseAge: null,
-      ignoreTests: false,
-      platformAutomerge: false,
     },
     {
       // After the github-actions rules so its automerge and soak win for the
