@@ -502,6 +502,21 @@ loads with `valuesFrom`. To add a check, write the function, list it in `CHECKS`
 it a failing fixture that reproduces the incident and a passing one. Run it locally with
 `python3 .github/scripts/repo_lint.py` from the repo root.
 
+### `rook-chart-check.yaml` — what a Rook chart bump hides
+
+On PRs that touch `kubernetes/apps/rook-ceph/rook-ceph/cluster/**`, runs
+[`.github/scripts/rook_chart_check.py`](../.github/scripts/rook_chart_check.py), which
+downloads the `rook-ceph-cluster` chart and:
+
+- on a version change, comments the chart's default Ceph image before and after. The
+  HelmRelease sets no image, so a new default changes the running Ceph version;
+- fails the PR when `prometheusRuleOverrides` names a rule the chart does not have. Helm
+  ignores such a name, so a renamed rule would come back without its override.
+
+It does not notice a rule that keeps its name but changes its definition, so still compare
+`cluster/prometheusrule.yaml` with the chart's copies by hand. Run it locally with
+`python3 .github/scripts/rook_chart_check.py` from the repo root; it needs `helm`.
+
 ### `scripts-test.yaml` — script tests
 
 Runs `python3 -m unittest discover -s .github/scripts/tests` on PRs touching
@@ -509,8 +524,9 @@ Runs `python3 -m unittest discover -s .github/scripts/tests` on PRs touching
 #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
 offline. Re-record a fixture with the command in the test module's docstring after a
 deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH tree in
-a temp directory, the api-version-drift tests a small index and manifest tree, and the
-repo-lint tests a small manifest tree and git repo.
+a temp directory, the api-version-drift tests a small index and manifest tree, the
+repo-lint tests a small manifest tree and git repo, and the rook-chart-check tests small
+chart archives and a git repo.
 
 ### `talos.yaml` — validate the Talos machine configs
 
