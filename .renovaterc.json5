@@ -111,6 +111,15 @@
       ignoreTests: true,
     },
     {
+      description: "The shared materia-ops/.github workflows are pinned to a commit of its main, which has no release date, so the 3-day age above held every bump as pending forever. Each commit there is one the maintainer merged: no age, and merge once the checks are green",
+      matchManagers: ["github-actions"],
+      matchPackageNames: ["materia-ops/.github"],
+      matchUpdateTypes: ["digest"],
+      minimumReleaseAge: null,
+      ignoreTests: false,
+      platformAutomerge: false,
+    },
+    {
       // After the github-actions rules so its automerge and soak win for the
       // lint image: those rules match it too (the trusted-actions rule by its
       // overridden name, renovatebot/renovate, on the later passes).
