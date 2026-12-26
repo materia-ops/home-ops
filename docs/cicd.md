@@ -474,6 +474,45 @@ allow:
 
 Run it locally with `python3 .github/scripts/api_version_drift.py` from the repo root.
 
+### `pin-drift.yaml` — stale tool pins and unreviewed Renovate holds
+
+Renovate fails silently in two ways. When it misreads a tool's release tags, that tool
+never gets a PR. When a hold's reason goes away, the hold stays. Weekly (and on manual
+dispatch), [`.github/scripts/pin_drift.py`](../.github/scripts/pin_drift.py) reports:
+
+- pins behind upstream whose first missed release is more than 14 days old. It reads
+  `.mise/config.toml`, the `github-releases` custom managers in `.renovaterc.json5` and
+  the `# renovate: datasource=github-releases` annotations under `infrastructure/`, and
+  asks GitHub directly, so a broken Renovate lookup does not hide the lag;
+- 1Password CLI versions in workflows that differ from `infrastructure/Dockerfile`;
+- pins it cannot look up. A tool whose tags carry a prefix, or whose mise name is not
+  its GitHub repository, needs a line in the script's `UPSTREAM` table;
+- holds with no review date or past it. A hold is a `packageRules` entry with
+  `allowedVersions` or `enabled: false`, or an `ignoreDeps` name;
+- review entries that match no hold any more.
+
+Review dates live in `.github/scripts/renovate-holds.yaml`. `package` is one of the
+rule's package names (or file names, for a rule without any), and `allowed` repeats its
+`allowedVersions`, so raising a hold asks for a new date. `review_by: never` is for rules
+that hold no version back:
+
+```yaml
+holds:
+  - package: /library\/mysql/
+    allowed: "<9.0.0"
+    review_by: 2027-12-01
+    reason: AzerothCore supports only the 8.4 LTS line
+```
+
+Findings go to one open issue, refreshed in place and closed once clean. PRs that touch
+the script, the holds or `.renovaterc.json5` get a dry run in the job summary. The run
+fails, and leaves the issue alone, when GitHub cannot be reached or an input is malformed.
+It is report-only (L1). It does not see holds inherited from shared presets, images and
+charts, or the companion repos.
+
+Run it locally with `GH_TOKEN=$(gh auth token) python3 .github/scripts/pin_drift.py`
+from the repo root.
+
 ### `repo-lint.yaml` — mistakes that already caused an incident
 
 On PRs that touch `kubernetes/**` or `talos/**`, runs
@@ -526,8 +565,9 @@ Runs `python3 -m unittest discover -s .github/scripts/tests` on PRs touching
 offline. Re-record a fixture with the command in the test module's docstring after a
 deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH tree in
 a temp directory, the api-version-drift tests a small index and manifest tree, the
-repo-lint tests a small manifest tree and git repo, and the rook-chart-check tests small
-chart archives and a git repo.
+pin-drift tests a small repo tree with stubbed releases, the repo-lint tests a small
+manifest tree and git repo, and the rook-chart-check tests small chart archives and a
+git repo.
 
 ### `talos.yaml` — validate the Talos machine configs
 
