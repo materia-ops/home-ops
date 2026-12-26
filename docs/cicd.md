@@ -362,8 +362,17 @@ Two limits of the job shape those conditions. Its token cannot read the private
 first-party repositories, so for a `ghcr.io/materia-ops` image the reviewer takes the
 release notes Renovate quotes in the PR body, and only when the fleet bot authored the
 PR. The runner cannot reach konflate's diff API, so the reviewer judges the render from
-konflate's comment, which counts the changed resources without naming them, and it counts
-only a comment by `materia-minion` with the contributor association.
+konflate's comment, which counts the changed resources without naming them.
+
+Three kinds of evidence behind a `yes` are thinner than the rest: first-party notes that
+are commit titles quoted by Renovate, a wrapper image judged on the notes of what it
+wraps, and a bump outside `kubernetes/`, which konflate does not render. The maintainer
+accepted all three as enough for a later automerge on this line (2026-12-26).
+
+Anyone can comment on a public PR, so the reviewer tells konflate's comment and its own
+earlier comments from look-alikes by the author fields in the PR's JSON: `materia-minion`
+with the contributor association, and `github-actions`. That holds for the verdict and the
+rule that skips an already-reviewed change as well as for the Mechanical line.
 
 When a run fails, a last step prints the error code from the action's execution file,
 because the action's own log leaves the reason out. It prints the result message too
