@@ -1,0 +1,79 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Pin Drift
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/scripts/pin_drift.py
+      - .github/scripts/renovate-holds.yaml
+      - .github/workflows/pin-drift.yaml
+      - .renovaterc.json5
+  schedule:
+    - cron: 0 21 * * 2
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  dry-run:
+    name: Pin Drift - Dry Run
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check tool pins and Renovate holds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/pin_drift.py --out "$RUNNER_TEMP/drift.md"
+          cat "$RUNNER_TEMP/drift.md" >> "$GITHUB_STEP_SUMMARY"
+
+  report:
+    name: Pin Drift - Report
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check tool pins and Renovate holds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/pin_drift.py --out "$RUNNER_TEMP/drift.md"
+
+      - name: Sync drift issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "pin-drift: tool pins and Renovate holds to review"
+        run: |
+          report="$RUNNER_TEMP/drift.md"
+          issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+            --json number,body,author --jq '[.[] | select(.author.login == "app/github-actions")
+              | select(.body | contains("<!-- pin-drift -->"))][0].number // empty')
+          if [ -s "$report" ]; then
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --repo "$GITHUB_REPOSITORY" --body-file "$report"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$report"
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --repo "$GITHUB_REPOSITORY" --comment "No pin lags and no hold is due for review."
+          fi
