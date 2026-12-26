@@ -107,12 +107,29 @@ that prefix was dropped once nothing referenced it.)
 
 Self-hosted Renovate run, triggered by:
 
-- an hourly schedule (`20 * * * *`),
+- an hourly `workflow_dispatch` at minute 50 from the in-cluster `renovate-trigger`
+  CronJob, which is what keeps the cadence hourly (below),
+- GitHub's own schedule (`20 * * * *`), which is only the fallback: GitHub creates
+  scheduled runs hours late and an hourly cron gets a few of its runs a day,
 - config changes (`.renovaterc.json5`, `.renovate/**`),
 - manual dispatch (with dry-run/log-level/version inputs),
 - **`repository_dispatch: image-published`** — fired by the companion repos the moment
   they publish an image, so bump PRs open immediately instead of waiting for the
   schedule.
+
+The hourly run comes from the cluster because GitHub's scheduler does not deliver it.
+From 1 to 26 December 2026 GitHub created 68 scheduled runs where November had 720,
+one to five a day with gaps of up to 26 hours, and every scheduled workflow in the
+org arrived hours late in the same way. Runs start within seconds once they exist, so
+neither another cron minute nor a second cron line helps. The
+[`renovate-trigger`](../kubernetes/apps/actions-runner-system/renovate-trigger)
+CronJob dispatches the workflow on `main` with no inputs, so it runs the pinned
+`RUNNER_VERSION`. Its token is a fine-grained PAT with Actions: write on home-ops only
+(1Password item `renovate-trigger`), which the org lets live for at most 366 days.
+The Job fails when GitHub refuses the dispatch, or when no run on `main` has finished
+for three hours, a cancelled run not counting. `RenovateTriggerStale` fires after two
+hours without a successful Job, or when the CronJob is suspended or gone; the runbook
+is in [operations.md](operations.md#known-failure-modes-and-their-runbooks).
 
 Auto-merge policy (see [`.renovaterc.json5`](../.renovaterc.json5)): mise tools
 (minor/patch, 3-day cooldown), GitHub Actions (minor/patch/digest), trusted
@@ -181,7 +198,8 @@ repository in the autodiscover list is missing from it or aborted hard —
 transient or by-design results (a PR merged under the run, a paused repository)
 only warn. A failed scheduled or dispatched run pages Pushover directly from the
 workflow within seconds (`op://ci/pushover`); the gatus `ci` dead-man remains
-for the case a disabled schedule never runs at all. To trial a newer runner by
+for the case a disabled schedule never runs at all, and `RenovateTriggerStale` for
+the case where runs stop finishing. To trial a newer runner by
 hand, dispatch the workflow with the `version` input; the runbook is in
 [operations.md](operations.md#known-failure-modes-and-their-runbooks).
 

@@ -119,6 +119,18 @@ Defence in depth, roughly outermost-in:
   `materia-minion` App uninstalled, repository gone — prune it from `RENOVATE_AUTODISCOVER_FILTER`);
   any other value is Renovate's abort reason, detailed in the `Run Renovate` log. A
   yellow warning names transient or by-design skips and needs no action.
+- **`RenovateTriggerStale`, or `KubeJobFailed` on a `renovate-trigger` Job** (the
+  hourly dispatch of the Renovate workflow) → the Job's log gives the reason in one
+  line. `HTTP 401`: the token expired or was revoked. Create a fine-grained PAT
+  (resource owner `materia-ops`, `home-ops` only, Actions: Read and write) and put it
+  in the `token` field of the `renovate-trigger` 1Password item. `HTTP 403` or `404`:
+  the token lacks that permission or that repository. "no run has finished for 3h":
+  the dispatch was accepted but runs are not finishing, so look at the workflow's run
+  list and at GitHub's status. No Job, or a Job with no log: the CronJob is suspended
+  or gone, or the `renovate-trigger` ExternalSecret has not synced and the pod never
+  started. `RenovateTriggerStale` clears with the next successful Job; `KubeJobFailed`
+  clears when the failed Job is removed, two hours after it failed. Until the trigger
+  works again Renovate still runs on GitHub's own schedule, a few times a day.
 - **Claude Review or the Renovate canary never starts** (the run list shows
   `startup_failure`; for the review, gatus `claude-review-startup` goes red and PRs get
   no comment; for the canary, gatus `renovate-canary-startup` goes red and a PR that
