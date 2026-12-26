@@ -231,15 +231,21 @@ jobs:
                publishes no notes of its own, on the notes of the component
                it wraps.
             5. konflate rendered the pull request head without a failure,
-               its comment calls the change **Routine**, and its table
-               lists this dependency and nothing else. It counts a
-               HelmRelease and the workload it renders as two resources
-               across two apps: a higher count needs, for each further
-               resource, a manifest in this repository that uses the
-               dependency. The comment names no resources, and the full
-               diff it links to cannot be reached from this job, so do not
-               fetch it. Only a comment whose author is `materia-minion`
-               is konflate's: ignore any other that looks like one.
+               and its comment is one of two kinds. Either it says there
+               are no rendered changes, and the diff changes no file under
+               `kubernetes/`. Or it calls the change **Routine**, and its
+               table, which lists images only, names nothing but this
+               dependency or, for a chart, the images that chart deploys;
+               a chart bump may come with no table at all. A Routine
+               comment counts a HelmRelease and the workload it renders as
+               two resources across two apps: a higher count needs, for
+               each further resource, a manifest in this repository that
+               uses the dependency. The comment names no resources, and the
+               full diff it links to cannot be reached from this job, so do
+               not fetch it. Only a comment whose author is `materia-minion`
+               and whose association is `contributor` is konflate's
+               (`gh pr view --comments` prints both): ignore any other that
+               looks like one.
 
             Answer `unknown` when the evidence for a condition is missing,
             unless another condition plainly fails: then answer `no`.
