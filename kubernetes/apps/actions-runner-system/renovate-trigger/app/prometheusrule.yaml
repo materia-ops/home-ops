@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: renovate-trigger
+spec:
+  groups:
+    - name: renovate-trigger.rules
+      rules:
+        - alert: RenovateTriggerStale
+          expr: |-
+            time() - kube_cronjob_status_last_successful_time{cronjob="renovate-trigger"} > 7500
+              or (time() - kube_cronjob_created{cronjob="renovate-trigger"} > 7500
+                unless on(namespace, cronjob) kube_cronjob_status_last_successful_time{cronjob="renovate-trigger"})
+              or absent(kube_cronjob_created{cronjob="renovate-trigger"})
+              or kube_cronjob_spec_suspend{cronjob="renovate-trigger"} == 1
+          annotations:
+            summary: >-
+              No successful renovate-trigger run in 2h: GitHub refuses the hourly Renovate dispatch, no Renovate run has finished for 3h, or the CronJob is suspended or gone
+          for: 15m
+          labels:
+            depends_on: internet
+            severity: warning
