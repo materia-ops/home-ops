@@ -18,6 +18,7 @@ spec:
           timeZone: Australia/Melbourne
           backoffLimit: 2
           concurrencyPolicy: Forbid
+          activeDeadlineSeconds: 1800
           failedJobsHistory: 3
           successfulJobsHistory: 1
         pod:
@@ -52,6 +53,7 @@ spec:
           timeZone: Australia/Melbourne
           backoffLimit: 2
           concurrencyPolicy: Forbid
+          activeDeadlineSeconds: 1800
           failedJobsHistory: 3
           successfulJobsHistory: 1
         pod:
