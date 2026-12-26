@@ -162,7 +162,7 @@ jobs:
 
       - name: Verify the runner image signature
         # Renovate signs every image keyless from its build workflow. The
-        # 3-day soak only delays new versions; a re-pushed tag is pulled
+        # 1-day soak only delays new versions; a re-pushed tag is pulled
         # within the hour and runs with the fleet-wide App token.
         env:
           IMAGE: ghcr.io/renovatebot/renovate:${{ steps.version.outputs.version }}
