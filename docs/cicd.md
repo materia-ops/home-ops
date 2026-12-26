@@ -334,7 +334,16 @@ concrete problems. For dependency bumps it walks every release between old and n
 and maps findings against what this repo actually configures; for everything else it
 checks manifests, Flux wiring and CLAUDE.md conventions. It is report-only (L1): it
 never approves, requests changes or merges, and its tool allowlist is read-only plus
-`gh pr view|diff|comment` and `gh release list|view`.
+`gh pr view|diff|comment` and `gh release list|view`. It runs Opus 5.5 at high effort.
+
+On a dependency PR the comment also carries a `**Mechanical**` line. It reads `yes`
+only for a digest or patch bump of one dependency that is not on the never-automerge
+list, whose upstream notes all resolved, and whose konflate render at the PR head
+changes that app alone. A failed condition reads `no` and names it; missing evidence
+reads `unknown`. The line is report-only too: nothing merges on it.
+
+When a run fails, a last step prints the result message from the action's execution
+file, because the action's own log leaves the reason out.
 
 It runs on `pull_request_target`, so main's copy of the workflow holds the credentials
 under `ci-main`. It loads only `op://ci/claude/CLAUDE_CODE_OAUTH_TOKEN` and comments
@@ -371,7 +380,7 @@ Trust model: the step runs with the read-only `github.token`, never the App toke
 the 1Password secrets. It is `continue-on-error` with a 3-minute timeout, and the
 script keeps its own time budget below that so it always writes a file, marking any
 rows it did not reach as `UNRESOLVED`. If it fails anyway, the model researches
-unaided. The script is checked out from the PR's **base** commit (`_base/`), so a PR
+unaided. The script runs from the workspace root, which is main's tree, so a PR
 cannot change the code that gathers evidence about itself. The flip side is that a
 change to the script only takes effect for PRs opened after it merges. The step
 deletes `.review-evidence/` before writing, so a PR cannot plant a forged evidence
