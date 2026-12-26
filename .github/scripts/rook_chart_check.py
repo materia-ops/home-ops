@@ -4,12 +4,13 @@
 - The HelmRelease sets no Ceph image, so the chart's default decides which Ceph
   version runs. When the chart version changes, a Markdown report shows that
   default before and after.
+- The same report lists overridden rules whose upstream definition changed, since
+  an override, or a copy of the rule kept in this repo, may now be out of date.
 - prometheusRuleOverrides patches the chart's alerts by name, and Helm ignores a
   name the chart does not have. Every such name is a finding, whether or not the
   chart version changes.
 
-It reads the local-cluster rules file, not the external-cluster one, and does not
-notice an overridden rule that keeps its name but changes its definition.
+It reads the local-cluster rules file, not the external-cluster one.
 
 Usage:
   rook_chart_check.py [--root DIR] [--base REF] [--out FILE|-]
@@ -103,7 +104,7 @@ def pull(url, tag, dest):
 
 
 def read_chart(archive):
-    """(default Ceph image, alert and recording rule names) of a chart archive."""
+    """(default Ceph image, {rule name: [definitions]}) of a chart archive."""
     docs = {}
     try:
         with tarfile.open(archive) as tar:
@@ -114,9 +115,11 @@ def read_chart(archive):
     image = [dig(docs[VALUES_FILE], "cephImage", key) for key in ("repository", "tag")]
     if not all(isinstance(part, str) and part for part in image):
         raise Problem(f"{VALUES_FILE} has no cephImage repository and tag")
+    rules = {}
     try:
-        rules = {rule.get("alert") or rule["record"]
-                 for group in docs[RULES_FILE]["groups"] for rule in group["rules"]}
+        for group in docs[RULES_FILE]["groups"]:
+            for rule in group["rules"]:
+                rules.setdefault(rule.get("alert") or rule["record"], []).append(rule)
     except (AttributeError, KeyError, TypeError) as exc:
         raise Problem(f"{RULES_FILE} has an unexpected shape: {exc!r}") from exc
     if not rules:
@@ -138,7 +141,21 @@ def pins_image(values):
     return bool(dig(values, "cephClusterSpec", "cephVersion") or dig(values, "cephImage"))
 
 
-def render(old_tag, new_tag, old_image, new_image, pinned, missing, overrides):
+def redefined(overrides, old_rules, new_rules):
+    """(rule name, changed fields) of each overridden rule the two charts define differently."""
+    for name in sorted(overrides.keys() & old_rules.keys() & new_rules.keys()):
+        old, new = old_rules[name], new_rules[name]
+        if old == new:
+            continue
+        if len(old) != len(new):
+            yield name, ["number of rules"]
+            continue
+        yield name, sorted({field for before, after in zip(old, new)
+                            for field in before.keys() | after.keys()
+                            if before.get(field) != after.get(field)})
+
+
+def render(old_tag, new_tag, old_image, new_image, pinned, missing, overrides, drifted):
     lines = [MARKER, "### Rook chart check", "",
              f"| {CHART} | Default Ceph image |", "|---|---|",
              f"| {code(old_tag)} | {code(old_image)} |",
@@ -167,6 +184,10 @@ def render(old_tag, new_tag, old_image, new_image, pinned, missing, overrides):
                   "comes back without its override."]
     else:
         lines += [f"All {len(overrides)} alert overrides still match a rule in the new chart."]
+    if drifted:
+        lines += ["", "**Overridden rules that changed upstream:** check that the override, or this "
+                  "repo's copy of the rule, is still needed and still right.", ""]
+        lines += [f"- {code(name)}: {', '.join(map(code, fields))}" for name, fields in drifted]
     return "\n".join(lines) + "\n"
 
 
@@ -206,9 +227,9 @@ def main(argv=None):
         missing = sorted(str(name) for name in overrides if name not in rules)
         report = ""
         if new_ref != old_ref:
-            old_image, _ = fetch(old_ref)
+            old_image, old_rules = fetch(old_ref)
             report = render(old_ref[1], new_ref[1], old_image, new_image, pins_image(values),
-                            missing, overrides)
+                            missing, overrides, list(redefined(overrides, old_rules, rules)))
     except Problem as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

@@ -59,7 +59,8 @@ class ChartCase(unittest.TestCase):
         path = self.root / f"{tag}.tgz"
         files = {
             rc.VALUES_FILE: values or {"cephImage": {"repository": "quay.io/ceph/ceph", "tag": ceph}},
-            rc.RULES_FILE: {"groups": [{"name": "g", "rules": [{"alert": name} for name in rules]}]},
+            rc.RULES_FILE: {"groups": [{"name": "g", "rules": [{"alert": name, **(rules[name] if isinstance(rules, dict) else {})}
+                                                               for name in rules]}]},
         }
         with tarfile.open(path, "w:gz") as tar:
             for name, doc in files.items():
@@ -167,6 +168,23 @@ class OverrideTest(ChartCase):
         code, report, out, _ = self.run_main()
         self.assertEqual((code, out), (0, ""))
         self.assertIn("All 2 alert overrides still match", report)
+
+    def drift(self, old, new):
+        self.chart("v1.20.8", "v20.2.4", rules={"CephPoolGrowthWarning": old, "Other": {"expr": "1"}})
+        self.chart("1.21.0", "v20.2.4", rules={"CephPoolGrowthWarning": new, "Other": {"expr": "2"}})
+        self.commit("v1.20.8", overrides=("CephPoolGrowthWarning",))
+        self.commit("1.21.0", overrides=("CephPoolGrowthWarning",))
+        code, report, out, _ = self.run_main()
+        self.assertEqual((code, out), (0, ""))
+        return report
+
+    def test_overridden_rule_changed_upstream_is_reported(self):
+        report = self.drift({"expr": "x >= 95"}, {"expr": "x >= 0.95", "for": "1h"})
+        self.assertIn("- `CephPoolGrowthWarning`: `expr`, `for`\n", report)
+        self.assertNotIn("Other", report)
+
+    def test_unchanged_definition_is_not_reported(self):
+        self.assertNotIn("changed upstream", self.drift({"expr": "x"}, {"expr": "x"}))
 
     def test_no_overrides_pass(self):
         self.chart("1.21.5", "v20.2.4")

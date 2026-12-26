@@ -510,12 +510,13 @@ downloads the `rook-ceph-cluster` chart and:
 
 - on a version change, comments the chart's default Ceph image before and after. The
   HelmRelease sets no image, so a new default changes the running Ceph version;
+- in the same comment, lists overridden rules whose upstream definition changed, because
+  the override or the copy in `cluster/prometheusrule.yaml` may be out of date;
 - fails the PR when `prometheusRuleOverrides` names a rule the chart does not have. Helm
   ignores such a name, so a renamed rule would come back without its override.
 
-It does not notice a rule that keeps its name but changes its definition, so still compare
-`cluster/prometheusrule.yaml` with the chart's copies by hand. Run it locally with
-`python3 .github/scripts/rook_chart_check.py` from the repo root; it needs `helm`.
+Run it locally with `python3 .github/scripts/rook_chart_check.py` from the repo root; it
+needs `helm`.
 
 ### `scripts-test.yaml` — script tests
 
