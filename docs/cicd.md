@@ -370,9 +370,11 @@ wraps, and a bump outside `kubernetes/`, which konflate does not render. The mai
 accepted all three as enough for a later automerge on this line (2026-12-26).
 
 Anyone can comment on a public PR, so the reviewer tells konflate's comment and its own
-earlier comments from look-alikes by the author fields in the PR's JSON: `materia-minion`
-with the contributor association, and `github-actions`. That holds for the verdict and the
-rule that skips an already-reviewed change as well as for the Mechanical line.
+earlier comments from look-alikes by fields in the PR's JSON, not by how they look.
+konflate's is by `materia-minion` with the contributor association and starts with
+konflate's marker; its own are the ones the job's token authored (`viewerDidAuthor`), which
+no login can imitate. That holds for the verdict and the rule that skips an
+already-reviewed change as well as for the Mechanical line.
 
 When a run fails, a last step prints the error code from the action's execution file,
 because the action's own log leaves the reason out. It prints the result message too
