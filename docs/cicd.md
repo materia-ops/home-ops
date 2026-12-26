@@ -123,6 +123,20 @@ image, MySQL, the kopiur chart, CNPG Postgres and the TimescaleDB operand are
 explicitly never auto-merged; everything else waits for review. The config file is the
 full list.
 
+Of those rules only the trusted digests wait for their checks. The others set
+`ignoreTests: true`, and Renovate merges such a PR in the run that opens it, within
+seconds and without waiting for any check. That includes the raidscope and wow-panel
+images, so a new release of either rolls out with no merge by hand. It also includes
+minor bumps from a 0.x version of a mise tool or a GitHub Action, on purpose, although
+the upstream preset titles those as breaking (`!`).
+
+A rule that is meant to wait needs `platformAutomerge: false` beside
+`ignoreTests: false`. The org preset turns GitHub auto-merge on, and `main` requires
+no status checks, so GitHub can merge the PR within seconds, before its checks have
+run. With it off, Renovate merges the PR itself on a later run, once every check that
+has reported is green: a failed check leaves the PR open, and one that has not started
+yet does not hold it back.
+
 The Renovate runner pin (`RUNNER_VERSION` in the workflow) is the one
 self-update Renovate cannot recover from on its own, so its PR opens only after
 a 1-day soak (tracked as a GitHub release: GHCR carries no release timestamps),
@@ -498,10 +512,10 @@ that hold no version back:
 
 ```yaml
 holds:
-  - package: /library\/mysql/
-    allowed: "<9.0.0"
-    review_by: 2027-12-01
-    reason: AzerothCore supports only the 8.4 LTS line
+    - package: /library\/mysql/
+      allowed: "<9.0.0"
+      review_by: 2027-12-01
+      reason: AzerothCore supports only the 8.4 LTS line
 ```
 
 Findings go to one open issue, refreshed in place and closed once clean. PRs that touch
