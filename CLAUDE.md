@@ -84,9 +84,10 @@ lands.
   matchers, one query at a time. No job-wide regex selectors,
   `count by (__name__)` or 30d `*_over_time`: broad queries have
   OOM-killed vmsingle. For "is this metric used", read
-  `/api/v1/status/metric_names_stats?match_pattern=<name>` through the
+  `/api/v1/status/metric_names_stats?match_pattern=^<name>$` through the
   Grafana datasource proxy; for series per target,
-  `scrape_samples_scraped{job=...}`. Brief subagents the same way.
+  `scrape_samples_post_metric_relabeling{job=...}`. Brief subagents the
+  same way.
 
 ## Definition of done
 
