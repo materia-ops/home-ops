@@ -67,7 +67,7 @@ jobs:
     env:
       # Job-level so the assertion step can read them. The filter is a
       # literal list: the assertion walks it, so a glob here breaks the gate.
-      RENOVATE_AUTODISCOVER_FILTER: ${{ github.repository }},${{ github.repository_owner }}/azerothcore-image,${{ github.repository_owner }}/raidscope,${{ github.repository_owner }}/materia-agent-scripts,${{ github.repository_owner }}/materia-core,${{ github.repository_owner }}/wow-panel,${{ github.repository_owner }}/wow-realmchat
+      RENOVATE_AUTODISCOVER_FILTER: ${{ github.repository }},${{ github.repository_owner }}/azerothcore-image,${{ github.repository_owner }}/raidscope,${{ github.repository_owner }}/materia-agent-scripts,${{ github.repository_owner }}/materia-core,${{ github.repository_owner }}/materia-vault,${{ github.repository_owner }}/wow-panel,${{ github.repository_owner }}/wow-realmchat
       # Run-unique because Renovate appends; the action bind-mounts the host
       # /tmp into the container, and Renovate lowercases this value.
       RENOVATE_LOG_FILE: /tmp/renovate-${{ github.run_id }}-${{ github.run_attempt }}.log
@@ -123,6 +123,7 @@ jobs:
             raidscope
             materia-agent-scripts
             materia-core
+            materia-vault
             wow-panel
             wow-realmchat
 
