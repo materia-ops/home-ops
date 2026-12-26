@@ -1,0 +1,34 @@
+---
+holds:
+  - package: ansible-core
+    allowed: "<2.22"
+    review_by: 2026-12-26
+    reason: prometheus.prometheus 0.31.0 admits ansible-core 2.22; lift together with the Python hold
+  - package: /(^|/)python$/
+    allowed: "<3.15"
+    review_by: 2026-12-26
+    reason: ansible-core 2.22 supports Python 3.15; lift together with the ansible-core hold
+  - package: /kubelet/
+    allowed: "<1.39"
+    review_by: 2027-04-30
+    reason: lifts when every node runs a Talos minor that supports Kubernetes 1.39
+  - package: /library\/mysql/
+    allowed: "<9.0.0"
+    review_by: 2027-12-01
+    reason: AzerothCore supports only the 8.4 LTS line
+  - package: /videocurio\/proton-mail-bridge/
+    allowed: /^v\d/
+    review_by: never
+    reason: selects the release tag scheme, holds no version back
+  - package: ghcr.io/cloudnative-pg/postgresql
+    allowed: "<19"
+    review_by: 2027-03-01
+    reason: a Postgres major is a planned offline pg_upgrade
+  - package: ghcr.io/imusmanmalik/timescaledb-postgis
+    allowed: /^18\./
+    review_by: 2027-03-01
+    reason: moves to a new Postgres major with the CNPG hold
+  - package: infrastructure/requirements.txt
+    allowed: disabled
+    review_by: never
+    reason: pip-compile owns the lock file

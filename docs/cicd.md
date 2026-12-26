@@ -474,6 +474,45 @@ allow:
 
 Run it locally with `python3 .github/scripts/api_version_drift.py` from the repo root.
 
+### `pin-drift.yaml` — stale tool pins and unreviewed Renovate holds
+
+Renovate fails silently in two ways. When it misreads a tool's release tags, that tool
+never gets a PR. When a hold's reason goes away, the hold stays. Weekly (and on manual
+dispatch), [`.github/scripts/pin_drift.py`](../.github/scripts/pin_drift.py) reports:
+
+- pins behind upstream whose first missed release is more than 14 days old. It reads
+  `.mise/config.toml`, the `github-releases` custom managers in `.renovaterc.json5` and
+  the `# renovate: datasource=github-releases` annotations under `infrastructure/`, and
+  asks GitHub directly, so a broken Renovate lookup does not hide the lag;
+- 1Password CLI versions in workflows that differ from `infrastructure/Dockerfile`;
+- pins it cannot look up. A tool whose tags carry a prefix, or whose mise name is not
+  its GitHub repository, needs a line in the script's `UPSTREAM` table;
+- holds with no review date or past it. A hold is a `packageRules` entry with
+  `allowedVersions` or `enabled: false`, or an `ignoreDeps` name;
+- review entries that match no hold any more.
+
+Review dates live in `.github/scripts/renovate-holds.yaml`. `package` is one of the
+rule's package names (or file names, for a rule without any), and `allowed` repeats its
+`allowedVersions`, so raising a hold asks for a new date. `review_by: never` is for rules
+that hold no version back:
+
+```yaml
+holds:
+  - package: /library\/mysql/
+    allowed: "<9.0.0"
+    review_by: 2027-12-01
+    reason: AzerothCore supports only the 8.4 LTS line
+```
+
+Findings go to one open issue, refreshed in place and closed once clean. PRs that touch
+the script, the holds or `.renovaterc.json5` get a dry run in the job summary. The run
+fails, and leaves the issue alone, when GitHub cannot be reached or an input is malformed.
+It is report-only (L1). It does not see holds inherited from shared presets, images and
+charts, or the companion repos.
+
+Run it locally with `GH_TOKEN=$(gh auth token) python3 .github/scripts/pin_drift.py`
+from the repo root.
+
 ### `repo-lint.yaml` — mistakes that already caused an incident
 
 On PRs that touch `kubernetes/**` or `talos/**`, runs
@@ -502,6 +541,22 @@ loads with `valuesFrom`. To add a check, write the function, list it in `CHECKS`
 it a failing fixture that reproduces the incident and a passing one. Run it locally with
 `python3 .github/scripts/repo_lint.py` from the repo root.
 
+### `rook-chart-check.yaml` — what a Rook chart bump hides
+
+On PRs that touch `kubernetes/apps/rook-ceph/rook-ceph/cluster/**`, runs
+[`.github/scripts/rook_chart_check.py`](../.github/scripts/rook_chart_check.py), which
+downloads the `rook-ceph-cluster` chart and:
+
+- on a version change, comments the chart's default Ceph image before and after. The
+  HelmRelease sets no image, so a new default changes the running Ceph version;
+- in the same comment, lists overridden rules whose upstream definition changed, because
+  the override or the copy in `cluster/prometheusrule.yaml` may be out of date;
+- fails the PR when `prometheusRuleOverrides` names a rule the chart does not have. Helm
+  ignores such a name, so a renamed rule would come back without its override.
+
+Run it locally with `python3 .github/scripts/rook_chart_check.py` from the repo root; it
+needs `helm`.
+
 ### `scripts-test.yaml` — script tests
 
 Runs `python3 -m unittest discover -s .github/scripts/tests` on PRs touching
@@ -510,9 +565,11 @@ pin. The upgrade-evidence fixtures are real PRs (#1728, #1734, #1761, #1917, #19
 offline. Re-record a fixture with the command in the test module's docstring after a
 deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH tree in
 a temp directory, the api-version-drift tests a small index and manifest tree, the
-repo-lint tests a small manifest tree and git repo, and the pre-push scan tests a git
-repo with a one-rule shared workflow. A last step runs that hook with the real pinned
-rules, so a pin bump that would break it fails here first.
+pin-drift tests a small repo tree with stubbed releases, the repo-lint tests a small
+manifest tree and git repo, the rook-chart-check tests small chart archives and a git
+repo, and the pre-push scan tests a git repo with a one-rule shared workflow. A last
+step runs that hook with the real pinned rules, so a pin bump that would break it fails
+here first.
 
 ### `talos.yaml` — validate the Talos machine configs
 
