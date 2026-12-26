@@ -474,6 +474,34 @@ allow:
 
 Run it locally with `python3 .github/scripts/api_version_drift.py` from the repo root.
 
+### `repo-lint.yaml` — mistakes that already caused an incident
+
+On PRs that touch `kubernetes/**` or `talos/**`, runs
+[`.github/scripts/repo_lint.py`](../.github/scripts/repo_lint.py) over the whole tree.
+Each `check_*` function holds one assertion, and its docstring says what the mistake
+breaks. It fails the PR when:
+
+- a CNPG `ScheduledBackup` schedule does not have six fields;
+- an arr app sets `ALLOWEDHOSTS` and an HTTP probe sends a `Host` that is not listed;
+- the Authentik login stage does not set both session bindings to `no_binding`;
+- a namespace that uses forward-auth is missing from the ReferenceGrants, or a grant has
+  more than 16 `from` entries;
+- `ecdhCurves` or the `external-dns.alpha.` prefix appears anywhere outside a comment;
+- a CronJob runs under `concurrencyPolicy: Forbid`, or an app-template one leaves the
+  policy unset, without `activeDeadlineSeconds`;
+- anything but qui and the node can reach qBittorrent, or a route points at it;
+- Playerbots `ResetBotLevel` is on;
+- one change both adds and removes Talos encryption key names, drops the key that is
+  listed first on `main`, points a name at another secret, or lists the plaintext
+  `identity` provider first. Rotate a key over separate PRs: add the new key, rewrite
+  every Secret, then drop the old one. The check cannot see whether the Secrets were
+  rewritten.
+
+It reads the source YAML, so it misses chart defaults and values that Flux substitutes or
+loads with `valuesFrom`. To add a check, write the function, list it in `CHECKS`, and give
+it a failing fixture that reproduces the incident and a passing one. Run it locally with
+`python3 .github/scripts/repo_lint.py` from the repo root.
+
 ### `scripts-test.yaml` — script tests
 
 Runs `python3 -m unittest discover -s .github/scripts/tests` on PRs touching
@@ -481,7 +509,8 @@ Runs `python3 -m unittest discover -s .github/scripts/tests` on PRs touching
 #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
 offline. Re-record a fixture with the command in the test module's docstring after a
 deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH tree in
-a temp directory, and the api-version-drift tests a small index and manifest tree.
+a temp directory, the api-version-drift tests a small index and manifest tree, and the
+repo-lint tests a small manifest tree and git repo.
 
 ### `talos.yaml` — validate the Talos machine configs
 
