@@ -20,7 +20,6 @@ SCRIPT = ROOT / ".github/scripts/pre-push/secret-scan.sh"
 CALLER = ".github/workflows/secret-scan.yaml"
 EXCEPTIONS = ".github/secret-scan-exceptions.toml"
 ZERO = "0" * 40
-# Assembled at runtime: a full match here would flag this file.
 VALUE = "b" * 24
 SECRET = "PASS" + f"PHRASE={VALUE}\n"
 SHARED = """\
