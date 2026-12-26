@@ -54,10 +54,12 @@ jobs:
         id: extract
         # Private images are dropped: this check runs anonymously.
         run: |
-          echo 'images<<EOF' >> $GITHUB_OUTPUT
-          flate diff images -p ./kubernetes/flux/cluster -o json \
-            | jq -c 'map(select(startswith("ghcr.io/materia-ops/") | not))' >> $GITHUB_OUTPUT
-          echo 'EOF' >> $GITHUB_OUTPUT
+          {
+            echo 'images<<EOF'
+            flate diff images -p ./kubernetes/flux/cluster -o json \
+              | jq -c 'map(select(startswith("ghcr.io/materia-ops/") | not))'
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
 
   pull:
     if: ${{ needs.extract.outputs.images != '[]' }}
