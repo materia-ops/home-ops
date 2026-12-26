@@ -505,12 +505,14 @@ it a failing fixture that reproduces the incident and a passing one. Run it loca
 ### `scripts-test.yaml` — script tests
 
 Runs `python3 -m unittest discover -s .github/scripts/tests` on PRs touching
-`.github/scripts/**`. The upgrade-evidence fixtures are real PRs (#1728, #1734,
-#1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
+`.github/scripts/**`, the lefthook config, the pinned tool versions or the secret-scan
+pin. The upgrade-evidence fixtures are real PRs (#1728, #1734, #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
 offline. Re-record a fixture with the command in the test module's docstring after a
 deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH tree in
-a temp directory, the api-version-drift tests a small index and manifest tree, and the
-repo-lint tests a small manifest tree and git repo.
+a temp directory, the api-version-drift tests a small index and manifest tree, the
+repo-lint tests a small manifest tree and git repo, and the pre-push scan tests a git
+repo with a one-rule shared workflow. A last step runs that hook with the real pinned
+rules, so a pin bump that would break it fails here first.
 
 ### `talos.yaml` — validate the Talos machine configs
 
@@ -545,6 +547,12 @@ check and names file, line and rule, never the value; nothing is changed. It run
 check, because the history scan still sees it. A false positive is recorded in
 [`.github/secret-scan-exceptions.toml`](../.github/secret-scan-exceptions.toml): one
 entry per shape, with its reason and a regex that covers the whole match.
+
+The lefthook pre-push hook (`.github/scripts/pre-push/secret-scan.sh`) runs the same
+rules on the commits of a push, before they reach the public repo. It reads them from
+the shared workflow at the commit this caller pins, so a pin bump moves both. The hook
+is a convenience, not the control: it does not run without lefthook or with
+`--no-verify`, and it leaves the format check of the exceptions file to this check.
 
 ### `renovate-lint.yaml` — Renovate config validation
 

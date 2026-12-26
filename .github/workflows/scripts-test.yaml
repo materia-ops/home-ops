@@ -9,6 +9,9 @@ on:
     paths:
       - .github/scripts/**
       - .github/workflows/scripts-test.yaml
+      - .github/workflows/secret-scan.yaml
+      - .lefthook.toml
+      - .mise/config.toml
 
 permissions:
   contents: read
@@ -24,6 +27,17 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Setup Mise
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          cache: false
+          install_args: aqua:evilmartians/lefthook aqua:gitleaks/gitleaks aqua:mikefarah/yq
+
       # Offline: the fixtures replay recorded API responses.
       - name: Run tests
         run: python3 -m unittest discover -s .github/scripts/tests -v
+
+      - name: Run the pre-push scan with the pinned rules
+        run: |
+          echo "HEAD $(git rev-parse HEAD) refs/heads/scan 0000000000000000000000000000000000000000" |
+            bash .github/scripts/pre-push/secret-scan.sh unpublished
