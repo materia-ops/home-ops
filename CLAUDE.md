@@ -55,12 +55,14 @@ lands.
 - Comments: stricter here than the global agent rules' Comments section.
   A diff adds no comment. One that seems essential, a trap a reader
   would walk into, goes in the PR body for the maintainer to decide; the
-  reason for a change goes in the commit message and the PR body. Keep
+  reason for a change goes in the commit message and the PR body.
+  Interface docs the global rule expects (a script header, a docstring,
+  a workflow's purpose line) are not comments in this sense. Keep
   machine-read comments (`# yaml-language-server: $schema=` headers,
   `# renovate:` annotations). Don't strip existing comments outside your
   diff.
 - A CNPG `ScheduledBackup` schedule has six fields, seconds first: a
-  five-field cron runs every hour.
+  five-field value is read that way too, so a daily cron runs every hour.
 
 ## Cluster-safety rules
 
