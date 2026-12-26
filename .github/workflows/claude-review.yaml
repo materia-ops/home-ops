@@ -143,7 +143,14 @@ jobs:
                UPGRADING or migration documents, the wrapper's and the inner
                component's changelogs separately, and web search as a last
                resort. If nothing exists, say so explicitly; never guess or
-               fabricate.
+               fabricate. An image under `ghcr.io/materia-ops/` comes from a
+               repository this job's token cannot read, so its row stays
+               UNRESOLVED: when the pull request's author is the fleet bot
+               (`gh pr view --json author` gives `app/materia-minion`), use
+               the release notes Renovate quotes in the pull request body for
+               that row instead of going upstream, and say that you did. If
+               another author opened the pull request, or the body does not
+               quote every version in the range, the row stays unresolved.
             3. Read the files in this repository that configure or consume the
                component (HelmRelease values, Kustomizations, ConfigMaps,
                environment variables, other apps that depend on it) and map
@@ -213,18 +220,25 @@ jobs:
                CloudNativePG PostgreSQL, the TimescaleDB operand, or a Talos
                or Kubernetes component. Judge by this list, not by what the
                pull request body says about automerge.
-            4. You read the release notes for every version in the range,
-               from `.review-evidence/upgrade-impact.md` or upstream for a
-               row it could not resolve, and no breaking change or
-               deprecation in them names anything this repository uses. A
-               row the evidence file marks as a rebuild, same version and
-               new digest, has no notes to read and meets this condition.
+            4. You read the release notes for every version in the range:
+               from `.review-evidence/upgrade-impact.md`, from upstream for
+               a row it could not resolve or when the file is missing, or
+               from the pull request body where the upgrade steps above
+               allow that. No breaking change or deprecation in them names
+               anything this repository uses. A row the evidence file marks
+               as a rebuild, same version and new digest, has no notes to
+               read and meets this condition. So does a wrapper image that
+               publishes no notes of its own, on the notes of the component
+               it wraps.
             5. konflate rendered the pull request head without a failure,
-               and every resource it changed belongs to that one
-               dependency's app. A HelmRelease and the workload it renders
-               are one app, though konflate's comment counts them as two.
-               The comment is a summary: the resources are named in the
-               JSON at `https://konflate.materia.wtf/api/prs/<number>/diff`.
+               its comment calls the change **Routine**, and its table
+               lists this dependency and nothing else. It counts a
+               HelmRelease and the workload it renders as two resources
+               across two apps: a higher count needs, for each further
+               resource, a manifest in this repository that uses the
+               dependency. The comment names no resources, and the full
+               diff it links to cannot be reached from this job, so do not
+               fetch it.
 
             Answer `unknown` when the evidence for a condition is missing,
             unless another condition plainly fails: then answer `no`.

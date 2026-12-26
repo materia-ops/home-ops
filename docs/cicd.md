@@ -338,9 +338,16 @@ never approves, requests changes or merges, and its tool allowlist is read-only 
 
 On a dependency PR the comment also carries a `**Mechanical**` line. It reads `yes`
 only for a digest or patch bump of one dependency that is not on the never-automerge
-list, whose upstream notes all resolved, and whose konflate render at the PR head
-changes that app alone. A failed condition reads `no` and names it; missing evidence
-reads `unknown`. The line is report-only too: nothing merges on it.
+list, whose release notes were all read, and whose konflate comment for the PR head
+calls the change Routine and lists that dependency alone. A failed condition reads `no`
+and names it; missing evidence reads `unknown`. The line is report-only too: nothing
+merges on it.
+
+Two limits of the job shape those conditions. Its token cannot read the private
+first-party repositories, so for a `ghcr.io/materia-ops` image the reviewer takes the
+release notes Renovate quotes in the PR body, and only when the fleet bot authored the
+PR. The runner cannot reach konflate's diff API, so the reviewer judges the render from
+konflate's comment, which counts the changed resources without naming them.
 
 When a run fails, a last step prints the error code from the action's execution file,
 because the action's own log leaves the reason out. It prints the result message too
@@ -498,10 +505,10 @@ that hold no version back:
 
 ```yaml
 holds:
-  - package: /library\/mysql/
-    allowed: "<9.0.0"
-    review_by: 2027-12-01
-    reason: AzerothCore supports only the 8.4 LTS line
+    - package: /library\/mysql/
+      allowed: "<9.0.0"
+      review_by: 2027-12-01
+      reason: AzerothCore supports only the 8.4 LTS line
 ```
 
 Findings go to one open issue, refreshed in place and closed once clean. PRs that touch
