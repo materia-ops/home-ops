@@ -14,6 +14,7 @@ than kube-prometheus-stack:
 | Scraping           | `vmagent` + prometheus-operator CRDs                  | Apps expose `ServiceMonitor`/`PodMonitor`; the operator CRDs are installed standalone                                                                                       |
 | Alert evaluation   | `vmalert`                                             | `PrometheusRule` CRs, colocated with apps in their directories                                                                                                              |
 | Alert delivery     | Alertmanager → **Pushover**                           | Flux reconciliation errors route here too (notification-controller → Alertmanager provider)                                                                                 |
+| Dead-man's switch  | Alertmanager → healthchecks.io                        | The always-firing `Watchdog` alert pings a hosted check about every five minutes; the check alarms from outside when the pings stop                                         |
 | Alert hygiene      | silence-operator                                      | Declarative, Git-managed silences                                                                                                                                           |
 | Logs               | VictoriaLogs                                          | Pod logs from the cluster, and syslog from LAN devices on `192.168.10.3:514` (TCP and UDP)                                                                                  |
 | Dashboards         | Grafana (grafana-operator)                            | Dashboards as `GrafanaDashboard` CRs next to the app that owns them                                                                                                         |
@@ -27,7 +28,10 @@ than kube-prometheus-stack:
 directory (the standard app pattern), so observability arrives with the deployment
 rather than being retrofitted. Alerting is push-based (Pushover) with two independent
 sources — metric alerts via vmalert and GitOps failures via Flux notifications — so a
-broken deploy pages even when the metrics path is what broke.
+broken deploy pages even when the metrics path is what broke. Neither source can report
+its own death, so a hosted heartbeat check watches from outside: it alarms when the
+`Watchdog` alert stops arriving, which is what a dead cluster, vmalert or Alertmanager
+looks like.
 
 ## Reliability
 
