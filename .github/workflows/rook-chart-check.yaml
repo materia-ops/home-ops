@@ -1,0 +1,59 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Rook Chart Check
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/scripts/rook_chart_check.py
+      - .github/workflows/rook-chart-check.yaml
+      - kubernetes/apps/rook-ceph/rook-ceph/cluster/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Rook Chart Check - Ceph Image and Alert Overrides
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Compare the chart with the base branch
+        run: python3 .github/scripts/rook_chart_check.py --base HEAD^1 --out "$RUNNER_TEMP/rook.md"
+
+      - name: Sync PR comment
+        if: >-
+          ${{
+            !cancelled() &&
+            github.event.pull_request.head.repo.full_name == github.repository
+          }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          report="$RUNNER_TEMP/rook.md"
+          comment=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]")
+              | select(.body | startswith("<!-- rook-chart-check -->")) | .id' | head -n 1)
+          if [ ! -s "$report" ]; then
+            [ -z "$comment" ] || gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/comments/$comment"
+          elif [ -n "$comment" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment" -F body=@"$report"
+          else
+            gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$report"
+          fi
