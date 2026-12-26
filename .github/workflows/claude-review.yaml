@@ -277,5 +277,5 @@ jobs:
           fi
           stop="$(uuidgen)"
           echo "::stop-commands::$stop"
-          jq -c '.. | objects | select(.type? == "result" or (.type? == "assistant" and .error? != null)) | del(.uuid, .session_id, .usage, .modelUsage, .message.usage)' "$EXECUTION_FILE" | cut -c1-2000
+          jq -c '.. | objects | select(.type? == "result" or (.type? == "assistant" and .error? != null)) | if .type == "assistant" then {type, error} else {type, subtype, is_error, num_turns, total_cost_usd, result: (if .total_cost_usd == 0 then .result else "withheld: the model ran" end)} end' "$EXECUTION_FILE" | cut -c1-2000
           echo "::$stop::"

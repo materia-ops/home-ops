@@ -342,8 +342,9 @@ list, whose upstream notes all resolved, and whose konflate render at the PR hea
 changes that app alone. A failed condition reads `no` and names it; missing evidence
 reads `unknown`. The line is report-only too: nothing merges on it.
 
-When a run fails, a last step prints the result message from the action's execution
-file, because the action's own log leaves the reason out.
+When a run fails, a last step prints the error code from the action's execution file,
+because the action's own log leaves the reason out. It prints the result message too
+only when the model never ran; after that the message can carry text shaped by the PR.
 
 It runs on `pull_request_target`, so main's copy of the workflow holds the credentials
 under `ci-main`. It loads only `op://ci/claude/CLAUDE_CODE_OAUTH_TOKEN` and comments
