@@ -338,9 +338,18 @@ never approves, requests changes or merges, and its tool allowlist is read-only 
 
 On a dependency PR the comment also carries a `**Mechanical**` line. It reads `yes`
 only for a digest or patch bump of one dependency that is not on the never-automerge
-list, whose upstream notes all resolved, and whose konflate render at the PR head
-changes that app alone. A failed condition reads `no` and names it; missing evidence
-reads `unknown`. The line is report-only too: nothing merges on it.
+list, whose release notes were all read, and whose konflate comment for the PR head
+either reports no rendered changes, for a diff outside `kubernetes/`, or calls the change
+Routine and lists nothing but that dependency's images. A failed condition reads `no` and
+names it; missing evidence reads `unknown`. The line is report-only too: nothing merges
+on it.
+
+Two limits of the job shape those conditions. Its token cannot read the private
+first-party repositories, so for a `ghcr.io/materia-ops` image the reviewer takes the
+release notes Renovate quotes in the PR body, and only when the fleet bot authored the
+PR. The runner cannot reach konflate's diff API, so the reviewer judges the render from
+konflate's comment, which counts the changed resources without naming them, and it counts
+only a comment by `materia-minion` with the contributor association.
 
 When a run fails, a last step prints the error code from the action's execution file,
 because the action's own log leaves the reason out. It prints the result message too
