@@ -26,6 +26,12 @@ spec:
             - receiver: blackhole
               matchers:
                 - alertname =~ "TlsKeyExchangeNotPostQuantum|TlsKeyExchangeProbeFailed"
+            - receiver: heartbeat
+              matchers:
+                - alertname = Watchdog
+              group_interval: 1m
+              group_wait: 0s
+              repeat_interval: 4m
             - receiver: pushover
               matchers:
                 - alertname = InternetDown
@@ -94,6 +100,12 @@ spec:
               - job = "vmagent-victoria-metrics"
         receivers:
           - name: blackhole
+          - name: heartbeat
+            webhook_configs:
+              - send_resolved: false
+                url_secret:
+                  name: vmalertmanager-secret
+                  key: ALERTMANAGER_HEARTBEAT_URL
           - name: pushover
             pushover_configs:
               - html: true
