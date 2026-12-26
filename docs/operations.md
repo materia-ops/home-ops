@@ -30,8 +30,9 @@ rather than being retrofitted. Alerting is push-based (Pushover) with two indepe
 sources — metric alerts via vmalert and GitOps failures via Flux notifications — so a
 broken deploy pages even when the metrics path is what broke. Neither source can report
 its own death, so a hosted heartbeat check watches from outside: it alarms when the
-`Watchdog` alert stops arriving, which is what a dead cluster, vmalert or Alertmanager
-looks like.
+`Watchdog` alert stops arriving. That is what a dead cluster, vmalert or Alertmanager
+looks like, and a home internet outage looks the same from there. It does not watch
+Flux's notification-controller.
 
 ## Reliability
 
