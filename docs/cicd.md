@@ -498,10 +498,10 @@ that hold no version back:
 
 ```yaml
 holds:
-  - package: /library\/mysql/
-    allowed: "<9.0.0"
-    review_by: 2027-12-01
-    reason: AzerothCore supports only the 8.4 LTS line
+    - package: /library\/mysql/
+      allowed: "<9.0.0"
+      review_by: 2027-12-01
+      reason: AzerothCore supports only the 8.4 LTS line
 ```
 
 Findings go to one open issue, refreshed in place and closed once clean. PRs that touch
@@ -668,12 +668,11 @@ Per-repo notes:
   merge `main` into the build-input PR branch (never rebase or force-push) and let one
   fresh trial run. ccache seeding cuts warm builds; `versions.json` is the single realm
   gate.
-- **wow-panel / raidscope** — the release-please pattern above. wow-panel's release build
-  checks out the **tag ref** (a past bug built from `github.sha` and shipped an empty
-  release), pushes by digest, and tags only after the scan and smoke test pass; a manual
-  rebuild is a workflow dispatch from its tag ref. raidscope's release build still checks
-  out the triggering commit and pushes `X.Y.Z` and `latest` in one step, with no scan or
-  smoke test, and its workflow dispatch is not restricted to tag refs.
+- **wow-panel / raidscope** — the release-please pattern above. Both release builds check
+  out the **tag ref** (a past wow-panel bug built from `github.sha` and shipped an empty
+  release), push by digest, and tag only after the scan and smoke test pass. A manual
+  rebuild of wow-panel is a workflow dispatch from its tag ref; raidscope's is a dispatch
+  on `main` that names the tag, which the workflow validates and checks out.
 
 ## GHCR namespace migration (malpractis → materia-ops)
 
