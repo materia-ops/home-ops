@@ -126,8 +126,11 @@ Defence in depth, roughly outermost-in:
   in the `token` field of the `renovate-trigger` 1Password item. `HTTP 403` or `404`:
   the token lacks that permission or that repository. "no run has finished for 3h":
   the dispatch was accepted but runs are not finishing, so look at the workflow's run
-  list and at GitHub's status. The alert clears with the next successful Job. Until
-  then Renovate still runs on GitHub's own schedule, a few times a day.
+  list and at GitHub's status. No Job, or a Job with no log: the CronJob is suspended
+  or gone, or the `renovate-trigger` ExternalSecret has not synced and the pod never
+  started. `RenovateTriggerStale` clears with the next successful Job; `KubeJobFailed`
+  clears when the failed Job is removed, two hours after it failed. Until the trigger
+  works again Renovate still runs on GitHub's own schedule, a few times a day.
 - **Claude Review or the Renovate canary never starts** (the run list shows
   `startup_failure`; for the review, gatus `claude-review-startup` goes red and PRs get
   no comment; for the canary, gatus `renovate-canary-startup` goes red and a PR that
