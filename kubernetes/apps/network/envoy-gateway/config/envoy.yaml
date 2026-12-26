@@ -239,6 +239,21 @@ spec:
     # theme-park's Lua buffers whole HTML bodies; SABnzbd's index is ~580 KiB and
     # 500'd (response_payload_too_large) over HTTP/2 at the default limit.
     bufferLimit: 1Mi
+  headers:
+    earlyRequestHeaders:
+      remove:
+        - x-authentik-email
+        - x-authentik-entitlements
+        - x-authentik-groups
+        - x-authentik-jwt
+        - x-authentik-meta-app
+        - x-authentik-meta-jwks
+        - x-authentik-meta-outpost
+        - x-authentik-meta-provider
+        - x-authentik-meta-version
+        - x-authentik-name
+        - x-authentik-uid
+        - x-authentik-username
   http2:
     onInvalidMessage: TerminateStream
   http3: {}
