@@ -24,8 +24,7 @@ Prefix it with `mise x --` in a shell where mise is not activated.
   `envoy-gateway`, `envoy-config` and `envoy-external-services`, and
   `o11y/blackbox-exporter` has only `blackbox-exporter-lan` and
   `blackbox-exporter-vpn`. Render each one whose `path` holds a changed
-  file. A changed `ks.yaml` sits outside every `path`: render every
-  Kustomization it declares.
+  file. For a changed `ks.yaml`, render every Kustomization it declares.
 - A namespace's own `kustomization.yaml`, and whatever it pulls in, is
   rendered only by `flux-system cluster-apps`.
 - A change under `kubernetes/components/` reaches whatever includes the
@@ -36,13 +35,14 @@ Prefix it with `mise x --` in a shell where mise is not activated.
 - A pass is exit 0 with the value you changed present in the output as
   you meant it. Find it there; the exit code alone proves little.
 - Where the change relies on a `${VAR}`, find the substituted value in
-  the output. Two cases keep it unsubstituted: resources annotated
-  `kustomize.toolkit.fluxcd.io/substitute: disabled`, and variables that
-  come from a cluster Secret, which a local render cannot read. flate
-  reports the second as `[UnresolvedSubstitution]` on stderr; that
-  warning is expected and is not a failure.
-- Outside `kubernetes/` there is nothing to render. Say so, and leave the
-  check to that path's CI job.
+  the output. It stays as written in three cases: the Kustomization has
+  no `postBuild` substitution, the resource is annotated
+  `kustomize.toolkit.fluxcd.io/substitute: disabled`, or the variable
+  comes from a cluster Secret, which a local render cannot read. flate
+  reports the last as `[UnresolvedSubstitution]` on stderr; that warning
+  is expected and is not a failure.
+- Outside `kubernetes/` there is nothing to render. Say so, and name the
+  CI job that covers the path, or say that none does.
 
 Traps:
 

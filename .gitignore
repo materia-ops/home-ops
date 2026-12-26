@@ -20,8 +20,8 @@ terraform.tfstate
 terraform.tfstate.backup
 terraform/**/.env
 # Misc.
-.claude/*
-!.claude/skills/
+**/.claude/*
+!/.claude/skills/
 .private/
 .venv/
 __pycache__/
