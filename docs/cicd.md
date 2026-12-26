@@ -123,17 +123,17 @@ image, MySQL, the kopiur chart, CNPG Postgres and the TimescaleDB operand are
 explicitly never auto-merged; everything else waits for review. The config file is the
 full list.
 
-The pins of the shared `materia-ops/.github` workflows (the secret scan and the label-sync
-watchdog) are the one exception among GitHub Actions: they never auto-merge, because a
-bump runs org-shared code on `main`. They also carry no release age: a commit of a branch
-has no release date, so the 3-day age would hold them as pending forever.
-
 Of those rules only the trusted digests wait for their checks. The others set
 `ignoreTests: true`, and Renovate merges such a PR in the run that opens it, within
 seconds and without waiting for any check. That includes the raidscope and wow-panel
 images, so a new release of either rolls out with no merge by hand. It also includes
 minor bumps from a 0.x version of a mise tool or a GitHub Action, on purpose, although
 the upstream preset titles those as breaking (`!`).
+
+The pins of the shared `materia-ops/.github` workflows (the secret scan and the label-sync
+watchdog) never auto-merge: a bump runs org-shared code on `main`, so a person merges it.
+They also carry no release age, because Renovate finds no release date for a pin that
+follows `main`, and the 3-day age would hold them as pending forever.
 
 A rule that is meant to wait needs `platformAutomerge: false` beside
 `ignoreTests: false`. The org preset turns GitHub auto-merge on, and `main` requires
