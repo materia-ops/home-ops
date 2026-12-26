@@ -35,9 +35,8 @@ on:
           - info
         required: true
       version:
-        description: Renovate Version
-        default: latest
-        required: true
+        description: Renovate version (empty runs the soaked RUNNER_VERSION pin)
+        required: false
   repository_dispatch:
     # Fired by the source repos (raidscope, wow-panel, azerothcore-image)
     # the moment they publish a new image, so the bump PR is opened right away
