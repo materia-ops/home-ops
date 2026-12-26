@@ -24,7 +24,7 @@ spec:
               # image under the materia-ops namespace; older ones stayed under the
               # personal namespace (docs/cicd.md "GHCR namespace migration").
               repository: ghcr.io/materia-ops/raidscope
-              tag: 3.9.71@sha256:ee891495fefa8c6c29b599e6ab6227a91b3b0b67243ee278c93756c11d37dac4
+              tag: 3.9.72@sha256:1b89cf2b1623ceea7f047422058198db64559debb57213bbd1040c22ac412b84
             env:
               # OIDC via Authentik (client id/secret + session key come from the secret).
               OIDC_ISSUER: https://auth.materia.wtf/application/o/raidscope
