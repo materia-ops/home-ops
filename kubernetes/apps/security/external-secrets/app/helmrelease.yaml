@@ -10,6 +10,9 @@ spec:
     name: external-secrets
   interval: 1h
   values:
+    crds:
+      annotations:
+        helm.sh/resource-policy: keep
     generatorStatePolicy:
       create: true
     grafanaDashboard:
