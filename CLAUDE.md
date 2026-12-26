@@ -83,7 +83,11 @@ lands.
 - Live PromQL through the Grafana MCP: named metrics with label
   matchers, one query at a time. No job-wide regex selectors,
   `count by (__name__)` or 30d `*_over_time`: broad queries have
-  OOM-killed vmsingle. Brief subagents the same way.
+  OOM-killed vmsingle. For "is this metric used", read
+  `/api/v1/status/metric_names_stats?match_pattern=^<name>$` through the
+  Grafana datasource proxy; for series per target,
+  `scrape_samples_post_metric_relabeling{job=...}`. Brief subagents the
+  same way.
 
 ## Definition of done
 
@@ -95,10 +99,12 @@ steps 1 and 3.
    resolve Flux substitutions, so a clean run proves less than flate.
 2. Conventions held (alphabetical ordering, neighbor-pattern layout,
    substitution rules).
-3. Read the konflate rendered-diff comment on the PR — it is the ground
-   truth for what actually reconciles; confirm it matches intent. On a
-   dependency PR also read the Claude Review comment: it summarises the
-   upstream release notes between the two versions, which
+3. Read the konflate rendered diff for the PR — it is the ground truth
+   for what actually reconciles; confirm it matches intent. The PR
+   comment is its summary: which commit rendered, any render failure,
+   how many resources changed and, on a version bump, the image
+   versions. On a dependency PR also read the Claude Review comment: it
+   summarises the upstream release notes between the two versions, which
    `.github/scripts/upgrade_evidence.py` collects, so start a deeper
    review from it rather than from the upstream repo.
 4. PR describes what changes on the cluster when it reconciles —

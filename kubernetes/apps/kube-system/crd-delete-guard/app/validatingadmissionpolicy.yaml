@@ -1,0 +1,40 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.38.0/validatingadmissionpolicybinding-admissionregistration-v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: crd-delete-guard
+spec:
+  policyName: crd-delete-guard
+  validationActions:
+    - Audit
+    - Deny
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.38.0/validatingadmissionpolicy-admissionregistration-v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: crd-delete-guard
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - apiextensions.k8s.io
+        apiVersions:
+          - "*"
+        operations:
+          - DELETE
+        resources:
+          - customresourcedefinitions
+  validations:
+    - expression: >-
+        has(oldObject.metadata.labels) &&
+        "materia.wtf/allow-crd-delete" in oldObject.metadata.labels &&
+        oldObject.metadata.labels["materia.wtf/allow-crd-delete"] == "true"
+      message: CRD deletion needs the label materia.wtf/allow-crd-delete=true
+      messageExpression: >-
+        "Deleting CRD " + oldObject.metadata.name + " deletes every " + oldObject.spec.names.kind +
+        " in the cluster. To allow it: kubectl label crd " + oldObject.metadata.name +
+        " materia.wtf/allow-crd-delete=true"
+      reason: Forbidden

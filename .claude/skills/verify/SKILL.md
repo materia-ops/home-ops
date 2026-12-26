@@ -82,6 +82,8 @@ curl -s https://konflate.materia.wtf/api/prs/<number>/diff
 - CRDs and Secret data may be left out, so their absence proves nothing.
   The chart's `checksum/config` annotation is hidden too: a config-only
   change shows no Deployment change, yet the pod rolls.
+- A `verifier` subagent cannot load this skill: tell it in its brief to
+  read this file.
 
 ## Report
 

@@ -123,6 +123,20 @@ image, MySQL, the kopiur chart, CNPG Postgres and the TimescaleDB operand are
 explicitly never auto-merged; everything else waits for review. The config file is the
 full list.
 
+Of those rules only the trusted digests wait for their checks. The others set
+`ignoreTests: true`, and Renovate merges such a PR in the run that opens it, within
+seconds and without waiting for any check. That includes the raidscope and wow-panel
+images, so a new release of either rolls out with no merge by hand. It also includes
+minor bumps from a 0.x version of a mise tool or a GitHub Action, on purpose, although
+the upstream preset titles those as breaking (`!`).
+
+A rule that is meant to wait needs `platformAutomerge: false` beside
+`ignoreTests: false`. The org preset turns GitHub auto-merge on, and `main` requires
+no status checks, so GitHub can merge the PR within seconds, before its checks have
+run. With it off, Renovate merges the PR itself on a later run, once every check that
+has reported is green: a failed check leaves the PR open, and one that has not started
+yet does not hold it back.
+
 The Renovate runner pin (`RUNNER_VERSION` in the workflow) is the one
 self-update Renovate cannot recover from on its own, so its PR opens only after
 a 1-day soak (tracked as a GitHub release: GHCR carries no release timestamps),
@@ -338,9 +352,18 @@ never approves, requests changes or merges, and its tool allowlist is read-only 
 
 On a dependency PR the comment also carries a `**Mechanical**` line. It reads `yes`
 only for a digest or patch bump of one dependency that is not on the never-automerge
-list, whose upstream notes all resolved, and whose konflate render at the PR head
-changes that app alone. A failed condition reads `no` and names it; missing evidence
-reads `unknown`. The line is report-only too: nothing merges on it.
+list, whose release notes were all read, and whose konflate comment for the PR head
+either reports no rendered changes, for a diff outside `kubernetes/`, or calls the change
+Routine and lists nothing but that dependency's images. A failed condition reads `no` and
+names it; missing evidence reads `unknown`. The line is report-only too: nothing merges
+on it.
+
+Two limits of the job shape those conditions. Its token cannot read the private
+first-party repositories, so for a `ghcr.io/materia-ops` image the reviewer takes the
+release notes Renovate quotes in the PR body, and only when the fleet bot authored the
+PR. The runner cannot reach konflate's diff API, so the reviewer judges the render from
+konflate's comment, which counts the changed resources without naming them, and it counts
+only a comment by `materia-minion` with the contributor association.
 
 When a run fails, a last step prints the error code from the action's execution file,
 because the action's own log leaves the reason out. It prints the result message too

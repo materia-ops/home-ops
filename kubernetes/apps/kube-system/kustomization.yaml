@@ -19,6 +19,7 @@ patches:
 resources:
   - ./cilium/ks.yaml
   - ./coredns/ks.yaml
+  - ./crd-delete-guard/ks.yaml
   - ./crd-schema-publisher/ks.yaml
   - ./drm-exporter/ks.yaml
   - ./etcd-defrag/ks.yaml
