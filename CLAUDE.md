@@ -29,6 +29,12 @@ Conventional Commits (`type(scope):`) on every commit; PRs are opened
 with `gh pr create` and merged by the maintainer; a session merges only
 when he explicitly says `land` (global agent rules, PR / CI).
 
+Until home-ops runs Konflate 0.7.4, a PR that changes app manifests
+carries no other file (docs, `CLAUDE.md`, Renovate config): the Konflate
+check cannot render it otherwise (vault:
+`konflate-ocirepository-not-ready`). Delete this paragraph when 0.7.4
+lands.
+
 ## Layout
 
 - `kubernetes/apps/<namespace>/<app>/` — workloads;
@@ -46,13 +52,17 @@ when he explicitly says `land` (global agent rules, PR / CI).
   referenced entry earlier in the file) — never reorder those.
 - New apps copy the pattern of a recently-added neighbor app, not an old
   outlier.
-- Comments: the global agent rules' Comments section governs. In short:
-  default to none; where a reader would otherwise get it wrong, one or
-  two sentences giving the constraint and its reason, three wrapped lines
-  at most. In YAML values the comment is the only place a reason can sit
-  beside the value, so keep it there. Keep machine-read comments
-  (`# yaml-language-server: $schema=` headers, `# renovate:`
-  annotations). Don't strip existing comments outside your diff.
+- Comments: stricter here than the global agent rules' Comments section.
+  A diff adds no comment. One that seems essential, a trap a reader
+  would walk into, goes in the PR body for the maintainer to decide; the
+  reason for a change goes in the commit message and the PR body.
+  Interface docs the global rule expects (a script header, a docstring,
+  a workflow's purpose line) are not comments in this sense. Keep
+  machine-read comments (`# yaml-language-server: $schema=` headers,
+  `# renovate:` annotations). Don't strip existing comments outside your
+  diff.
+- A CNPG `ScheduledBackup` schedule has six fields, seconds first: a
+  five-field value is read that way too, so a daily cron runs every hour.
 
 ## Cluster-safety rules
 
@@ -70,6 +80,10 @@ when he explicitly says `land` (global agent rules, PR / CI).
   explicit rbac ServiceAccount.
 - MySQL is pinned to 8.4 LTS: never bump the major, never automerge
   database images.
+- Live PromQL through the Grafana MCP: named metrics with label
+  matchers, one query at a time. No job-wide regex selectors,
+  `count by (__name__)` or 30d `*_over_time`: broad queries have
+  OOM-killed vmsingle. Brief subagents the same way.
 
 ## Definition of done
 
