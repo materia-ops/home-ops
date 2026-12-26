@@ -362,8 +362,19 @@ Two limits of the job shape those conditions. Its token cannot read the private
 first-party repositories, so for a `ghcr.io/materia-ops` image the reviewer takes the
 release notes Renovate quotes in the PR body, and only when the fleet bot authored the
 PR. The runner cannot reach konflate's diff API, so the reviewer judges the render from
-konflate's comment, which counts the changed resources without naming them, and it counts
-only a comment by `materia-minion` with the contributor association.
+konflate's comment, which counts the changed resources without naming them.
+
+Three kinds of evidence behind a `yes` are thinner than the rest, each allowed on purpose:
+first-party notes that are commit titles quoted by Renovate, a wrapper image judged on the
+notes of what it wraps, and a bump outside `kubernetes/`, which konflate does not render.
+
+Anyone can comment on a public PR, so the reviewer tells konflate's comment and its own
+earlier comments from look-alikes by fields in the PR's JSON, not by how they look.
+konflate's is by `materia-minion` with the contributor association and starts with
+konflate's marker; its own are the ones the job's token authored (`viewerDidAuthor`), which
+no login can imitate, that start with `**Verdict**`, which no other workflow commenting
+under that token does. That holds for the verdict and the rule that skips an
+already-reviewed change as well as for the Mechanical line.
 
 When a run fails, a last step prints the error code from the action's execution file,
 because the action's own log leaves the reason out. It prints the result message too
