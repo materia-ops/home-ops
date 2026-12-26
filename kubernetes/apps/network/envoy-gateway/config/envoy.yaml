@@ -241,6 +241,7 @@ spec:
     bufferLimit: 1Mi
   headers:
     earlyRequestHeaders:
+      # Exact names, not the x-authentik- prefix: Authentik's own UI sends x-authentik-csrf.
       remove:
         - x-authentik-email
         - x-authentik-entitlements
