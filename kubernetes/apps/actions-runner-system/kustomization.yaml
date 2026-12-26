@@ -12,3 +12,4 @@ components:
 resources:
   - ../../components/alerts/alertmanager
   - ./actions-runner-controller/ks.yaml
+  - ./renovate-trigger/ks.yaml
