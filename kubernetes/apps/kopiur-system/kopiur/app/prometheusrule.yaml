@@ -18,3 +18,22 @@ spec:
           for: 5m
           labels:
             severity: critical
+    - name: kopiur-verification.rules
+      rules:
+        - alert: KopiurVerificationStale
+          expr: |-
+            (time() - max by (namespace, name) (kopiur_snapshot_verified_timestamp_seconds) > 172800)
+              or max by (namespace, name) (
+                label_replace(
+                  kopiur_policy_last_backup_success_timestamp_seconds
+                    and on (namespace, policy) (kopiur_policy_last_backup_success_timestamp_seconds offset 2d),
+                  "name", "$1", "policy", "(.*)"
+                )
+                unless on (namespace, name) kopiur_snapshot_verified_timestamp_seconds
+              )
+          annotations:
+            summary: >-
+              No successful kopiur verification for {{ $labels.namespace }}/{{ $labels.name }} in 48h
+          for: 1h
+          labels:
+            severity: warning
