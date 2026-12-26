@@ -21,13 +21,16 @@ echo "[backup-main] guard OK: acore_characters.characters has ${CHAR_ROWS} rows"
 
 for db in acore_auth acore_characters acore_playerbots; do
   out="/backups/${db}-${STAMP}.sql.gz"
+  partial="${out}.partial"
+  rm -fv "/backups/${db}"-*.sql.gz.partial
   echo "[backup-main] dumping ${db} -> ${out}"
   # --no-tablespaces: skips the tablespace dump that would need PROCESS priv;
   # the acore user only has grants on acore_%.
   mysqldump --host="${HOST}" --user=acore \
     --single-transaction --routines --no-tablespaces \
-    "${db}" | gzip > "${out}"
-  gunzip -t "${out}"
+    "${db}" | gzip > "${partial}"
+  gunzip -t < "${partial}"
+  mv "${partial}" "${out}"
 done
 
 echo "[backup-main] pruning dumps older than ${RETENTION_DAYS} days"
