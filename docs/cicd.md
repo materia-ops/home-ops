@@ -364,16 +364,16 @@ release notes Renovate quotes in the PR body, and only when the fleet bot author
 PR. The runner cannot reach konflate's diff API, so the reviewer judges the render from
 konflate's comment, which counts the changed resources without naming them.
 
-Three kinds of evidence behind a `yes` are thinner than the rest: first-party notes that
-are commit titles quoted by Renovate, a wrapper image judged on the notes of what it
-wraps, and a bump outside `kubernetes/`, which konflate does not render. The maintainer
-accepted all three as enough for a later automerge on this line (2026-12-26).
+Three kinds of evidence behind a `yes` are thinner than the rest, each allowed on purpose:
+first-party notes that are commit titles quoted by Renovate, a wrapper image judged on the
+notes of what it wraps, and a bump outside `kubernetes/`, which konflate does not render.
 
 Anyone can comment on a public PR, so the reviewer tells konflate's comment and its own
 earlier comments from look-alikes by fields in the PR's JSON, not by how they look.
 konflate's is by `materia-minion` with the contributor association and starts with
 konflate's marker; its own are the ones the job's token authored (`viewerDidAuthor`), which
-no login can imitate. That holds for the verdict and the rule that skips an
+no login can imitate, that start with `**Verdict**`, which no other workflow commenting
+under that token does. That holds for the verdict and the rule that skips an
 already-reviewed change as well as for the Mechanical line.
 
 When a run fails, a last step prints the error code from the action's execution file,
