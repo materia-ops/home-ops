@@ -371,7 +371,7 @@ concrete problems. For dependency bumps it walks every release between old and n
 and maps findings against what this repo actually configures; for everything else it
 checks manifests, Flux wiring and CLAUDE.md conventions. It is report-only (L1): it
 never approves, requests changes or merges, and its tool allowlist is read-only plus
-`gh pr view|diff|comment` and `gh release list|view`. It runs Opus 5.5 at high effort.
+`gh pr view|diff|comment` and `gh release list|view`. It runs Opus 5.6 at high effort.
 
 On a dependency PR the comment also carries a `**Mechanical**` line. It reads `yes`
 only for a digest or patch bump of one dependency that is not on the never-automerge
