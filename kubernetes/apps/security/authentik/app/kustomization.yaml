@@ -10,6 +10,7 @@ resources:
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
   - ./httproute.yaml
+  - ./networkpolicy.yaml
   - ./ocirepository.yaml
   - ./pdb.yaml
   - ./referencegrant.yaml
