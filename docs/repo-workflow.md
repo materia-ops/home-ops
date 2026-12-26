@@ -35,7 +35,9 @@ explicitly (`KUBECONFIG=./kubeconfig kubectl …`). Store it in your secret mana
 delete it rather than keeping it there day to day. Export `TALOSCONFIG` yourself before
 running `just talos` or `just bootstrap` recipes
 (here it is loaded just-in-time from 1Password, never kept in the checkout). Git hooks
-come from lefthook (`.lefthook.toml`).
+come from lefthook (`.lefthook.toml`): formatting before a commit, and a
+[secret scan](./cicd.md#secret-scanyaml--secrets-in-the-tree-and-its-history) of the new
+commits before a push.
 
 Every tool is pinned to an exact version in `.mise/config.toml`, and `.mise/mise.lock`
 records each one's download URL and sha256 for linux-x64 and windows-x64; `mise install`
