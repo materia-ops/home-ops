@@ -28,7 +28,6 @@ spec:
         fsGroup: 1000
       env:
         # Use the right source IP
-        # TODO netpol to limit traffic to gateway pods
         - name: AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS
           value: 10.42.0.0/16
         # PostgreSQL SSL — encrypted transport, no client cert (password auth)
