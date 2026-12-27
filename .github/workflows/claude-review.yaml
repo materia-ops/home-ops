@@ -263,13 +263,16 @@ jobs:
 
             ## Report
 
-            Post exactly one top-level comment with `gh pr comment`, using this
-            structure and omitting empty sections:
+            Post exactly one top-level comment with `gh pr comment`. Its
+            format is fixed: the sections below and no others, in this order,
+            leaving out any section that would be empty.
 
             ```
             **Verdict**: Safe to merge | Changes required before merge | Unverified: [what evidence is missing]
 
             **Mechanical**: yes | no: [the condition that failed] | unknown: [the evidence that is missing]
+
+            [One short paragraph, when it helps: what this review covers, such as the commit a re-review looks at, and the reason for the verdict]
 
             **Breaking changes**:
             - [package] OLD ➔ NEW: [what changed], introduced in [version]. Affects `path/to/file`. Fix: [brief description]
@@ -283,9 +286,32 @@ jobs:
             **New features worth adopting**:
             - [feature]: [benefit]. Would change `path/to/file`.
 
+            **Checked**:
+            - [a check the verdict rests on, and what it showed]
+
+            **Not verified**:
+            - [what you could not check, and why]
+
             **Sources consulted**:
             - [URLs]
             ```
+
+            The Verdict line is the first line of the comment. It holds one
+            of the three values and nothing else, except that `Unverified`
+            is followed by one short clause naming the missing evidence. A
+            change that is correct but safe only once something outside the
+            diff is done, such as another pull request merging or a secret
+            being created, is not `Safe to merge`: answer `Changes required
+            before merge` when you can see that it has not been done, and
+            `Unverified` when you cannot check it. Name it under Problems or
+            Not verified.
+
+            On a Renovate pull request the Mechanical line comes directly
+            under the Verdict line, before any other text.
+
+            Problems holds only problems. What you confirmed goes under
+            Checked. What you could not check goes under Not verified, where
+            the reader looks for the limits of this review.
 
             When a quote or code block belongs to a bullet, indent it under
             that bullet so the list stays one list.
