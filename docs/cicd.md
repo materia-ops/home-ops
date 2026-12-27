@@ -653,9 +653,8 @@ deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH t
 a temp directory, the api-version-drift tests a small index and manifest tree, the
 pin-drift tests a small repo tree with stubbed releases, the repo-lint tests a small
 manifest tree and git repo, the rook-chart-check tests small chart archives and a git
-repo, and the pre-push scan tests a git repo with a one-rule shared workflow. The
-changed-files tests run the filter step of `repo-lint.yaml` and `rook-chart-check.yaml` on
-commits that edit, delete and move files. A last
+repo, the changed-files tests a git repo in which files are edited, deleted and moved, and
+the pre-push scan tests a git repo with a one-rule shared workflow. A last
 step runs that hook with the real pinned rules, so a pin bump that would break it fails
 here first.
 
