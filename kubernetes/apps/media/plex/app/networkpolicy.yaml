@@ -71,6 +71,10 @@ spec:
         - ports:
             - port: "80"
               protocol: TCP
+          rules:
+            http:
+              - method: POST
+                path: ^/plex\?.*$
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:
