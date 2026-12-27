@@ -32,7 +32,6 @@ radarr:
     custom_format_groups:
       add:
         - trash_id: 1616617ab3a14397a2b2321bcbda44d1 # [HDR Formats] DV Boost
-        - trash_id: 7fc2751eef7e6bdc70b74136e5e35c76
         - trash_id: 47f0d69750de9e16855915fa73bb7b08 # [HDR Formats] SDR
           select:
             - 25c12f78430a3a23413652cbd1d48d77 # SDR (no WEBDL)

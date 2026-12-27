@@ -58,3 +58,10 @@ radarr:
           exclude:
             # -10000 on SQP-1: would block 10-bit HEVC WEB releases
             - a5d148168c4506b55cf53984107c396e # 10bit
+
+    custom_formats:
+      - trash_ids:
+          - 923b6abef9b17f937fab56cfcf89e1f1
+        assign_scores_to:
+          - name: "[SQP] SQP-1 WEB (2160p)"
+            score: 0
