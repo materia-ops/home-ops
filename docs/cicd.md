@@ -572,8 +572,14 @@ from the repo root.
 
 ### `repo-lint.yaml` — mistakes that already caused an incident
 
-On PRs that touch `kubernetes/**` or `talos/**`, runs
-[`.github/scripts/repo_lint.py`](../.github/scripts/repo_lint.py) over the whole tree.
+Starts on every PR to `main`. When the PR changes `kubernetes/**`, `talos/**`, the script or
+the workflow, deletions included, it runs
+[`.github/scripts/repo_lint.py`](../.github/scripts/repo_lint.py) over the whole tree; on
+any other PR the lint job is skipped. The last job, `Repo Lint - Success`, reports on every
+PR, so it is the check to require: it passes when the lint passed or was skipped, and fails
+when a job failed, timed out or was cancelled. Don't require `Repo Lint - Recorded Traps`,
+which GitHub counts as passed when it is skipped, even if the filter before it failed.
+
 Each `check_*` function holds one assertion, and its docstring says what the mistake
 breaks. It fails the PR when:
 

@@ -6,17 +6,32 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - .github/scripts/repo_lint.py
-      - .github/workflows/repo-lint.yaml
-      - kubernetes/**
-      - talos/**
 
 permissions:
   contents: read
 
 jobs:
+  filter:
+    name: Repo Lint - Filter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed-files: ${{ steps.changed-files.outputs.changed_files }}
+    steps:
+      - name: Get Changed Files
+        id: changed-files
+        uses: bjw-s-labs/action-changed-files@147be9638332cf68fd60714a610509d7a9360d60 # v0.7.0
+        with:
+          include_deleted_files: true
+          patterns: |
+            .github/scripts/repo_lint.py
+            .github/workflows/repo-lint.yaml
+            kubernetes/**/*
+            talos/**/*
+
   recorded-traps:
+    if: ${{ needs.filter.outputs.changed-files != '[]' }}
+    needs: filter
     name: Repo Lint - Recorded Traps
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -29,3 +44,19 @@ jobs:
 
       - name: Lint kubernetes/ and talos/
         run: python3 .github/scripts/repo_lint.py --base HEAD^1
+
+  success:
+    if: ${{ always() }}
+    needs: [filter, recorded-traps]
+    name: Repo Lint - Success
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Any jobs failed or cancelled?
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1
+
+      - name: All jobs passed or skipped
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: echo "All jobs passed or skipped" && echo "$RESULTS"
