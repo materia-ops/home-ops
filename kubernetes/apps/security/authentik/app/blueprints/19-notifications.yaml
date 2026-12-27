@@ -8,21 +8,38 @@ metadata:
 # Notifiarr expects).
 entries:
   # ── Notifiarr body mapping ─────────────────────────────────────────────────────
-  # Payload shape required by Notifiarr's authentik integration (per their wiki).
+  # Payload shape required by Notifiarr's passthrough integration (per their wiki).
   - id: mapping_notifiarr
     model: authentik_events.notificationwebhookmapping
     identifiers:
       name: Notifiarr
     attrs:
       expression: |
+        event = notification.event
+        fields = [{"title": "Severity", "text": str(notification.severity), "inline": True}]
+        errors = event.context.get("exception")
+        if isinstance(errors, list) and errors and isinstance(errors[0], dict):
+            error = f"{errors[0].get('exc_type')}: {errors[0].get('exc_value')}"
+            fields.append({"title": "Error", "text": error[:1000], "inline": False})
+        if event.client_ip:
+            fields.append({"title": "Client IP", "text": str(event.client_ip), "inline": True})
+        if notification.hyperlink:
+            fields.append({"title": "Link", "text": str(notification.hyperlink), "inline": False})
         return {
-          "client_ip": notification.event.client_ip,
-          "severity": notification.severity,
-          "action": notification.event.action,
-          "request": request,
-          "user": user,
-          "context": notification.event.context,
-          "notif_event": notification.event,
+          "notification": {
+            "update": False,
+            "name": "Authentik",
+            "event": str(event.pk),
+          },
+          "discord": {
+            "color": {"alert": "ED4245", "warning": "FEE75C"}.get(notification.severity, "5865F2"),
+            "text": {
+              "title": f"Authentik: {event.action.replace('_', ' ')}",
+              "description": str(notification.body)[:1500],
+              "fields": fields,
+            },
+            "ids": {"channel": 1437411084205031575},
+          },
         }
 
   # ── Transport ────────────────────────────────────────────────────────────────
@@ -35,7 +52,7 @@ entries:
       # The URL embeds the Notifiarr API key (NOTIFIARR_API_KEY env, sourced from
       # 1Password via the authentik-blueprint-secrets ExternalSecret).
       webhook_url: !Format
-        - "https://notifiarr.com/api/v1/notification/authentik/%s"
+        - "https://notifiarr.com/api/v1/notification/passthrough/%s"
         - !Env NOTIFIARR_API_KEY
       webhook_mapping_body: !KeyOf mapping_notifiarr
       # one POST per event, not one per member of the group
