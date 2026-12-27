@@ -6,10 +6,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - .github/scripts/rook_chart_check.py
-      - .github/workflows/rook-chart-check.yaml
-      - kubernetes/apps/rook-ceph/rook-ceph/cluster/**
 
 permissions:
   contents: read
@@ -19,7 +15,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  filter:
+    name: Rook Chart Check - Filter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.changed-files.outputs.changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Get Changed Files
+        id: changed-files
+        run: |
+          files=$(git diff --name-only HEAD^1 HEAD -- \
+            .github/scripts/rook_chart_check.py \
+            .github/workflows/rook-chart-check.yaml \
+            kubernetes/apps/rook-ceph/rook-ceph/cluster)
+          echo "$files"
+          [ -z "$files" ] || echo "changed=true" >> "$GITHUB_OUTPUT"
+
   check:
+    if: ${{ needs.filter.outputs.changed == 'true' }}
+    needs: filter
     name: Rook Chart Check - Ceph Image and Alert Overrides
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -57,3 +78,19 @@ jobs:
           else
             gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$report"
           fi
+
+  success:
+    if: ${{ always() }}
+    needs: [filter, check]
+    name: Rook Chart Check - Success
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Any jobs failed or cancelled?
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1
+
+      - name: All jobs passed or skipped
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: echo "All jobs passed or skipped" && echo "$RESULTS"

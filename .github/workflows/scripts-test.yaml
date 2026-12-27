@@ -8,6 +8,8 @@ on:
       - main
     paths:
       - .github/scripts/**
+      - .github/workflows/repo-lint.yaml
+      - .github/workflows/rook-chart-check.yaml
       - .github/workflows/scripts-test.yaml
       - .github/workflows/secret-scan.yaml
       - .lefthook.toml
