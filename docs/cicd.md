@@ -152,6 +152,12 @@ watchdog) never auto-merge: a bump runs org-shared code on `main`, so a person m
 They also carry no release age, because Renovate finds no release date for a pin that
 follows `main`, and the 3-day age would hold them as pending forever.
 
+The two Ansible Galaxy collections in `infrastructure/requirements.yaml` are looked up
+as GitHub releases, not on Galaxy: a Galaxy outage in December 2026 stopped every
+home-ops update for hours, because of the host-error rule below. A collection added
+there needs its own `overrideDatasource` rule, or its lookups go to Galaxy again. The
+image build still installs from Galaxy.
+
 A rule that is meant to wait needs `platformAutomerge: false` beside
 `ignoreTests: false`. The org preset turns GitHub auto-merge on, and `main` requires
 no status checks, so GitHub can merge the PR within seconds, before its checks have
@@ -196,11 +202,14 @@ strict mode turns a startup crash into a red **Run Renovate** step, and **Assert
 every repository finished** reads Renovate's log and fails the run when any
 repository in the autodiscover list is missing from it or aborted hard —
 transient or by-design results (a PR merged under the run, a paused repository)
-only warn. A failed scheduled or dispatched run pages Pushover directly from the
-workflow within seconds (`op://ci/pushover`); the gatus `ci` dead-man remains
-for the case a disabled schedule never runs at all, and `RenovateTriggerStale` for
-the case where runs stop finishing. To trial a newer runner by
-hand, dispatch the workflow with the `version` input; the runbook is in
+only warn. One of those is a host error: when a registry or index answers a lookup with
+a 5xx or a rate limit, Renovate abandons the whole repository for that run, and the run
+stays green. The sixth such run in a row sends one Pushover message naming the host, and
+a run that skips nothing resets the count. A failed scheduled or dispatched run pages
+Pushover directly from the workflow within seconds (`op://ci/pushover`); the gatus `ci`
+dead-man remains for the case a disabled schedule never runs at all, and
+`RenovateTriggerStale` for the case where runs stop finishing. To trial a newer runner
+by hand, dispatch the workflow with the `version` input; the runbook is in
 [operations.md](operations.md#known-failure-modes-and-their-runbooks).
 
 ### `ansible.yaml` — infrastructure configuration

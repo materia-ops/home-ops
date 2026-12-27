@@ -219,10 +219,24 @@
       allowedVersions: "<2.22",
     },
     {
+      description: "Look community.general up as its GitHub release: while Galaxy answers 5xx, Renovate abandons every home-ops update, not only the collections",
+      matchDatasources: ["galaxy-collection"],
+      matchPackageNames: ["community.general"],
+      overrideDatasource: "github-releases",
+      overridePackageName: "ansible-collections/community.general",
+    },
+    {
+      description: "Look prometheus.prometheus up as its GitHub release, for the same reason",
+      matchDatasources: ["galaxy-collection"],
+      matchPackageNames: ["prometheus.prometheus"],
+      overrideDatasource: "github-releases",
+      overridePackageName: "prometheus-community/ansible",
+    },
+    {
       description: "Flag every prometheus.prometheus bump: it is the unlock trigger for the coupled ansible-core <2.22 / Python <3.15 holds",
       matchManagers: ["ansible-galaxy"],
       matchFileNames: ["infrastructure/requirements.yaml"],
-      matchPackageNames: ["prometheus.prometheus"],
+      matchDepNames: ["prometheus.prometheus"],
       prBodyNotes: [
         "🔓 **prometheus.prometheus gates the ansible-core and Python holds.** Check `requires_ansible` in this release's [`meta/runtime.yml`](https://github.com/prometheus-community/ansible/blob/{{{newVersion}}}/meta/runtime.yml). If it admits ansible-core 2.22, open a follow-up that lifts **both** coupled holds in `.renovaterc.json5` (ansible-core `<2.22` and the job image's Python `<3.15`) and bumps `--python-version` in the `infrastructure/requirements.txt` uv header. See [docs/cicd.md](https://github.com/materia-ops/home-ops/blob/main/docs/cicd.md#ansibleyaml--infrastructure-configuration).",
       ],
