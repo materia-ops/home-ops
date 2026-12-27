@@ -17,6 +17,10 @@ entries:
       expression: |
         event = notification.event
         fields = [{"title": "Severity", "text": str(notification.severity), "inline": True}]
+        errors = event.context.get("exception")
+        if isinstance(errors, list) and errors and isinstance(errors[0], dict):
+            error = f"{errors[0].get('exc_type')}: {errors[0].get('exc_value')}"
+            fields.append({"title": "Error", "text": error[:1000], "inline": False})
         if event.client_ip:
             fields.append({"title": "Client IP", "text": str(event.client_ip), "inline": True})
         if notification.hyperlink:
