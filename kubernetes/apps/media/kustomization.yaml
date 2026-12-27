@@ -32,5 +32,6 @@ resources:
   - ./shelfmark/ks.yaml
   - ./slskd/ks.yaml
   - ./stash/ks.yaml
+  - ./suggestarr/ks.yaml
   - ./tautulli/ks.yaml
   - ./tracearr/ks.yaml
