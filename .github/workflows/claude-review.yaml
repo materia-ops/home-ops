@@ -118,11 +118,12 @@ jobs:
 
             If an earlier comment from this review already covers the same
             change (the PR was only rebased), stop without commenting. The
-            exception is an earlier verdict that waited on something outside
-            the diff, such as a konflate render or another pull request
-            merging: check that again, and post a new review if it has
-            changed. If konflate has posted a rendered-diff comment, read it:
-            it is the ground truth for what reconciles onto the cluster.
+            exception is an earlier verdict of `Unverified`, or one that
+            waited on something outside the diff such as another pull
+            request merging: check that again, and post a new review if it
+            has changed. If konflate has posted a rendered-diff comment,
+            read it: it is the ground truth for what reconciles onto the
+            cluster.
 
             Unrendered means unverified, never safe. For any change under
             `kubernetes/`, if there is no konflate comment, it reports a

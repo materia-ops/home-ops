@@ -386,8 +386,9 @@ safe to merge, changes required before merge, or unverified with the missing evi
 named. On a dependency PR the `**Mechanical**` line sits directly under it. The sections
 follow in a set order, each left out when empty: breaking changes, deprecations,
 problems, features worth adopting, what it checked, what it could not verify, sources.
-A PR that was only rebased gets no new comment, unless the earlier verdict waited on
-something outside the diff, such as a konflate render or another PR merging.
+A PR that was only rebased gets no new comment. The exception is an earlier verdict that
+was unverified or waited on something outside the diff, such as another PR merging: the
+reviewer checks that again and comments if it has changed.
 
 On a dependency PR the comment also carries a `**Mechanical**` line. It reads `yes`
 only for a digest or patch bump of one dependency that is not on the never-automerge
