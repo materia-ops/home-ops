@@ -143,14 +143,6 @@ snapshot. To inspect data without restoring:
 just kube browse-pvc <namespace> <claim>
 ```
 
-> [!NOTE]
-> **Legacy repository, past its retention date.** Data from before the apps moved to
-> kopiur in early September 2026 was only in the retired VolSync repository at
-> `nas.internal:/mnt/apps/kopia`. It was due for deletion on 2026-10-05, so don't count on
-> it. Nothing in the cluster mounts it: if the share is still there, run `kopia` against
-> that path directly with the `volsync-template` 1Password password. Delete this note once
-> the share is gone.
-
 ### Postgres (CloudNativePG)
 
 CNPG clusters do not use kopiur. barman-cloud archives WAL and takes a daily base backup into
