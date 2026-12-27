@@ -123,7 +123,13 @@ Defence in depth, roughly outermost-in:
   `repo=result`: `missing` means Renovate never reached that repository (the
   `materia-minion` App uninstalled, repository gone — prune it from `RENOVATE_AUTODISCOVER_FILTER`);
   any other value is Renovate's abort reason, detailed in the `Run Renovate` log. A
-  yellow warning names transient or by-design skips and needs no action.
+  yellow warning names transient or by-design skips and needs no action on its own.
+- **Pushover "Renovate keeps skipping repositories"** → six runs in a row hit a host
+  that fails lookups, and the named repositories get no updates until it recovers. The
+  message names the host. Wait if it is a short outage: the next run after it catches
+  up. If it lasts, look the package up elsewhere with an `overrideDatasource` rule in
+  `.renovaterc.json5`, as the Galaxy collections do, or set `enabled: false` for it. A
+  reminder comes only after about 30 more skipped runs.
 - **`RenovateTriggerStale`, or `KubeJobFailed` on a `renovate-trigger` Job** (the
   hourly dispatch of the Renovate workflow) → the Job's log gives the reason in one
   line. `HTTP 401`: the token expired or was revoked. Create a fine-grained PAT
