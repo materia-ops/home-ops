@@ -22,6 +22,8 @@ spec:
               repository: ghcr.io/recyclarr/recyclarr
               tag: 9.3.0@sha256:a6fc5ce8b9597e05d525520812dfc9fad6e589929fc63de714ed3336894601eb
             env:
+              RECYCLARR_AUTH_OIDC_ISSUER: https://auth.materia.wtf/application/o/recyclarr/
+              RECYCLARR_AUTH_OIDC_REDIRECT_URL: https://recyclarr.materia.wtf/auth/oidc/callback
               TZ: Australia/Melbourne
             envFrom:
               - secretRef:
@@ -76,12 +78,21 @@ spec:
     service:
       app:
         ports:
+          http:
+            port: 7982
           metrics:
             port: *port
     serviceMonitor:
       app:
         endpoints:
           - port: metrics
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.materia.wtf"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
     persistence:
       config:
         existingClaim: "{{ .Release.Name }}"
