@@ -51,7 +51,7 @@ spec:
                   echo "[init-guard] datadir initialised — proceeding"
                   exit 0
                 fi
-                if [ "${ALLOW_FRESH_INIT:-false}" = "true" ]; then
+                if [ "$ALLOW_FRESH_INIT" = "true" ]; then
                   echo "[init-guard] ALLOW_FRESH_INIT=true — permitting fresh init"
                   exit 0
                 fi
