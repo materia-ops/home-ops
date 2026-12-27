@@ -17,7 +17,6 @@ ghcr.io/home-operations/qbittorrent: qbittorrent/qBittorrent
 ghcr.io/home-operations/radarr: Radarr/Radarr
 ghcr.io/home-operations/sabnzbd: sabnzbd/sabnzbd
 ghcr.io/home-operations/sonarr: Sonarr/Sonarr
-ghcr.io/home-operations/tautulli: Tautulli/Tautulli
 ghcr.io/prometheus-community/charts: prometheus-community/helm-charts
 ghcr.io/rook: rook/rook
 ghcr.io/rook/ceph: ceph/ceph
