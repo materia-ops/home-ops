@@ -22,6 +22,7 @@ spec:
               tag: 0.23.1@sha256:da8b347548c7a82d8a513167ff05931e724f80337745b46f89cb82fde1bb26fd
             command: ["python", "main.py"]
             env:
+              GDRIVE_DIR: /posters/gdrive
               PORT: &port 80
               TZ: Australia/Melbourne
             probes:
