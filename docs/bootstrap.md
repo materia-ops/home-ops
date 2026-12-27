@@ -193,6 +193,7 @@ maintenance mode. Note:
 - **Ceph OSDs are not wiped** by the reset. For a genuine from-scratch rebuild, zap the
   Micron 7450s separately (or let Rook re-adopt the existing cluster — decide _before_
   you bootstrap).
-- App data is recoverable regardless via kopiur/Kopia from the NAS.
+- App data that kopiur snapshots is recoverable from the NAS either way. Zapping removes
+  the last copy of the [volumes with no backup](./operations.md#reliability).
 - Repeated rebuilds in a short window can hit Docker Hub / Let's Encrypt rate limits;
   Spegel only helps while at least one node still has the images.

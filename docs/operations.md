@@ -50,12 +50,17 @@ Defence in depth, roughly outermost-in:
   registry outage; Reloader restarts pods when their ConfigMaps/Secrets rotate.
 - **Storage** — Ceph replicates across the three NVMe OSDs (one per node); a node
   failure keeps every `ceph-block` PVC available.
-- **Backups** — kopiur snapshots every stateful app into the `materia` Kopia repository on
-  the NAS on its own schedule; snapshot on demand with `just kube snapshot-kopiur` and
-  restore with `just kube kopiur-restore`. MySQL (AzerothCore) additionally dumps ahead of
-  snapshots. Postgres takes a separate path: CloudNativePG archives to Garage (S3) on the
-  NAS with an hourly encrypted mirror to Backblaze B2 — see
+- **Backups** — kopiur snapshots the PVC of each app that opts into the `kopiur/backup`
+  component into the `materia` Kopia repository on the NAS on its own schedule; snapshot on
+  demand with `just kube snapshot-kopiur` and restore with `just kube kopiur-restore`. For
+  MySQL (AzerothCore) that PVC holds the scheduled dumps, not the live database. Postgres
+  takes a separate path: CloudNativePG archives to Garage (S3) on the NAS with an hourly
+  encrypted mirror to Backblaze B2 — see
   [disaster-recovery.md](./disaster-recovery.md#postgres-cloudnativepg).
+- **Not backed up** — VictoriaMetrics, VictoriaLogs, Alertmanager, Grafana and Gatus in
+  `o11y`, tracearr's Dragonfly, raidscope's reports, the GeoIP mirror and the AzerothCore
+  client data. Their volumes start empty after a rebuild, and the client data has to be
+  extracted again by hand.
 - **DNS resilience** — two Pi-holes on separate Pis; Ansible rolls DNS changes
   one Pi at a time with a resolve check between hosts.
 - **Pi-hole API access** — three layers. FTL's `webserver.acl` (Ansible `pihole` role)
