@@ -3,8 +3,9 @@
 The total-loss runbook: every node down or wiped → cluster rebuilt → application data
 restored. Nothing here is unique to a disaster — it is the normal
 [bootstrap](./bootstrap.md) pipeline plus kopiur/Kopia restore, in order. Because the
-whole cluster is declared in Git and every stateful app is snapshotted to the Kopia
-repository on the NAS, the recovery inputs are: this repository, 1Password, and the NAS.
+whole cluster is declared in Git and its backups are on the NAS, the recovery inputs are:
+this repository, 1Password, and the NAS. A few volumes have no backup and start empty:
+[operations.md](./operations.md#reliability) lists them.
 
 ```mermaid
 flowchart LR
@@ -39,8 +40,8 @@ Everything runs from a workstation checkout of this repo:
   through it. The two
   1Password Connect seed secrets applied during bootstrap are the only secrets ever
   injected from a workstation.
-- **NAS reachable:** the Kopia repository on the NAS is the restore source for all
-  application data.
+- **NAS reachable:** the restore sources are on it: the Kopia repository for app volumes
+  and the Garage buckets for Postgres.
 - **Network:** switch ports for the bare-metal nodes trunked (native VLAN 20, tagged
   70 + 90), so freshly booted nodes come up reachable on `192.168.20.0/24`.
 
@@ -76,8 +77,9 @@ hardware, boot the ISO from Stage 0 instead (PiKVM for the P330s, Proxmox consol
 > **Decide what happens to Ceph before you bootstrap.** `reset-node` does **not** wipe
 > the Ceph OSDs (the Micron 7450s). Either zap them separately for a genuine
 > from-scratch rebuild, or leave them intact and let Rook re-adopt the existing Ceph
-> cluster — but decide _before_ running Stage 2. App data is recoverable either way via
-> kopiur/Kopia from the NAS.
+> cluster — but decide _before_ running Stage 2. App data that kopiur snapshots is
+> recoverable from the NAS either way; zapping removes the last copy of the
+> [volumes with no backup](./operations.md#reliability).
 
 > [!NOTE]
 > Repeated rebuilds in a short window can hit Docker Hub / Let's Encrypt rate limits;
@@ -119,7 +121,8 @@ just kube reconcile        # flux reconcile kustomization flux-system --with-sou
 **During a rebuild this is automatic.** Every stateful app that opts into the
 `kopiur/backup` component gets a `Restore` populator that fills its PVC from the `materia`
 repository (`nas.internal:/mnt/apps/kopiur`) as the PVC is provisioned, so application data
-restores as part of Stage 3 — no per-app action needed.
+restores as part of Stage 3 — no per-app action needed. MySQL (`azerothcore-db`) is the
+exception: only its dump volume is restored, and the dumps must be loaded by hand.
 
 For an app that needs a _manual_ restore afterwards (bad restore, or rolling a single
 app back to an older snapshot):
@@ -141,11 +144,12 @@ just kube browse-pvc <namespace> <claim>
 ```
 
 > [!NOTE]
-> **Legacy repository, retained until 2026-10-05.** Every app's kopiur history starts at
-> its own migration in early September 2026; anything older lives only in the retired
-> VolSync repository at `nas.internal:/mnt/apps/kopia`, which nothing in the cluster mounts
-> any more. To reach it before it is deleted, run `kopia` against that path directly with
-> the `volsync-template` 1Password password. Delete this note once the share is gone.
+> **Legacy repository, past its retention date.** Data from before the apps moved to
+> kopiur in early September 2026 was only in the retired VolSync repository at
+> `nas.internal:/mnt/apps/kopia`. It was due for deletion on 2026-10-05, so don't count on
+> it. Nothing in the cluster mounts it: if the share is still there, run `kopia` against
+> that path directly with the `volsync-template` 1Password password. Delete this note once
+> the share is gone.
 
 ### Postgres (CloudNativePG)
 
