@@ -74,7 +74,7 @@ spec:
           rules:
             http:
               - method: POST
-                path: ^/plex\?.*$
+                path: ^/plex\?token=[^&]+$
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:
