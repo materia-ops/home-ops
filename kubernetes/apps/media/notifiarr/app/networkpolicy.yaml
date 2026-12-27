@@ -30,7 +30,7 @@ spec:
           rules:
             http:
               - method: POST
-                path: ^/plex\?.*$
+                path: ^/plex\?token=[^&]+$
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: o11y
