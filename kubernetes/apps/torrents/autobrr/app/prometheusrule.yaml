@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: autobrr-rules
+spec:
+  groups:
+    - name: autobrr.rules
+      rules:
+        - alert: AutobrrNetworkUnmonitored
+          expr: |-
+            max by (network) (autobrr_irc_channel_monitored_total{namespace="torrents", job="autobrr"}) == 0
+          for: 1h
+          annotations:
+            summary: >-
+              autobrr monitors no announce channel on {{ $labels.network }}; enable or rejoin its channel, or delete the network if it is retired.
+          labels:
+            severity: warning
