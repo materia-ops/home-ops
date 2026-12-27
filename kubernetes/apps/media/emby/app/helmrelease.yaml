@@ -41,7 +41,7 @@ spec:
                 cpu: 100m
                 memory: 2Gi
               limits:
-                memory: 8Gi
+                memory: 12Gi
     defaultPodOptions:
       annotations:
         # Below 1G so BBR cannot overrun the 1GbE client ports (Shield).
