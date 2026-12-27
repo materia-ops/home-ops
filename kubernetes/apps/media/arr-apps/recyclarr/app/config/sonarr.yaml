@@ -10,6 +10,18 @@ sonarr:
     # Off: with this on, an unresolved profile trash_id deletes every custom format.
     # delete_old_custom_formats: true
 
+    media_management:
+      propers_and_repacks: do_not_prefer
+
+    media_naming:
+      series: emby-imdb
+      season: default
+      episodes:
+        rename: true
+        standard: default
+        daily: default
+        anime: default
+
     quality_definition:
       type: series
 

@@ -10,6 +10,15 @@ radarr:
     # Off: with this on, an unresolved profile trash_id deletes every custom format.
     # delete_old_custom_formats: true
 
+    media_management:
+      propers_and_repacks: do_not_prefer
+
+    media_naming:
+      folder: emby-imdb
+      movie:
+        rename: true
+        standard: plex-imdb
+
     quality_definition:
       type: sqp-uhd
 
