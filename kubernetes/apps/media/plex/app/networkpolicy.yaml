@@ -40,7 +40,6 @@ spec:
                 - seerr
                 - sonarr
                 - sonarr-anime
-                - tautulli
                 - tracearr
       toPorts: *plex
     - fromEndpoints:

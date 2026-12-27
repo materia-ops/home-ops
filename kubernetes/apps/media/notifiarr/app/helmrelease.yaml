@@ -77,11 +77,6 @@ spec:
               DN_PLEX_URL: http://plex.media.svc.cluster.local:32400
               DN_PLEX_INTERVAL: 5m
               DN_PLEX_TIMEOUT: 15s
-              # Tautulli Configuration
-              DN_TAUTULLI_NAME: "Tautulli"
-              DN_TAUTULLI_URL: http://tautulli.media.svc.cluster.local
-              DN_TAUTULLI_INTERVAL: 5m
-              DN_TAUTULLI_TIMEOUT: 15s
               TZ: Australia/Melbourne
             envFrom:
               - secretRef:
