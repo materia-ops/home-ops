@@ -49,6 +49,7 @@ spec:
             resources:
               requests:
                 cpu: 10m
+                memory: 256Mi
               # ffmpeg screenshot capture of large remuxes spikes memory
               limits:
                 memory: 4Gi
