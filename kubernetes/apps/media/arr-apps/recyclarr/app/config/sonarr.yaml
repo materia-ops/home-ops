@@ -26,6 +26,9 @@ sonarr:
       type: series
 
     quality_profiles:
+      - trash_id: 72dae194fc92bf828f32cde7744e51a1
+        reset_unmatched_scores:
+          enabled: true
       - trash_id: c4cadd6b35b95f62c3d47a408e53e2f7 # WEB-2160p (Combined)
         reset_unmatched_scores:
           enabled: true
@@ -61,11 +64,15 @@ sonarr:
       - trash_ids:
           - 5d9fd1b1e06cd8a475462f40214b7df6 # FLUX
         assign_scores_to:
+          - name: "WEB-1080p"
+            score: 51
           - name: "WEB-2160p (Combined)"
             score: 51
       # Deprioritize multi-episode files (TRaSH-optional CF; score is a local preference)
       - trash_ids:
           - 4a20cfb76b5f92a8ca22b894b32e71be # Multi-Episode
         assign_scores_to:
+          - name: "WEB-1080p"
+            score: -50
           - name: "WEB-2160p (Combined)"
             score: -50
