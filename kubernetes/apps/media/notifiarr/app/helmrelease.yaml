@@ -24,7 +24,6 @@ spec:
               DN_BIND_ADDR: "0.0.0.0:80"
               DN_UPSTREAMS_0: "10.42.0.0/16"
               DN_UPSTREAMS_1: "10.43.0.0/16"
-              DN_UPSTREAMS_2: "192.168.0.0/16"
               TMPDIR: /tmp
               DN_LOG_FILE: "/config/logs/notifiarr.log"
               DN_HTTP_LOG: "/config/logs/http.log"
@@ -116,9 +115,6 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
     service:
       app:
-        type: LoadBalancer
-        annotations:
-          lbipam.cilium.io/ips: "192.168.10.113"
         ports:
           http:
             port: 80
