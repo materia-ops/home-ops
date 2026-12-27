@@ -663,6 +663,16 @@
     },
     "sonarr/tv": {
       "cfs": {
+        "158188097a58d7687dee647e04af0da3": {
+          "47435ece6b99a0b477caf360e79ba0bb": {
+            "default": true,
+            "name": "x265 (HD)"
+          },
+          "9b64dff695c2115facf1b6ea59c9bd07": {
+            "default": false,
+            "name": "x265 (no HDR/DV)"
+          }
+        },
         "35fb4585dcd9e2a5ac732e4309f5a45a": {},
         "59c3af66780d08332fdc64e68297098f": {
           "06d66ab109d4d2eddb2794d21526d140": {
@@ -848,6 +858,10 @@
         "f60f4401ce880aad62e9d21c8bb6b91a": {}
       },
       "groups": {
+        "158188097a58d7687dee647e04af0da3": {
+          "default": true,
+          "name": "[Optional] Golden Rule HD"
+        },
         "35fb4585dcd9e2a5ac732e4309f5a45a": {
           "default": false,
           "name": "[Streaming Services] Asian"
@@ -927,5 +941,5 @@
       }
     }
   },
-  "trash_ref": "7316a2b"
+  "trash_ref": "b839273"
 }
