@@ -122,7 +122,9 @@ just kube reconcile        # flux reconcile kustomization flux-system --with-sou
 `kopiur/backup` component gets a `Restore` populator that fills its PVC from the `materia`
 repository (`nas.internal:/mnt/apps/kopiur`) as the PVC is provisioned, so application data
 restores as part of Stage 3 — no per-app action needed. MySQL (`azerothcore-db`) is the
-exception: only its dump volume is restored, and the dumps must be loaded by hand.
+exception: only its dump volume is restored, and its init guard refuses to start on an
+empty data volume. Set `ALLOW_FRESH_INIT` to `"true"` in its HelmRelease, load the dumps
+by hand, then set it back.
 
 For an app that needs a _manual_ restore afterwards (bad restore, or rolling a single
 app back to an older snapshot):
