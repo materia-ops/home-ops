@@ -590,7 +590,7 @@ from the repo root.
 ### `repo-lint.yaml` — mistakes that already caused an incident
 
 Starts on every PR to `main`. When the PR changes `kubernetes/**`, `talos/**`, the script or
-the workflow, deletions included, it runs
+the workflow, including by deleting a file or moving it out, it runs
 [`.github/scripts/repo_lint.py`](../.github/scripts/repo_lint.py) over the whole tree; on
 any other PR the lint job is skipped. The last job, `Repo Lint - Success`, reports on every
 PR, so it is the check to require: it passes when the lint passed or was skipped, and fails
@@ -623,7 +623,9 @@ it a failing fixture that reproduces the incident and a passing one. Run it loca
 
 ### `rook-chart-check.yaml` — what a Rook chart bump hides
 
-On PRs that touch `kubernetes/apps/rook-ceph/rook-ceph/cluster/**`, runs
+Starts on every PR to `main`. When the PR changes
+`kubernetes/apps/rook-ceph/rook-ceph/cluster/**`, the script or the workflow, including by
+deleting a file or moving it out, it runs
 [`.github/scripts/rook_chart_check.py`](../.github/scripts/rook_chart_check.py), which
 downloads the `rook-ceph-cluster` chart and:
 
@@ -634,20 +636,26 @@ downloads the `rook-ceph-cluster` chart and:
 - fails the PR when `prometheusRuleOverrides` names a rule the chart does not have. Helm
   ignores such a name, so a renamed rule would come back without its override.
 
+On any other PR that job is skipped. The check to require is the last job,
+`Rook Chart Check - Success`, which passes and fails on the same terms as
+`Repo Lint - Success`.
+
 Run it locally with `python3 .github/scripts/rook_chart_check.py` from the repo root; it
 needs `helm`.
 
 ### `scripts-test.yaml` — script tests
 
 Runs `python3 -m unittest discover -s .github/scripts/tests` on PRs touching
-`.github/scripts/**`, the lefthook config, the pinned tool versions or the secret-scan
-pin. The upgrade-evidence fixtures are real PRs (#1728, #1734, #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
+`.github/scripts/**`, `repo-lint.yaml`, `rook-chart-check.yaml`, the lefthook config, the
+pinned tool versions or the secret-scan pin. The upgrade-evidence fixtures are real PRs (#1728, #1734, #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
 offline. Re-record a fixture with the command in the test module's docstring after a
 deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH tree in
 a temp directory, the api-version-drift tests a small index and manifest tree, the
 pin-drift tests a small repo tree with stubbed releases, the repo-lint tests a small
 manifest tree and git repo, the rook-chart-check tests small chart archives and a git
-repo, and the pre-push scan tests a git repo with a one-rule shared workflow. A last
+repo, and the pre-push scan tests a git repo with a one-rule shared workflow. The
+changed-files tests run the filter step of `repo-lint.yaml` and `rook-chart-check.yaml` on
+commits that edit, delete and move files. A last
 step runs that hook with the real pinned rules, so a pin bump that would break it fails
 here first.
 
