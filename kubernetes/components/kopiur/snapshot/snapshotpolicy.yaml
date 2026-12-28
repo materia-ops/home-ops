@@ -15,7 +15,7 @@ spec:
       capacity: ${KOPIUR_CACHE_CAPACITY:=5Gi}
       contentCacheSizeMb: 2048
       metadataCacheSizeMb: 1024
-      mode: Ephemeral
+      mode: Persistent
       storageClassName: openebs-hostpath
     securityContext:
       runAsUser: ${KOPIUR_PUID:=1000}
