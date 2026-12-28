@@ -47,7 +47,7 @@
       automerge: false,
     },
     {
-      description: "Never auto-merge app-template (one bump touches nearly every app), the cluster core (nodes, network, storage, Flux) or the databases, their operator and mysqld-exporter, which shares the realm database pod",
+      description: "Never auto-merge app-template (one bump touches nearly every app), the cluster core (nodes, network, storage, Flux) or the databases, their operators and mysqld-exporter, which shares the realm database pod",
       matchDatasources: ["docker"],
       matchFileNames: ["kubernetes/**"],
       matchPackageNames: [
@@ -57,7 +57,7 @@
         "/\\/cloudnative-pg\\//",
         "/\\/controlplaneio-fluxcd\\//",
         "/\\/coredns\\//",
-        "/\\/dragonflydb\\/dragonfly$/",
+        "/\\/dragonflydb\\//",
         "/\\/envoyproxy\\//",
         "/\\/multus$/",
         "/\\/openebs\\//",

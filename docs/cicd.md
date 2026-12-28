@@ -160,8 +160,8 @@ Minor and patch bumps of these charts and images still wait for a person:
 - app-template, because one bump touches nearly every app;
 - the cluster core: Kubernetes, Cilium, CoreDNS, Multus, Envoy Gateway, Rook-Ceph, the
   CSI drivers, the snapshot controller, OpenEBS and Flux;
-- the databases: MySQL, CNPG Postgres and its operator charts, the TimescaleDB operand
-  and Dragonfly;
+- the databases: MySQL, CNPG Postgres and its operator charts, the TimescaleDB operand,
+  and Dragonfly and its operator;
 - mysqld-exporter, because it runs in the realm database pod and a bump restarts MySQL;
 - the AzerothCore server image and the kopiur chart.
 
