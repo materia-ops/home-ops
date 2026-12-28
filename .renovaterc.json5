@@ -47,6 +47,21 @@
       automerge: false,
     },
     {
+      description: "Authentik feature releases are calendar minors (2026.8 to 2026.11) with breaking changes, and authentik cannot be downgraded, so a person merges them",
+      matchDatasources: ["docker"],
+      matchFileNames: ["kubernetes/**"],
+      matchPackageNames: ["/\\/goauthentik\\//"],
+      matchUpdateTypes: ["minor"],
+      automerge: false,
+    },
+    {
+      description: "Keep authentik patch PRs coming while a minor waits. No matchUpdateTypes: Renovate reads this setting before it knows the update type",
+      matchDatasources: ["docker"],
+      matchFileNames: ["kubernetes/**"],
+      matchPackageNames: ["/\\/goauthentik\\//"],
+      separateMinorPatch: true,
+    },
+    {
       description: "Never auto-merge app-template (one bump touches nearly every app), the cluster core (nodes, network, storage, Flux) or the databases, their operators and mysqld-exporter, which shares the realm database pod",
       matchDatasources: ["docker"],
       matchFileNames: ["kubernetes/**"],

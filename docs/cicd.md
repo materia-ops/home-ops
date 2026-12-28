@@ -157,6 +157,9 @@ Minor and patch bumps of these charts and images still wait for a person:
 
 - a minor bump from a 0.x version, because it can carry a breaking change (raidscope and
   wow-panel excepted);
+- an authentik minor, because its feature releases (2026.8 to 2026.11) carry breaking
+  changes and it cannot be downgraded. Its patches auto-merge,
+  and get their own PRs while a minor waits;
 - app-template, because one bump touches nearly every app;
 - the cluster core: Kubernetes, Cilium, CoreDNS, Multus, Envoy Gateway, Rook-Ceph, the
   CSI drivers, the snapshot controller, OpenEBS and Flux;
