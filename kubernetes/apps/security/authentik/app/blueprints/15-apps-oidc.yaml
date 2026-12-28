@@ -192,6 +192,7 @@ entries:
       group: infra
       meta_launch_url: https://raidscope.materia.wtf
       meta_description: "Warcraft Logs guild analysis"
+      meta_icon: application-icons/svg/raidscope.svg
       open_in_new_tab: true
 
   - id: raidscope_admins_policy_binding
@@ -390,6 +391,7 @@ entries:
       group: media
       meta_launch_url: https://dashbrr.materia.wtf
       meta_description: Media stack dashboard
+      meta_icon: application-icons/svg/dashbrr.svg
       open_in_new_tab: true
 
   - id: dashbrr_policy_binding
@@ -782,6 +784,7 @@ entries:
       group: media
       meta_launch_url: https://silo.materia.wtf
       meta_description: Media server
+      meta_icon: application-icons/svg/silo-server.svg
       open_in_new_tab: true
 
   - id: silo_members_policy_binding

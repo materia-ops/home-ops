@@ -162,6 +162,7 @@ entries:
       group: infra
       meta_launch_url: https://kopia.materia.wtf
       meta_description: Backup browser
+      meta_icon: application-icons/svg/kopia.svg
       open_in_new_tab: true
 
   - id: policy_binding_kopia
@@ -195,6 +196,7 @@ entries:
       group: infra
       meta_launch_url: https://garage.materia.wtf
       meta_description: Object storage
+      meta_icon: application-icons/svg/garage.svg
       open_in_new_tab: true
 
   - id: policy_binding_garage
@@ -228,6 +230,7 @@ entries:
       group: infra
       meta_launch_url: https://stirling-pdf.materia.wtf
       meta_description: PDF tools
+      meta_icon: application-icons/svg/stirling-pdf.svg
       open_in_new_tab: true
 
   - id: policy_binding_stirling_pdf
