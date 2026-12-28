@@ -23,11 +23,13 @@ spec:
             env:
               CACHE_DIR: /cache
               CWA_WATCH_MODE: poll
+              CWA_WEB_WORKERS: 1
               HARDCOVER_TOKEN:
                 valueFrom:
                   secretKeyRef:
                     name: calibre-secret
                     key: HARDCOVER_TOKEN
+              NETWORK_SHARE_MODE: "true"
               PUID: 1000
               PGID: 1000
               TRUSTED_PROXY_COUNT: 1
@@ -61,12 +63,12 @@ spec:
                 drop:
                   - ALL
                 add:
-                  # S6
                   - CHOWN
-                  - SETUID
-                  - SETGID
-                  - FOWNER
                   - DAC_OVERRIDE
+                  - FOWNER
+                  - KILL
+                  - SETGID
+                  - SETUID
             resources:
               requests:
                 cpu: 10m
