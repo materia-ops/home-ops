@@ -16,6 +16,7 @@ spec:
           reloader.stakater.com/auto: "true"
         type: statefulset
         replicas: 1
+        strategy: Recreate
         pod:
           # Budget = preStop hook (20s SOAP saveall + 15s async-save flush,
           # see config/prestop-saveall.sh) + mysqld's own SIGTERM shutdown.
