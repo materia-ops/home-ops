@@ -118,5 +118,7 @@ spec:
           - path: /media
             readOnly: true
       tmp:
-        type: emptyDir
-        sizeLimit: 50Gi
+        type: ephemeral
+        accessMode: ReadWriteOnce
+        size: 50Gi
+        storageClass: openebs-hostpath
