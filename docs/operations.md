@@ -104,7 +104,13 @@ Defence in depth, roughly outermost-in:
   stale ceph-csi staging path making kubelet skip NodeStage; data is intact. Scale to
   zero, clean the stale staging dirs from a node debug pod, restart kubelet.
 - **PVC capacity bump** → bump `KOPIUR_CAPACITY` in the app's `ks.yaml`; the mover cache is
-  `Ephemeral` and sized separately, so there is no cache PVC to clean up.
+  sized separately by `KOPIUR_CACHE_CAPACITY` and needs no change.
+- **Backups stuck after losing or resetting a node** → kopiur caches are node-local and their
+  PVCs outlive a wiped disk. In the app namespaces and in `kopiur-system`, delete the
+  `kopiur-cache-*` PVCs that were on that node (`--wait=false`), then the mover Jobs stuck on
+  them: a PVC stays `Terminating` while a pod still uses it. The first run after
+  the PVC is gone recreates the cache, which holds no backup data. Three stuck movers use up
+  `maxConcurrentJobs` and block every other backup.
 - **Need the Pi-hole API directly** (cluster down, or debugging from a workstation),
   but `curl http://192.168.1.2/api/...` is refused → the ACL is working. Query it on
   the Pi itself with the CLI, which logs in with FTL's local CLI password:
