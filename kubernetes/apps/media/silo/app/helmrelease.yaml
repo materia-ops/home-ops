@@ -10,26 +10,6 @@ spec:
     name: silo
   interval: 1h
   values:
-    configMaps:
-      deployment:
-        data:
-          deployment.yaml: |-
-            apiVersion: 1
-            plugins:
-              silo.auth.oidc:
-                config:
-                  connection:
-                    client_id: silo
-                    client_secret:
-                      fromEnv: OIDC_CLIENT_SECRET
-                    issuer_url: https://auth.materia.wtf/application/o/silo/
-                  display_name:
-                    value: Authentik
-                auth_binding:
-                  auto_provision: false
-                  callback: stable
-                  capability_id: oidc
-                  enabled: true
     controllers:
       silo:
         annotations:
@@ -132,8 +112,8 @@ spec:
         globalMounts:
           - path: /config/silo
       deployment:
-        type: configMap
-        identifier: deployment
+        type: secret
+        name: "{{ .Release.Name }}-deployment-secret"
         globalMounts:
           - path: /etc/silo/deployment.yaml
             subPath: deployment.yaml

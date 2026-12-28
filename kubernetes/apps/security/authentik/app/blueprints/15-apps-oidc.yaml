@@ -752,7 +752,7 @@ entries:
     identifiers:
       name: silo
     attrs:
-      client_id: silo
+      client_id: !Env SILO_CLIENT_ID
       client_secret: !Env SILO_CLIENT_SECRET
       client_type: confidential
       redirect_uris:
