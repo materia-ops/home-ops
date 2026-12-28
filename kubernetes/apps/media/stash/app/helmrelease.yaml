@@ -23,7 +23,7 @@ spec:
             command:
               - /bin/sh
               - -c
-              - timeout 90 apk add --no-cache intel-media-driver onevpl-intel-gpu; exec stash
+              - trap 'exit 143' TERM; timeout 90 apk add --no-cache intel-media-driver; exec stash
             env:
               STASH_PORT: &port 80
               STASH_STASH: /data
