@@ -37,6 +37,12 @@ spec:
               SILO_NET_DIRECT_UDP_PORT: "off"
               SILO_PUBLIC_URL: https://silo.materia.wtf
               SILO_SIGNUP_ENABLED: "false"
+              SILO_SMTP_ENABLED: "true"
+              SILO_SMTP_FROM_ADDRESS: noreply@materia.wtf
+              SILO_SMTP_FROM_NAME: Silo
+              SILO_SMTP_HOST: proton-mail-bridge-relay.default.svc.cluster.local
+              SILO_SMTP_PORT: "25"
+              SILO_SMTP_SECURITY: none
               SILO_TRUSTED_PROXIES: 10.42.0.0/16
               TS_DISABLE_PORTMAPPER: "true"
               TZ: Australia/Melbourne
