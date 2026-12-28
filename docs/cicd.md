@@ -162,6 +162,7 @@ Minor and patch bumps of these charts and images still wait for a person:
   CSI drivers, the snapshot controller, OpenEBS and Flux;
 - the databases: MySQL, CNPG Postgres and its operator charts, the TimescaleDB operand
   and Dragonfly;
+- mysqld-exporter, because it runs in the realm database pod and a bump restarts MySQL;
 - the AzerothCore server image and the kopiur chart.
 
 Claude Review does not gate any of this. Its job passes whatever its verdict is, so a

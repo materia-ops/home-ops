@@ -47,7 +47,7 @@
       automerge: false,
     },
     {
-      description: "Never auto-merge app-template (one bump touches nearly every app), the cluster core (nodes, network, storage, Flux) or the databases and their operator",
+      description: "Never auto-merge app-template (one bump touches nearly every app), the cluster core (nodes, network, storage, Flux) or the databases, their operator and mysqld-exporter, which shares the realm database pod",
       matchDatasources: ["docker"],
       matchFileNames: ["kubernetes/**"],
       matchPackageNames: [
@@ -61,6 +61,7 @@
         "/\\/envoyproxy\\//",
         "/\\/multus$/",
         "/\\/openebs\\//",
+        "/\\/prom\\/mysqld-exporter$/",
         "/\\/rook\\//",
         "/\\/siderolabs\\//",
         "/\\/snapshot-controller$/",
