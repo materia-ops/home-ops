@@ -55,6 +55,13 @@
       automerge: false,
     },
     {
+      description: "Keep authentik patch PRs coming while a minor waits. No matchUpdateTypes: Renovate reads this setting before it knows the update type",
+      matchDatasources: ["docker"],
+      matchFileNames: ["kubernetes/**"],
+      matchPackageNames: ["/\\/goauthentik\\//"],
+      separateMinorPatch: true,
+    },
+    {
       description: "Never auto-merge app-template (one bump touches nearly every app), the cluster core (nodes, network, storage, Flux) or the databases, their operators and mysqld-exporter, which shares the realm database pod",
       matchDatasources: ["docker"],
       matchFileNames: ["kubernetes/**"],
