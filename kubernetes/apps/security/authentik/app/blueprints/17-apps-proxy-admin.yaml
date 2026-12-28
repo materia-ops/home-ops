@@ -15,7 +15,7 @@ entries:
       group: infra
       meta_launch_url: https://vmsingle.materia.wtf
       meta_description: Metrics
-      meta_icon: application-icons/svg/victoriametrics.svg
+      meta_icon: application-icons/svg/victoriametrics-light.svg
       open_in_new_tab: true
 
   - id: policy_binding_vmsingle
@@ -37,7 +37,7 @@ entries:
       group: infra
       meta_launch_url: https://vmalert.materia.wtf
       meta_description: Alerting rules
-      meta_icon: application-icons/svg/victoriametrics.svg
+      meta_icon: application-icons/svg/victoriametrics-light.svg
       open_in_new_tab: true
 
   - id: policy_binding_vmalert
