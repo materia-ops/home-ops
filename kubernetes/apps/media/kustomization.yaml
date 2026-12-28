@@ -31,6 +31,7 @@ resources:
   - ./sabnzbd/ks.yaml
   - ./seerr/ks.yaml
   - ./shelfmark/ks.yaml
+  - ./silo/ks.yaml
   - ./slskd/ks.yaml
   - ./stash/ks.yaml
   - ./suggestarr/ks.yaml
