@@ -105,9 +105,10 @@ Defence in depth, roughly outermost-in:
   zero, clean the stale staging dirs from a node debug pod, restart kubelet.
 - **PVC capacity bump** → bump `KOPIUR_CAPACITY` in the app's `ks.yaml`; the mover cache is
   sized separately by `KOPIUR_CACHE_CAPACITY` and needs no change.
-- **Backups `Pending` after losing a node** → their `kopiur-cache-*` PVCs are node-local.
-  Delete the ones that were on the lost node; the next run recreates them. They hold no
-  backup data.
+- **Backups stuck after losing or resetting a node** → kopiur caches are node-local and their
+  PVCs outlive a wiped disk. Delete the `kopiur-cache-*` PVCs that were on that node, in the
+  app namespaces and in `kopiur-system`; the next run recreates them. They hold no backup
+  data. Three stuck movers use up `maxConcurrentJobs` and block every other backup.
 - **Need the Pi-hole API directly** (cluster down, or debugging from a workstation),
   but `curl http://192.168.1.2/api/...` is refused → the ACL is working. Query it on
   the Pi itself with the CLI, which logs in with FTL's local CLI password:
