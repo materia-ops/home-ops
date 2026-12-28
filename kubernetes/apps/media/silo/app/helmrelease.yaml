@@ -31,6 +31,7 @@ spec:
               MODE: integrated
               PORT: &port 8080
               SILO_AUDIOBOOKSHELF_ENABLED: "false"
+              SILO_CONFIG_FILE: /etc/silo/deployment.yaml
               SILO_JELLYFIN_ENABLED: "false"
               SILO_LAN_DISCOVERY: "false"
               SILO_NET_DIRECT_UDP_PORT: "off"
@@ -110,6 +111,13 @@ spec:
         existingClaim: "{{ .Release.Name }}"
         globalMounts:
           - path: /config/silo
+      deployment:
+        type: secret
+        name: "{{ .Release.Name }}-deployment-secret"
+        globalMounts:
+          - path: /etc/silo/deployment.yaml
+            subPath: deployment.yaml
+            readOnly: true
       media:
         type: nfs
         server: nas.internal
