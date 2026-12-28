@@ -6,7 +6,7 @@ metadata:
   name: postgres-${APP}
 spec:
   # CNPG's standard image plus TimescaleDB (TSL build), toolkit and PostGIS
-  imageName: ghcr.io/imusmanmalik/timescaledb-postgis:18.7-3.7.0-202612222022-standard-bookworm@sha256:6361e43f5322091907e2d65f88a611be041ee8bec38d608d9c17cfac2b7f36fe
+  imageName: ghcr.io/imusmanmalik/timescaledb-postgis:18.7-3.7.0-202612281012-standard-bookworm@sha256:fe24fb6f4caa884c0982349e26ca969ea52cf3bb7a21fa2939d173f4e1b1d4b2
   bootstrap:
     initdb:
       postInitApplicationSQL:
