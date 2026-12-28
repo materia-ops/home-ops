@@ -10,12 +10,22 @@ spec:
   # pinned against an upstream default change
   copyMethod: Snapshot
   mover:
+    affinity:
+      nodeAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: kubernetes.io/hostname
+                  operator: In
+                  values:
+                    - ${KOPIUR_NODE:=matalos-c1}
     # sized apart from the PVC
     cache:
       capacity: ${KOPIUR_CACHE_CAPACITY:=5Gi}
       contentCacheSizeMb: 2048
       metadataCacheSizeMb: 1024
-      mode: Ephemeral
+      mode: Persistent
       storageClassName: openebs-hostpath
     securityContext:
       runAsUser: ${KOPIUR_PUID:=1000}
