@@ -248,7 +248,9 @@ deep one monthly (`H 5 1 * *`). The component also owns the app PVC, so capacity
 defined in exactly one place. Backup movers keep a `Persistent` cache per
 policy on `openebs-hostpath`, sized independently by `KOPIUR_CACHE_CAPACITY`; delete and
 maintenance jobs keep their own through `moverDefaults.cache` on the `ClusterRepository`.
-Each cache ties its jobs to one node.
+Each cache ties its jobs to one node, so `KOPIUR_NODE` gives each app a preferred node
+(default `matalos-c1`) and spreads the caches across all three. It only counts when the cache
+is created.
 
 ## Secrets
 

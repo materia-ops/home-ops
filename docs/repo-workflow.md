@@ -109,6 +109,11 @@ Change `KOPIUR_CAPACITY` in the app's `ks.yaml`; the `kopiur/backup` component o
 PVC and sizes it from that value. The kopia mover cache is a separate PVC
 (`kopiur-cache-<app>`), sized by `KOPIUR_CACHE_CAPACITY` and owned by the `SnapshotPolicy`.
 
+### Moving an app's backups to another node
+
+Change `KOPIUR_NODE` in the app's `ks.yaml`, then delete its `kopiur-cache-<app>` PVC once no
+backup is running. The next run creates the cache on the preferred node and starts cold.
+
 ### Restoring app data
 
 ```sh
