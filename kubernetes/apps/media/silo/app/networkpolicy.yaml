@@ -18,6 +18,18 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: media
+          matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: In
+              values:
+                - radarr
+                - radarr-anime
+                - sonarr
+                - sonarr-anime
+      toPorts: *http
     - fromEntities:
         - host
       toPorts: *http
