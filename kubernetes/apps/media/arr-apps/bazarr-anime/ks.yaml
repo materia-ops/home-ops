@@ -18,6 +18,7 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      KOPIUR_NODE: matalos-c2
       THEME_PARK_APP: bazarr
   prune: true
   sourceRef:

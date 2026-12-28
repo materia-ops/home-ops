@@ -17,6 +17,7 @@ spec:
     substitute:
       APP: *app
       KOPIUR_CAPACITY: 10Gi
+      KOPIUR_NODE: matalos-c3
   prune: true
   sourceRef:
     kind: GitRepository

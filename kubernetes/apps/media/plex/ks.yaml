@@ -21,6 +21,7 @@ spec:
       APP: *app
       KOPIUR_CACHE_CAPACITY: 10Gi
       KOPIUR_CAPACITY: 50Gi
+      KOPIUR_NODE: matalos-c2
   prune: true
   sourceRef:
     kind: GitRepository
