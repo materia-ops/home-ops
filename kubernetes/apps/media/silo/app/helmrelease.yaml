@@ -102,7 +102,7 @@ spec:
       automountServiceAccountToken: false
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: silo-gpu
+          resourceClaimTemplateName: silo-shared-gpu
       terminationGracePeriodSeconds: 120
       securityContext:
         runAsNonRoot: true

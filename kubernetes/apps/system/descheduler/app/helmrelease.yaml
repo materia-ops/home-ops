@@ -61,6 +61,10 @@ spec:
                   - node.cilium.io/agent-not-ready
                   - node.kubernetes.io/unschedulable
             - name: RemovePodsViolatingTopologySpreadConstraint
+              args:
+                constraints:
+                  - DoNotSchedule
+                  - ScheduleAnyway
           plugins:
             balance:
               enabled:

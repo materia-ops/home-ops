@@ -6,6 +6,7 @@ metadata:
   name: &app silo
 spec:
   components:
+    - ../../../../components/gpu
     - ../../../../components/kopiur/backup
     - ../../../../components/zeroscaler
   dependsOn:
