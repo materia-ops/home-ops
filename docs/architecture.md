@@ -245,8 +245,10 @@ password to every namespace that takes backups. The shared
 spreads the minute per policy) except `azerothcore-db-backups`, which waits for the nightly
 SQL dumps. Each policy also verifies the repository — a quick check daily (`H 3 * * *`) and a
 deep one monthly (`H 5 1 * *`). The component also owns the app PVC, so capacity is
-defined in exactly one place. Mover caches are `Ephemeral` on `openebs-hostpath` and sized
-independently by `KOPIUR_CACHE_CAPACITY`.
+defined in exactly one place. Backup movers keep a `Persistent` cache per
+policy on `openebs-hostpath`, sized independently by `KOPIUR_CACHE_CAPACITY`; delete and
+maintenance jobs keep their own through `moverDefaults.cache` on the `ClusterRepository`.
+Each cache ties its jobs to one node.
 
 ## Secrets
 

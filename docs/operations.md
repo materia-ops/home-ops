@@ -104,7 +104,10 @@ Defence in depth, roughly outermost-in:
   stale ceph-csi staging path making kubelet skip NodeStage; data is intact. Scale to
   zero, clean the stale staging dirs from a node debug pod, restart kubelet.
 - **PVC capacity bump** → bump `KOPIUR_CAPACITY` in the app's `ks.yaml`; the mover cache is
-  `Ephemeral` and sized separately, so there is no cache PVC to clean up.
+  sized separately by `KOPIUR_CACHE_CAPACITY` and needs no change.
+- **Backups `Pending` after losing a node** → their `kopiur-cache-*` PVCs are node-local.
+  Delete the ones that were on the lost node; the next run recreates them. They hold no
+  backup data.
 - **Need the Pi-hole API directly** (cluster down, or debugging from a workstation),
   but `curl http://192.168.1.2/api/...` is refused → the ACL is working. Query it on
   the Pi itself with the CLI, which logs in with FTL's local CLI password:

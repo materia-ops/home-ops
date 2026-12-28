@@ -106,8 +106,8 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
 ### Changing PVC capacity
 
 Change `KOPIUR_CAPACITY` in the app's `ks.yaml`; the `kopiur/backup` component owns the
-PVC and sizes it from that value. The kopia mover cache is `Ephemeral` and sized separately
-by `KOPIUR_CACHE_CAPACITY`, so there is no cache PVC to clean up.
+PVC and sizes it from that value. The kopia mover cache is a separate PVC
+(`kopiur-cache-<app>`), sized by `KOPIUR_CACHE_CAPACITY` and owned by the `SnapshotPolicy`.
 
 ### Restoring app data
 
