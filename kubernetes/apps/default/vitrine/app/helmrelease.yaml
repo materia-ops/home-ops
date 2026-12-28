@@ -1,0 +1,89 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: vitrine
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: vitrine
+  interval: 1h
+  values:
+    controllers:
+      vitrine:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        strategy: Recreate
+        containers:
+          app:
+            nameOverride: "{{ .Release.Name }}"
+            image:
+              repository: ghcr.io/qjoly/vitrine
+              tag: 0.2.4@sha256:dad37f386244fe1cec662f995d562bc59b4c81d58fa38c73050a67cbac87b325
+            env:
+              TZ: Australia/Melbourne
+              VITRINE_ALLOW_PUBLIC: "false"
+              VITRINE_CONTENT_URL: https://vitrine-content.materia.wtf
+              VITRINE_OIDC_ADMIN_GROUPS: infra
+              VITRINE_OIDC_AUTO_REDIRECT: "true"
+              VITRINE_OIDC_ISSUER: https://auth.materia.wtf/application/o/vitrine/
+              VITRINE_OIDC_NAME: Authentik
+              VITRINE_OIDC_SCOPES: openid profile verified-email
+              VITRINE_PASSWORD_LOGIN: "false"
+              VITRINE_PUBLIC_URL: https://vitrine.materia.wtf
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: &port 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *probe
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 10
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.materia.wtf"
+          - "{{ .Release.Name }}-content.materia.wtf"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    persistence:
+      data:
+        existingClaim: "{{ .Release.Name }}"
+      tmp:
+        type: emptyDir
