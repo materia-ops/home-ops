@@ -10,6 +10,26 @@ spec:
     name: silo
   interval: 1h
   values:
+    configMaps:
+      deployment:
+        data:
+          deployment.yaml: |-
+            apiVersion: 1
+            plugins:
+              silo.auth.oidc:
+                config:
+                  connection:
+                    client_id: silo
+                    client_secret:
+                      fromEnv: OIDC_CLIENT_SECRET
+                    issuer_url: https://auth.materia.wtf/application/o/silo/
+                  display_name:
+                    value: Authentik
+                auth_binding:
+                  auto_provision: false
+                  callback: stable
+                  capability_id: oidc
+                  enabled: true
     controllers:
       silo:
         annotations:
@@ -31,6 +51,7 @@ spec:
               MODE: integrated
               PORT: &port 8080
               SILO_AUDIOBOOKSHELF_ENABLED: "false"
+              SILO_CONFIG_FILE: /etc/silo/deployment.yaml
               SILO_JELLYFIN_ENABLED: "false"
               SILO_LAN_DISCOVERY: "false"
               SILO_NET_DIRECT_UDP_PORT: "off"
@@ -110,6 +131,13 @@ spec:
         existingClaim: "{{ .Release.Name }}"
         globalMounts:
           - path: /config/silo
+      deployment:
+        type: configMap
+        identifier: deployment
+        globalMounts:
+          - path: /etc/silo/deployment.yaml
+            subPath: deployment.yaml
+            readOnly: true
       media:
         type: nfs
         server: nas.internal
