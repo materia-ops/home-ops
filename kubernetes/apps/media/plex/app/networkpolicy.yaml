@@ -38,6 +38,7 @@ spec:
                 - radarr-4k
                 - radarr-anime
                 - seerr
+                - silo
                 - sonarr
                 - sonarr-anime
                 - tracearr
