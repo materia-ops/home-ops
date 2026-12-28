@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://schemas.recyclarr.dev/v9/config-schema.json
-# Source:  https://github.com/recyclarr/config-templates/blob/master/radarr/templates/sqp/sqp-2.yml
+# Source:  https://github.com/recyclarr/config-templates/blob/master/radarr/templates/sqp/sqp-4-ma-hybrid.yml
 # Guide-backed: profile scores, default CF groups and default CFs follow TRaSH
 # on every sync, so this file holds only deviations from the guide.
 radarr:
@@ -21,3 +21,15 @@ radarr:
 
     quality_definition:
       type: sqp-uhd
+
+    quality_profiles:
+      - trash_id: 7526db7ac0a1f764793fb181864d0222 # [SQP] SQP-4 (MA Hybrid)
+        reset_unmatched_scores:
+          enabled: true
+
+    custom_format_groups:
+      add:
+        - trash_id: 1616617ab3a14397a2b2321bcbda44d1 # [HDR Formats] DV Boost
+        - trash_id: f638e33c933bf0a8067559247953a270 # [SQP-4 (MA Hybrid) Optional] Release Groups
+          select:
+            - e098247bc6652dd88c76644b275260ed # FLUX
