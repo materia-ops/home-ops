@@ -11,6 +11,8 @@ spec:
   dependsOn:
     - name: cnpg-operator
       namespace: database
+    - name: intel-gpu-resource-driver
+      namespace: kube-system
     - name: rook-ceph-cluster
       namespace: rook-ceph
   interval: 30m
