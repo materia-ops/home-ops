@@ -20,6 +20,10 @@ spec:
             image:
               repository: docker.io/stashapp/stash
               tag: v0.32.1@sha256:5854e218b207d39bfd335d55808ef72d1a66aff9df8ea4c55d366aa5a4fb9be8
+            command:
+              - /bin/sh
+              - -c
+              - timeout 90 apk add --no-cache intel-media-driver onevpl-intel-gpu; exec stash
             env:
               STASH_PORT: &port 80
               STASH_STASH: /data
