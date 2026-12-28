@@ -29,9 +29,9 @@ Nothing deploys from CI directly — CI only validates; **Flux is the only deplo
 
 ## Runners
 
-Two runner types:
+GitHub's runners, and three self-hosted sets in the cluster:
 
-- **GitHub-hosted (`ubuntu-latest`)** for anything that doesn't need LAN access.
+- **GitHub-hosted (`ubuntu-latest`)** for everything the sets below don't run.
 - **Self-hosted (`home-ops-runner`)** — Actions Runner Controller (ARC) in the
   `actions-runner-ansible` namespace, min 0 / max 3, autoscaling per queued job (scale
   from zero). These runners are _inside_ the cluster, which is what lets CI run Ansible
@@ -45,6 +45,20 @@ Two runner types:
   DNS and public 80/443, and no github-bot key in the namespace. No container in the pod
   is privileged: `buildkitd` runs as uid 1000 in a user namespace, with seccomp
   `Unconfined` because rootless BuildKit needs it.
+- **Self-hosted (`private-repos-runner`)** — the Linux checks of the org's private repos
+  (tests, linters, the secret scan), whose minutes GitHub would bill. It is registered to
+  the whole org, min 0 / max 4, and runs alone in the `actions-runner-private` namespace
+  with no Kubernetes API token and egress limited to DNS and public 80/443. It has no
+  Docker daemon, so jobs that need Docker stay on GitHub's runners, as do Windows and
+  release jobs.
+
+A private repo's job picks that last set with
+`runs-on: ${{ vars.PRIVATE_RUNNER || 'ubuntu-latest' }}`. The org variable
+`PRIVATE_RUNNER` holds the set's name and is visible to private repos only. While the
+cluster is down these jobs wait in the queue, and fail after 24 hours. Deleting the
+variable sends them, in every repo, back to GitHub's runners. No public repo may use the
+set, because pull requests there run code from strangers: the org's Default runner group
+has to keep "Allow public repositories" off.
 
 CI secrets follow the same 1Password-first model as the cluster. Workflows load
 credentials with `OP_CI_SERVICE_ACCOUNT_TOKEN`, which belongs to the 1Password service
