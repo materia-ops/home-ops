@@ -23,6 +23,7 @@ spec:
             env:
               CACHE_DIR: /cache
               CWA_LIBRARY_DIR: /config/library
+              CWA_PAGE_COUNT: "0"
               CWA_WATCH_MODE: poll
               CWA_WEB_WORKERS: 1
               HARDCOVER_TOKEN:
