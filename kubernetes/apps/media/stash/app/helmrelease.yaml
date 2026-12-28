@@ -46,8 +46,8 @@ spec:
               readOnlyRootFilesystem: false
               capabilities: { drop: ["ALL"] }
             resources:
-              # claims:
-              #   - name: gpu
+              claims:
+                - name: gpu
               requests:
                 cpu: 100m
                 memory: 512Mi
@@ -57,11 +57,9 @@ spec:
       # SQLite-backed; give the DB time to flush on the zeroscaler's SIGTERM
       # instead of the 30s default that risks corruption mid-write.
       terminationGracePeriodSeconds: 300
-      # resourceClaims:
-      #   - name: gpu
-      #     resourceClaimTemplateName: stash-gpu
-      nodeSelector:
-        intel.feature.node.kubernetes.io/gpu: "true"
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: stash-shared-gpu
       securityContext:
         runAsNonRoot: false
         runAsUser: 0
@@ -107,9 +105,3 @@ spec:
         path: /mnt/tank/data/stash
         globalMounts:
           - path: /data
-      dev-dri:
-        type: hostPath
-        hostPath: /dev/dri
-        hostPathType: Directory
-        globalMounts:
-          - path: /dev/dri

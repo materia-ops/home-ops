@@ -65,17 +65,20 @@ spec:
       terminationGracePeriodSeconds: 120
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: plex-gpu
-      affinity:
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchExpressions:
-                  - key: app.kubernetes.io/name
-                    operator: In
-                    values:
-                      - emby
-              topologyKey: "kubernetes.io/hostname"
+          resourceClaimTemplateName: plex-shared-gpu
+      nodeSelector:
+        intel.feature.node.kubernetes.io/gpu: "true"
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - emby
+                  - plex
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

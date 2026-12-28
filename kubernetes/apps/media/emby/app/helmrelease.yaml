@@ -49,17 +49,20 @@ spec:
         kubernetes.io/egress-bandwidth: 900M
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: emby-gpu
-      affinity:
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchExpressions:
-                  - key: app.kubernetes.io/name
-                    operator: In
-                    values:
-                      - plex
-              topologyKey: "kubernetes.io/hostname"
+          resourceClaimTemplateName: emby-shared-gpu
+      nodeSelector:
+        intel.feature.node.kubernetes.io/gpu: "true"
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - emby
+                  - plex
       terminationGracePeriodSeconds: 300
       securityContext:
         runAsNonRoot: true
