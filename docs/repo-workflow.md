@@ -94,7 +94,7 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
 
 ### Handling Renovate PRs
 
-- Auto-merged classes (mise minor/patch, trusted digests, own images) need no action —
+- Auto-merged classes (mise minor/patch, most chart and image minor/patch, trusted digests, own images) need no action —
   but a red auto-merge PR is a signal something upstream broke; investigate rather than
   force it.
 - For chart **major** versions, read the upstream changelog; the konflate diff shows the
