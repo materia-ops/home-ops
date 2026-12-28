@@ -108,9 +108,9 @@ Defence in depth, roughly outermost-in:
 - **Backups stuck after losing or resetting a node** → kopiur caches are node-local and their
   PVCs outlive a wiped disk. In the app namespaces and in `kopiur-system`, delete the
   `kopiur-cache-*` PVCs that were on that node (`--wait=false`), then the mover Jobs stuck on
-  them: a PVC stays `Terminating` while a pod still uses it. The next run recreates the cache,
-  which holds no backup data. Three stuck movers use up `maxConcurrentJobs` and block every
-  other backup.
+  them: a PVC stays `Terminating` while a pod still uses it. The first run after
+  the PVC is gone recreates the cache, which holds no backup data. Three stuck movers use up
+  `maxConcurrentJobs` and block every other backup.
 - **Need the Pi-hole API directly** (cluster down, or debugging from a workstation),
   but `curl http://192.168.1.2/api/...` is refused → the ACL is working. Query it on
   the Pi itself with the CLI, which logs in with FTL's local CLI password:
