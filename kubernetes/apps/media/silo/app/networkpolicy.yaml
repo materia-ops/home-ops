@@ -27,6 +27,7 @@ spec:
               values:
                 - radarr
                 - radarr-anime
+                - silo-posters
                 - sonarr
                 - sonarr-anime
       toPorts: *http
