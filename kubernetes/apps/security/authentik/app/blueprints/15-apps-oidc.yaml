@@ -874,8 +874,7 @@ entries:
           matching_mode: strict
       # Sonarr matches OIDCUSERIDENTIFIER against sub
       sub_mode: user_username
-      signing_key:
-        !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, "authentik ML-DSA-65"]]
       authorization_flow:
         !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]
