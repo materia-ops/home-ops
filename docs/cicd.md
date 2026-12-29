@@ -25,7 +25,10 @@ flowchart TD
     flux --> cluster[(matalos cluster)]
 ```
 
-Nothing deploys from CI directly — CI only validates; **Flux is the only deployer**.
+Nothing deploys to the cluster from CI: CI validates, and **Flux is the only deployer**.
+The exception sits outside the cluster: a merge that touches `infrastructure/` or
+`talos/nodes/` runs Ansible against the Pi-holes, the Proxmox host and the PiKVM,
+unattended ([`ansible.yaml`](#ansibleyaml--infrastructure-configuration)).
 
 ## Runners
 
@@ -35,7 +38,12 @@ GitHub's runners, and three self-hosted sets in the cluster:
 - **Self-hosted (`home-ops-runner`)** — Actions Runner Controller (ARC) in the
   `actions-runner-ansible` namespace, min 0 / max 3, autoscaling per queued job (scale
   from zero). These runners are _inside_ the cluster, which is what lets CI run Ansible
-  against the Pis (egress allows only `:22` to the managed hosts). Only the Ansible job
+  against the managed hosts (both Pis, `pve-0` and the PiKVM): on the LAN their egress
+  reaches only `:22` on those four, beside DNS, the API server, their own namespace and
+  public 80/443. The set runs in ARC's Kubernetes container mode, so the runner pod's
+  service account can create pods and read Secrets in its own namespace. Workflow steps
+  never run in that pod: each job gets a separate job pod under the default service
+  account, which has no permissions. Only the Ansible job
   (`ansible.yaml`) uses them, and they hold **no Talos credential**. Until 2026-11 a
   Talos `os:admin` mount served the image pre-pull, and any same-repo branch could have
   reached it.
@@ -64,12 +72,17 @@ CI secrets follow the same 1Password-first model as the cluster. Workflows load
 credentials with `OP_CI_SERVICE_ACCOUNT_TOKEN`, which belongs to the 1Password service
 account `gh-actions-ci-ro` (read-only, `ci` vault). Anything that needs to write to
 GitHub mints a short-lived **github-bot App token** from the key in `ci`. "github-bot" is
-the name of that 1Password item; the GitHub App itself is `materia-minion`, so its PRs
-and comments are authored by `materia-minion[bot]`. That token must
-carry `workflows: write` for release automation in the companion repos. The Ansible job
+the name of that 1Password item (a second item of the same name, in a vault the cluster
+reads, feeds konflate and the Flux commit statuses); the GitHub App itself is
+`materia-minion`, so its PRs and comments are authored by `materia-minion[bot]`. That
+token must carry `workflows: write`: here so Renovate can bump the pinned actions inside
+`.github/workflows/`, and in the companion repos for release automation. The Ansible job
 uses its own, [Environment-scoped](#credentials-and-host-keys) token.
 
-**No workflow that runs a branch's code can read 1Password.** `OP_CI_SERVICE_ACCOUNT_TOKEN`
+**No workflow that runs a branch's code can read the `ci` vault.** (The Ansible job's
+token is the one exception to the wider rule: a branch dispatch can use it, but only
+after a reviewer approves the run, see [below](#credentials-and-host-keys).)
+`OP_CI_SERVICE_ACCOUNT_TOKEN`
 exists only as a secret on each repo's `ci-main` GitHub Environment, and its
 deployment rule admits `main` alone. In materia-core and wow-panel it also admits their
 release tags. Org and repo secrets reach any branch push or same-repo PR. Environment
@@ -125,7 +138,7 @@ Self-hosted Renovate run, triggered by:
   CronJob, which is what keeps the cadence hourly (below),
 - GitHub's own schedule (`20 * * * *`), which is only the fallback: GitHub creates
   scheduled runs hours late and an hourly cron gets a few of its runs a day,
-- config changes (`.renovaterc.json5`, `.renovate/**`),
+- a push to `main` that changes `.renovaterc.json5`,
 - manual dispatch (with dry-run/log-level/version inputs),
 - **`repository_dispatch: image-published`** — fired by the companion repos the moment
   they publish an image, so bump PRs open immediately instead of waiting for the
@@ -146,7 +159,8 @@ hours without a successful Job, or when the CronJob is suspended or gone; the ru
 is in [operations.md](operations.md#known-failure-modes-and-their-runbooks).
 
 Auto-merge policy (see [`.renovaterc.json5`](../.renovaterc.json5)): mise tools
-(minor/patch, 3-day cooldown), GitHub Actions (minor/patch/digest), trusted
+(minor/patch, 3-day cooldown), GitHub Actions (minor/patch/digest, 3-day cooldown; one
+minute for `actions/*` and `renovatebot/*`), trusted
 `home-operations` digests, the charts and images under `kubernetes/` (minor/patch), the
 raidscope/wow-panel images (semver from release-please), Grafana dashboards, and
 Renovate preset bumps (minor/patch) — all via PR automerge (the org ruleset forbids
@@ -182,7 +196,8 @@ Of those rules only the trusted digests and the `kubernetes/` charts and images 
 their checks. The others set `ignoreTests: true`, and Renovate merges such a PR in the
 run that opens it, within seconds and without waiting for any check. That includes the
 raidscope and wow-panel images, so a new release of either rolls out with no merge by
-hand. It also includes minor bumps from a 0.x version of a mise tool or a GitHub Action,
+hand (a major of either waits for a person). It also includes minor bumps from a 0.x
+version of a mise tool or a GitHub Action,
 on purpose, although the upstream preset titles those as breaking (`!`).
 
 The pins of the shared `materia-ops/.github` workflows (the secret scan and the label-sync
@@ -205,7 +220,8 @@ yet does not hold it back.
 
 The Renovate runner pin (`RUNNER_VERSION` in the workflow) is the one
 self-update Renovate cannot recover from on its own, so its PR opens only after
-a 1-day soak (tracked as a GitHub release: GHCR carries no release timestamps),
+a 1-day soak (tracked as a GitHub release: GHCR carries no release timestamps), and
+only between midnight and 4am Melbourne time,
 and a PR that moves it is **canaried**. Renovate does not merge that PR: it calls a
 branch green when no check has failed, and it twice merged a pin whose canary had not
 run ([#2800](https://github.com/materia-ops/home-ops/pull/2800),
@@ -253,9 +269,11 @@ by hand, dispatch the workflow with the `version` input; the runbook is in
 ### `ansible.yaml` — infrastructure configuration
 
 Configures the hosts outside the cluster from `infrastructure/`: the two Pi-holes
-(`pi-0`, `pi-1`: networking, dnscrypt-proxy, Pi-hole) and the Proxmox host `pve-0`
-(unattended upgrades), plus the observability play (node and smartctl exporters, and
-the `ext4_metrics` error-counter timer) on every host except the PiKVM. Its read-only
+(`pi-0`, `pi-1`: networking, dnscrypt-proxy, Pi-hole, unattended upgrades), the Proxmox
+host `pve-0` (unattended upgrades) and the PiKVM (nightly update timer, kvmd overrides,
+web UI login and TOTP, certbot), plus the observability play (the node exporter, the
+`ext4_metrics` error-counter timer and, except on `pi-1`, the smartctl exporter) on
+every host except the PiKVM. Its read-only
 root needs the `pikvm` play's rw window, so that play installs its node exporter and
 ext4 timer, and a `node_exporter_version` bump reaches the
 PiKVM on its next `pikvm` run rather than with the other hosts. That keeps an offline
@@ -333,24 +351,27 @@ the rollout stops.
 manager bumps that pin and regenerates `requirements.txt`, a `uv pip compile
 --generate-hashes` lock that pip installs with `--require-hashes`. The plain
 `pip_requirements` manager is disabled for the lock, because it would bump the
-transitive pins without regenerating their hashes. Lock maintenance runs monthly
-(first of the month) to pick up transitive fixes. Every image input (the Dockerfile's
-base images, both requirements files) is grouped into one **ansible job image** PR,
-opened weekly before 6am Monday, because each image change triggers a full Apply on
-merge.
+transitive pins without regenerating their hashes. Updates to the image inputs (the
+Dockerfile's base images, both requirements files) are grouped and open weekly, before
+6am Monday, because each image change triggers a full Apply on merge. Up to three PRs
+can open: **ansible job image**, a separate one for a major or 0.x-minor bump, and lock
+maintenance, which refreshes the transitive pins. The monthly schedule in the
+`pip-compile` block of `.renovaterc.json5` has no effect, because the group rule's
+schedule overrides it.
 
 **Coupled holds.** Two `allowedVersions` holds in `.renovaterc.json5` keep the image on
 a working combination:
 
-- **`ansible-core` < 2.22.** prometheus.prometheus 0.30.x declares
+- **`ansible-core` < 2.22.** Set when prometheus.prometheus 0.30.x declared
   `requires_ansible: ">=2.14.0,<=2.21.99"` in its `meta/runtime.yml`.
 - **Python < 3.15** (the Dockerfile's `python` base image). ansible-core 2.21 crashes
   on import under 3.15, because `dataclasses._is_type` was removed.
 
-The Python hold exists only because of the ansible-core one, so the two lift together.
-The trigger is a prometheus.prometheus release whose `requires_ansible` admits 2.22.
-Every prometheus.prometheus bump PR carries a note to check that field. When it does
-admit 2.22, one PR removes both holds and bumps `--python-version` in the
+The Python hold exists only because of the ansible-core one, so the two move together.
+Their trigger has fired: prometheus.prometheus 0.31.0, pinned since
+[#2784](https://github.com/materia-ops/home-ops/pull/2784), admits ansible-core 2.22
+(`<=2.22.99`), and ansible-core 2.22 supports Python 3.15. The follow-up PR is owed:
+raise the holds to `<2.23` and `<3.16`, and bump `--python-version` in the
 `requirements.txt` uv header, which Renovate's regeneration otherwise keeps at 3.14.
 
 #### Credentials and host keys
@@ -429,10 +450,13 @@ was unverified or waited on something outside the diff, such as another PR mergi
 reviewer checks that again and comments if it has changed.
 
 On a dependency PR the comment also carries a `**Mechanical**` line. It reads `yes`
-only for a digest or patch bump of one dependency that is not on the never-automerge
-list, whose release notes were all read, and whose konflate comment for the PR head
+only for a digest or patch bump of one dependency that is not on the reviewer's own
+never-automerge list (the AzerothCore server image, MySQL, the kopiur chart, CNPG
+Postgres, the TimescaleDB operand, Talos and Kubernetes components), whose release notes
+were all read, and whose konflate comment for the PR head
 either reports no rendered changes, for a diff outside `kubernetes/`, or calls the change
-Routine and lists nothing but that dependency's images. A failed condition reads `no` and
+Routine and lists nothing but that dependency's images. That list is shorter than
+Renovate's above, so a Cilium or Rook patch can read `yes`. A failed condition reads `no` and
 names it; missing evidence reads `unknown`. The line is report-only too: nothing merges
 on it.
 
@@ -495,7 +519,8 @@ script keeps its own time budget below that so it always writes a file, marking 
 rows it did not reach as `UNRESOLVED`. If it fails anyway, the model researches
 unaided. The script runs from the workspace root, which is main's tree, so a PR
 cannot change the code that gathers evidence about itself. The flip side is that a
-change to the script only takes effect for PRs opened after it merges. The step
+change to the script takes effect for reviews triggered after it merges, so the PR that
+changes it is reviewed with the old script. The step
 deletes `.review-evidence/` before writing, so a PR cannot plant a forged evidence
 file. Release notes are third-party text: the file is labelled untrusted, HTML
 comments are stripped, and code fences are neutralised so a note cannot break out of
@@ -634,6 +659,9 @@ any other PR the lint job is skipped. The last job, `Repo Lint - Success`, repor
 PR, so it is the check to require: it passes when the lint passed or was skipped, and fails
 when a job failed, timed out or was cancelled. Don't require `Repo Lint - Recorded Traps`,
 which GitHub counts as passed when it is skipped, even if the filter before it failed.
+Nothing requires it yet: the ruleset on `main` has no required status checks, so a red
+Repo Lint does not stop a person, or a Renovate rule with `ignoreTests: true`, from
+merging.
 
 Each `check_*` function holds one assertion, and its docstring says what the mistake
 breaks. It fails the PR when:
@@ -676,7 +704,7 @@ downloads the `rook-ceph-cluster` chart and:
 
 On any other PR that job is skipped. The check to require is the last job,
 `Rook Chart Check - Success`, which passes and fails on the same terms as
-`Repo Lint - Success`.
+`Repo Lint - Success`. It is not required yet either.
 
 Run it locally with `python3 .github/scripts/rook_chart_check.py` from the repo root; it
 needs `helm`.
@@ -752,11 +780,12 @@ as history.
 
 ## konflate — PR gating and Flux visibility
 
-[konflate](https://github.com/home-operations) runs **in-cluster** (`flux-system`
+[konflate](https://github.com/home-operations/konflate) runs **in-cluster** (`flux-system`
 namespace) connected to `github://materia-ops/home-ops`:
 
 - **PR status checks + diff comments** — renders the Flux state for each PR and posts
-  what would change; this is the primary "will this do what I think" gate before merge.
+  what would change; this is the primary "will this do what I think" check before merge
+  (advisory: `main` requires no status check).
 - Serves a web UI at `konflate.materia.wtf` and refreshes state every 15 minutes.
 
 ## Flux delivery
@@ -779,7 +808,7 @@ images by digest/semver. The pattern wow-panel and raidscope share:
    (feat → minor, fix → patch, `feat!` → major).
 2. A human merges the release PR → tag → image build → push to GHCR.
 3. The publish job fires `repository_dispatch: image-published` at home-ops → Renovate
-   opens (and for these repos auto-merges) the bump PR.
+   opens (and for these repos auto-merges, except a major) the bump PR.
 
 Per-repo notes:
 
@@ -789,7 +818,7 @@ Per-repo notes:
   that repo and the home-ops bump PR, which never auto-merges. Builds take ~1h50m, so
   PRs that change build inputs open as **draft** (zero builds), get marked ready for
   exactly **one trial build**, and merge only when green (merge _promotes_ the trial
-  image by digest, ~3 min; merging mid-build causes a full rebuild). When `main` moves,
+  image by digest, ~1 min; merging mid-build causes a full rebuild). When `main` moves,
   merge `main` into the build-input PR branch (never rebase or force-push) and let one
   fresh trial run. ccache seeding cuts warm builds; `versions.json` is the single realm
   gate.

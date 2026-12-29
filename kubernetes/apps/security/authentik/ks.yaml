@@ -10,6 +10,8 @@ spec:
     # Uncomment to trigger a cnpg restore, then comment again once cluster restored and healthy
     #- ../../../../components/cnpg/restore
   dependsOn:
+    - name: cert-manager
+      namespace: security
     - name: cnpg-operator
       namespace: database
     - name: plugin-barman-cloud

@@ -29,7 +29,8 @@ Talos Linux · Kubernetes · Flux · Renovate
 This repository holds the complete declarative state of my home infrastructure: a
 3-node, highly available [Talos Linux](https://www.talos.dev/) Kubernetes cluster
 reconciled by [Flux](https://fluxcd.io/) (flux-operator), plus the
-[Ansible](./infrastructure) configuration for the supporting Raspberry Pi DNS hosts.
+[Ansible](./infrastructure) configuration for the supporting hosts (the Pi-hole
+Raspberry Pis, the PiKVM and `pve-0`).
 If it runs at home, it's defined here — Git is the cluster.
 
 **Documentation lives in [`docs/`](./docs):**
@@ -64,22 +65,22 @@ Cilium over BGP to route LoadBalancer VIPs.
 
 ## 🧱 Stack
 
-|     | Component                                                                                                             | Purpose                                                          |
-| :-- | :-------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
-| 🐧  | [Talos Linux](https://www.talos.dev/)                                                                                 | Immutable, API-driven Kubernetes OS                              |
-| 🔄  | [Flux](https://fluxcd.io/) (flux-operator)                                                                            | GitOps reconciliation with drift detection + self-healing        |
-| 🕸️  | [Cilium](https://cilium.io/)                                                                                          | CNI, kube-proxy replacement, BGP load-balancer VIPs              |
-| 🌐  | [Envoy Gateway](https://gateway.envoyproxy.io/)                                                                       | Gateway API ingress — internal, external, and TLS gateways       |
-| ☁️  | [Cloudflare](https://www.cloudflare.com/) + cloudflared                                                               | Public DNS + tunnel for external apps                            |
-| 🔍  | [external-dns](https://github.com/kubernetes-sigs/external-dns) ×3                                                    | DNS records in Cloudflare, UniFi, and Pi-hole; split-horizon DNS |
-| 🗄️  | [Rook-Ceph](https://rook.io/) / [OpenEBS](https://openebs.io/) / NFS                                                  | Replicated block, local hostpath, bulk media                     |
-| 💾  | [kopiur](https://github.com/home-operations/kopiur) + [Kopia](https://kopia.io/)                                      | Scheduled PVC backups to the NAS, one-command restore            |
-| 🔐  | [External Secrets](https://external-secrets.io/) + [1Password Connect](https://developer.1password.com/docs/connect/) | Secrets from 1Password, none in Git                              |
-| 🛡️  | [Authentik](https://goauthentik.io/)                                                                                  | SSO — OIDC + Envoy forward-auth, blueprint-managed               |
-| 📈  | [VictoriaMetrics](https://victoriametrics.com/) / VictoriaLogs / [Grafana](https://grafana.com/)                      | Metrics (90 d), logs, dashboards-as-code, Pushover alerting      |
-| 🤖  | [Renovate](https://www.mend.io/renovate) + [konflate](https://github.com/home-operations)                             | Automated updates; rendered Flux diffs as PR checks              |
-| 🏃  | [ARC](https://github.com/actions/actions-runner-controller)                                                           | Self-hosted GitHub runners in-cluster (Ansible, image builds)    |
-| ⬆️  | tuppr + [Spegel](https://spegel.dev/)                                                                                 | Automated Talos/K8s upgrades; P2P registry mirror                |
+|     | Component                                                                                                             | Purpose                                                                        |
+| :-- | :-------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
+| 🐧  | [Talos Linux](https://www.talos.dev/)                                                                                 | Immutable, API-driven Kubernetes OS                                            |
+| 🔄  | [Flux](https://fluxcd.io/) (flux-operator)                                                                            | GitOps reconciliation with drift detection + self-healing                      |
+| 🕸️  | [Cilium](https://cilium.io/)                                                                                          | CNI, kube-proxy replacement, BGP load-balancer VIPs                            |
+| 🌐  | [Envoy Gateway](https://gateway.envoyproxy.io/)                                                                       | Gateway API ingress — internal, external, TLS-passthrough and Plex gateways    |
+| ☁️  | [Cloudflare](https://www.cloudflare.com/) + cloudflared                                                               | Public DNS + tunnel for external apps                                          |
+| 🔍  | [external-dns](https://github.com/kubernetes-sigs/external-dns) ×3                                                    | DNS records in Cloudflare, UniFi, and Pi-hole; split-horizon DNS               |
+| 🗄️  | [Rook-Ceph](https://rook.io/) / [OpenEBS](https://openebs.io/) / NFS                                                  | Replicated block, local hostpath, bulk media                                   |
+| 💾  | [kopiur](https://github.com/home-operations/kopiur) + [Kopia](https://kopia.io/)                                      | Scheduled PVC backups to the NAS, one-command restore                          |
+| 🔐  | [External Secrets](https://external-secrets.io/) + [1Password Connect](https://developer.1password.com/docs/connect/) | Secrets from 1Password, none in Git                                            |
+| 🛡️  | [Authentik](https://goauthentik.io/)                                                                                  | SSO — OIDC + Envoy forward-auth, blueprint-managed                             |
+| 📈  | [VictoriaMetrics](https://victoriametrics.com/) / VictoriaLogs / [Grafana](https://grafana.com/)                      | Metrics (90 d), logs, dashboards-as-code, Pushover alerting                    |
+| 🤖  | [Renovate](https://www.mend.io/renovate) + [konflate](https://github.com/home-operations)                             | Automated updates; rendered Flux diffs as PR checks                            |
+| 🏃  | [ARC](https://github.com/actions/actions-runner-controller)                                                           | Self-hosted GitHub runners in-cluster (Ansible, image builds, private-repo CI) |
+| ⬆️  | tuppr + [Spegel](https://spegel.dev/)                                                                                 | Automated Talos/K8s upgrades; P2P registry mirror                              |
 
 ## 📁 Layout
 
@@ -90,7 +91,7 @@ Cilium over BGP to route LoadBalancer VIPs.
 │   └── flux/cluster/  # the single Flux entrypoint
 ├── talos/             # machine config templates (minijinja + a 1Password secrets bundle)
 ├── bootstrap/         # day-0 helmfile bring-up (CRDs → core apps → Flux)
-├── infrastructure/    # Ansible for the Pi-hole hosts
+├── infrastructure/    # Ansible for the Pi-holes, the PiKVM and pve-0
 └── docs/              # documentation
 ```
 

@@ -116,5 +116,5 @@ steps 1 and 3.
 Code-describing docs (architecture, CI, troubleshooting) live in this
 repo. Work-describing docs — decisions, plans, handovers, reviews,
 prompts, anything cross-repo — live in the private
-`materia-ops/materia-vault` Obsidian vault; its root CLAUDE.md holds
+`materia-ops/materia-vault` Obsidian vault; its root `AGENTS.md` holds
 the note contract.

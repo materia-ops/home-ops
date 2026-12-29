@@ -9,6 +9,14 @@ version: 1
 metadata:
   name: Materia - Apps - OIDC
 entries:
+  - id: oidc_signing_key
+    model: authentik_crypto.certificatekeypair
+    identifiers:
+      name: Materia OIDC signing key
+    attrs:
+      certificate_data: !File /oidc-signing/tls.crt
+      key_data: !File /oidc-signing/tls.key
+
   # ════════════════════════════════════════════════════════════════════════════
   # Infra
   # ════════════════════════════════════════════════════════════════════════════
@@ -874,8 +882,7 @@ entries:
           matching_mode: strict
       # Sonarr matches OIDCUSERIDENTIFIER against sub
       sub_mode: user_username
-      signing_key:
-        !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
+      signing_key: !KeyOf oidc_signing_key
       authorization_flow:
         !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, "materia-invalidation"]]

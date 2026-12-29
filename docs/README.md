@@ -25,7 +25,8 @@ conventional application repo would carry are intentionally **not** here:
   (CloudNativePG operator in `database/`, MySQL for AzerothCore in `games/`). Their
   schemas are owned by the upstream applications, not by this repo.
 - **Caching strategy** — there is no application cache tier to design. The caching that
-  exists (Spegel P2P image mirroring, kubelet image GC tuning) is
-  covered in [architecture.md](./architecture.md) and [cicd.md](./cicd.md).
+  exists is Spegel P2P image mirroring, covered in [architecture.md](./architecture.md)
+  and [cicd.md](./cicd.md), and the kubelet image GC thresholds, set in the
+  `KubeletConfig` document of `talos/cluster.yaml.j2`.
 - **Implementation code** — the manifests _are_ the implementation; there is no
   separate application codebase in this repo.
