@@ -27,6 +27,9 @@ spec:
                     - SystemCriticalPods
             - name: LowNodeUtilization
               args:
+                evictableNamespaces:
+                  exclude:
+                    - actions-runner-private
                 metricsUtilization:
                   source: KubernetesMetrics
                 thresholds:
