@@ -3,8 +3,8 @@
 
 The plan's monthly API credits pay for `claude -p` with an API key, and not for
 runs that anthropics/claude-code-action starts. When the API key cannot be used
-(no credits left, spend limit reached, rejected or not set), the review runs once more on the
-subscription and the job shows a warning.
+(no credits left, spend limit reached, rejected or not set), the review runs
+once more on the subscription and the job shows a warning.
 
 Usage:
   PROMPT=... API_KEY=... SUBSCRIPTION_TOKEN=... run_review.py [--claude PATH] --out FILE -- <claude arguments>
