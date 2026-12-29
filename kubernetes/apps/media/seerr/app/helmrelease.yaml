@@ -84,12 +84,27 @@ spec:
           gatus.home-operations.com/endpoint: |-
             conditions: ["[STATUS] == 200"]
             path: /api/v1/status
+        forceRename: "{{ .Release.Name }}"
         hostnames:
           - "{{ .Release.Name }}.materia.wtf"
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+      requests:
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames:
           - requests.materia.wtf
         parentRefs:
           - name: envoy-external
             namespace: network
+        rules:
+          - backendRefs: []
+            filters:
+              - type: RequestRedirect
+                requestRedirect:
+                  hostname: seerr.materia.wtf
+                  statusCode: 302
     persistence:
       config:
         existingClaim: "{{ .Release.Name }}"
