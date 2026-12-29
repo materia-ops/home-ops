@@ -4,7 +4,9 @@ The total-loss runbook: every node down or wiped → cluster rebuilt → applica
 restored. Nothing here is unique to a disaster — it is the normal
 [bootstrap](./bootstrap.md) pipeline plus kopiur/Kopia restore, in order. Because the
 whole cluster is declared in Git and its backups are on the NAS, the recovery inputs are:
-this repository, 1Password, and the NAS. A few volumes have no backup and start empty:
+this repository, 1Password, and the NAS. The NAS is a VM on the same host as
+`matalos-c1`, so a failure of that host takes it too (see
+[If the NAS is lost](#if-the-nas-is-lost)). A few volumes have no backup and start empty:
 [operations.md](./operations.md#reliability) lists them.
 
 ```mermaid
@@ -24,7 +26,9 @@ Everything runs from a workstation checkout of this repo:
   minijinja, vals, gum, just — pinned in [`.mise/config.toml`](../.mise/config.toml)).
   Two kubectl plugins are not in that file and need installing separately:
   `kubectl kopiur` (for `just kube snapshot-kopiur`; keep it in step with the kopiur
-  operator version) and `kubectl browse-pvc` (for `just kube browse-pvc`).
+  operator version) and `kubectl browse-pvc` (for `just kube browse-pvc`). The
+  1Password CLI (`op`) is not installed by mise either; the `nodes` and `base` stages of
+  Stage 2 need it. `rclone` is needed only for copying the Postgres archive back from B2.
 - **Talos API identity:** a `talosconfig`, needed to reach the nodes at all. It lives
   only in 1Password (`talosconfig-matalos`, `kubernetes` vault) and is loaded
   just-in-time into `TALOSCONFIG` (tmpfs/temp file) — mise deliberately does not set it.
@@ -37,11 +41,21 @@ Everything runs from a workstation checkout of this repo:
   store it in 1Password and delete the file (the last stage logs a reminder).
 - **1Password:** an authenticated `op` session (or service account) that can read the
   `kubernetes` vault — the Talos secrets bundle and every `ref+op://` reference are read
-  through it. The two
-  1Password Connect seed secrets applied during bootstrap are the only secrets ever
-  injected from a workstation.
+  through it. Three seed Secrets (two for 1Password Connect, one holding the Cloudflare
+  tunnel ID) and the Talos machine configs are the only places a workstation hands
+  secrets to the cluster; everything else is an `ExternalSecret`.
 - **NAS reachable:** the restore sources are on it: the Kopia repository for app volumes
   and the Garage buckets for Postgres.
+- **Postgres starts from its archive:** before Stage 2, merge a PR that adds
+  `components/cnpg/restore` as the **last** entry of `components:` in
+  `kubernetes/apps/security/authentik/ks.yaml` and
+  `kubernetes/apps/media/tracearr/ks.yaml`. Without it Flux creates both databases empty
+  and Authentik comes up with no users. Remove the component again once both clusters
+  report healthy. If the archive was not reachable in time (Garage is lost, or was slow
+  to come up), CloudNativePG gives up after a few attempts and marks the cluster
+  unrecoverable. Once the archive is back, delete the cluster and its PVCs (steps 2 and
+  3 of the [restore procedure](../kubernetes/components/cnpg/restore/kustomization.yaml))
+  and run `flux reconcile ks <app> -n <namespace>` to start the recovery again.
 - **Network:** switch ports for the bare-metal nodes trunked (native VLAN 20, tagged
   70 + 90), so freshly booted nodes come up reachable on `192.168.20.0/24`.
 
@@ -62,24 +76,48 @@ bare word (not `iso=true`) — see
 
 ## Stage 1 — Reset or reimage the nodes
 
-For nodes that are still running Talos, reset each one back to maintenance mode:
+For nodes that are still running Talos, reset each one:
 
 ```sh
-just talos reset-node <node>       # per node, confirmed
+just talos reset-node <node> --reboot   # per node, confirmed
 ```
 
-This wipes the `STATE`, `EPHEMERAL`, and `u-local-hostpath` partitions — OS
-configuration, cluster state, and OpenEBS hostpath volumes. For dead or replaced
-hardware, boot the ISO from Stage 0 instead (PiKVM for the P330s, Proxmox console for
-`matalos-c1`); a fresh boot lands in maintenance mode ready for Stage 2.
+This wipes the `STATE`, `EPHEMERAL`, and `u-local-hostpath` partitions: OS
+configuration, cluster state, and every OpenEBS hostpath volume, which includes the
+Postgres data. `--reboot` brings the node back in maintenance mode from its installed
+image; without it the node powers off and has to be switched on by hand. The installed
+image does not carry the ISO's static `bond=` and `ip=` arguments, so check that each
+node answers before Stage 2: `talosctl -n <node-ip> get disks --insecure`.
+
+If a node does not answer, or no longer boots, use the ISO from Stage 0 (PiKVM for the
+P330s, Proxmox console for `matalos-c1`). With blank disks it lands in maintenance mode
+ready for Stage 2. If the system disk still holds a Talos installation, which it does
+after `reset-node`, the default entry stops with "Talos is already installed to disk":
+choose the reset entry in the ISO's boot menu first (**Reset system disk**, or **Reset
+Talos installation** in GRUB), which wipes the system disk and reboots, then boot the
+ISO again.
+
+Hardware that is not like for like needs its node file under `talos/nodes/controlplane/`
+updated first: the install-disk model, the NIC MACs in the `LinkAliasConfig` selectors,
+and the interface names in the ISO's `bond=` argument
+([`talos/schematic.yaml.j2`](../talos/schematic.yaml.j2)) if the NIC layout differs. A
+different hostpath or Ceph disk model needs its selector changed in
+[`talos/cluster.yaml.j2`](../talos/cluster.yaml.j2) or the rook-ceph HelmRelease. Then
+move the node's DHCP reservation to the new MAC: the node gets its fixed address from
+DHCP on `bond0`.
 
 > [!IMPORTANT]
-> **Decide what happens to Ceph before you bootstrap.** `reset-node` does **not** wipe
-> the Ceph OSDs (the Micron 7450s). Either zap them separately for a genuine
-> from-scratch rebuild, or leave them intact and let Rook re-adopt the existing Ceph
-> cluster — but decide _before_ running Stage 2. App data that kopiur snapshots is
-> recoverable from the NAS either way; zapping removes the last copy of the
-> [volumes with no backup](./operations.md#reliability).
+> **Nothing on Ceph survives a rebuild.** `reset-node` leaves the OSD disks (the Micron
+> 7450s) alone, but it wipes the Ceph monitors' data with `EPHEMERAL`, and the rebuilt
+> cluster has none of the old Ceph keys. Rook therefore creates a new Ceph cluster and
+> wipes the old OSDs itself (`cleanupPolicy.wipeDevicesFromOtherClusters`). There is
+> nothing to zap by hand, and leaving the disks alone preserves nothing. If the cluster
+> is still running, save what you need before the first reset: a final MySQL dump, then
+> `just kube snapshot-kopiur-all`, and a copy of anything you want from the
+> [volumes with no backup](./operations.md#reliability). App data that kopiur snapshots
+> comes back from the NAS. Keeping the old Ceph cluster itself takes Rook's adoption
+> procedure, prepared before the first reset and not rehearsed here: see
+> [bootstrap.md](./bootstrap.md#reset--rebuild).
 
 > [!NOTE]
 > Repeated rebuilds in a short window can hit Docker Hub / Let's Encrypt rate limits;
@@ -89,13 +127,13 @@ hardware, boot the ISO from Stage 0 instead (PiKVM for the P330s, Proxmox consol
 
 One confirmed command runs the whole day-0 pipeline
 ([`bootstrap/mod.just`](../bootstrap/mod.just)); it is idempotent, so a failed run can
-simply be re-run:
+be re-run, but see the caution below the table first:
 
 | Stage                 | What it does                                                                                                                                         |
 | :-------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nodes`               | Renders and applies each node's Talos machine config (`--insecure`, skips already-configured nodes)                                                  |
 | `k8s`                 | `talosctl bootstrap` etcd on the first controller, retried until `AlreadyExists`                                                                     |
-| `kubeconfig` (direct) | Fetches a kubeconfig pinned to a node IP (the API VIP doesn't exist until Cilium is up)                                                              |
+| `kubeconfig` (direct) | Fetches a kubeconfig meant to point at a node, as the API VIP doesn't exist until Cilium is up (the pin does not take effect: see below)             |
 | `base`                | Waits for nodes to register, applies namespaces + the three seed Secrets (via vals/1Password) + CRDs                                                 |
 | `apps`                | `helmfile sync` of the core chain: cilium → coredns → spegel → cert-manager → external-secrets → onepassword-connect → flux-operator → flux-instance |
 | `kubeconfig` (final)  | Re-fetches the kubeconfig against the real API endpoint, now announced by Cilium                                                                     |
@@ -103,12 +141,34 @@ simply be re-run:
 
 Full detail per stage in [bootstrap.md](./bootstrap.md#stage-1--just-bootstrap-cluster).
 
+> [!CAUTION]
+> As written, the pipeline does not finish on a from-scratch cluster. Three known gaps
+> stop it, in the order a run meets them. They are read from the recipes, the manifests
+> and upstream source; none has been reproduced.
+>
+> - **`kubeconfig` (direct):** the pin to a node does not take effect, so `base` waits
+>   for ever on an API endpoint that does not exist yet. When it starts waiting, run
+>   `KUBECONFIG=./kubeconfig kubectl config set-cluster matalos --server https://<node>:6443`
+>   from a second shell in the repo root, with a control-plane node's address.
+> - **`apps`, at flux-operator:** its web UI config needs the `flux-web-client` Secret,
+>   which Flux itself creates. The operator exits at startup, the stage fails before
+>   flux-instance, and a re-run stops at the same place. To get past it, install
+>   flux-operator without that config for the bootstrap run:
+>   [bootstrap.md](./bootstrap.md#5-apps--the-core-runtime-in-dependency-order) has the
+>   override.
+> - **External DNS for pods:** CoreDNS forwards external names only to the in-cluster
+>   dnscrypt-proxy (`192.168.10.2`), which Flux deploys later, so flux-operator and Flux
+>   cannot resolve `ghcr.io` or `github.com`. Before a rebuild, merge a Pi-hole fallback
+>   (`192.168.1.2`, `192.168.20.2`) into the coredns HelmRelease.
+
 ## Stage 3 — Flux converges on Git
 
 The moment the `FluxInstance` is ready, Flux clones `main` and reconciles everything
-under `kubernetes/apps/` — adopting the eight bootstrap releases cleanly, since
-helmfile installed them from the same values Flux uses (Cilium aside: bootstrap leaves
-Hubble relay off and Flux enables it). Expect 10–20 minutes of churn
+under `kubernetes/apps/` — adopting the eight bootstrap releases, which helmfile
+installed from the same `spec.values` Flux uses. Two differ until Flux takes over:
+Cilium is installed without Hubble relay, and flux-operator has to be installed without
+its web UI config (the caution above), because that config takes its OIDC client from a
+Secret that only exists once Flux has run. Expect 10–20 minutes of churn
 while the dependency ordering works itself out; transient `dependency not ready`
 messages are normal. To nudge it (or after fixing something):
 
@@ -121,10 +181,18 @@ just kube reconcile        # flux reconcile kustomization flux-system --with-sou
 **During a rebuild this is automatic.** Every stateful app that opts into the
 `kopiur/backup` component gets a `Restore` populator that fills its PVC from the `materia`
 repository (`nas.internal:/mnt/apps/kopiur`) as the PVC is provisioned, so application data
-restores as part of Stage 3 — no per-app action needed. MySQL (`azerothcore-db`) is the
-exception: only its dump volume is restored. Its init guard refuses to start on an empty
-data volume until the HelmRelease allows it, and the dumps must then be loaded by hand
-with the game servers stopped.
+restores as part of Stage 3 — no per-app action needed. MySQL (`azerothcore-db`) and
+Postgres are the exceptions.
+
+For MySQL only the dump volume is restored. The database pod's `01-init-guard` refuses an
+empty data volume until a PR sets `ALLOW_FRESH_INIT: "true"` on it; revert that once the
+data volume is populated. Then, with the game servers scaled to zero: let MySQL
+initialise, run the database import Job, and load the newest `acore_auth`,
+`acore_characters` and `acore_playerbots` dumps from the dump volume over the top. The
+import Job and the step-by-step commands are in the maintainer's private runbook.
+
+Postgres is restored from its own archive, not by kopiur: see
+[Postgres](#postgres-cloudnativepg) and the Stage 0 step.
 
 For an app that needs a _manual_ restore afterwards (bad restore, or rolling a single
 app back to an older snapshot):
@@ -139,17 +207,46 @@ Kustomization and HelmRelease, scales the workload to zero, runs a one-off kopiu
 into the live app PVC (`source.fromPolicy` at that offset, `target.pvcRef` on the PVC;
 `previous` selects how many snapshots back), then resumes Flux and waits for the pod to
 come back Ready. It refuses to restart the app unless the restore completed against a real
-snapshot. To inspect data without restoring:
+snapshot. The restore is additive: files in the snapshot are written back, but files
+created since the snapshot are not removed. For an exact copy of an older state, clear the
+volume first or restore into an empty one. To inspect data without restoring:
 
 ```sh
 just kube browse-pvc <namespace> <claim>
 ```
 
+### If the NAS is lost
+
+This runbook has no procedure for bringing back the Kopia repository itself. Whatever copy
+it is restored from, copy it back **completely** before the cluster can reach it: finish
+the copy, and only then export `nas.internal:/mnt/apps/kopiur` or start Stage 2.
+While the repository is absent, kopiur's `ClusterRepository` is not ready and the app
+volumes wait. While it is only partly copied, kopiur can open it, find no snapshot for an
+app, and create that app's volume empty for good. `KOPIA_PASSWORD` in the `kopiur-template`
+1Password item opens the repository.
+
 ### Postgres (CloudNativePG)
 
-CNPG clusters do not use kopiur. barman-cloud archives WAL and takes a daily base backup into
+The CNPG clusters built from `components/cnpg/app` (authentik, tracearr) do not use kopiur.
+barman-cloud archives WAL and takes a daily base backup into
 a per-app Garage bucket on the NAS (`garage.internal:3900`, `postgres-<app>-backup`), and the
 restore procedure lives in [`components/cnpg/restore`](../kubernetes/components/cnpg/restore/kustomization.yaml).
+Two things that procedure does not say:
+
+- List `components/cnpg/restore` **last** in `components:`, after `cnpg/single-instance`
+  and `cnpg/timescaledb`. Placed before `cnpg/timescaledb`, the cluster renders with both
+  `initdb` and `recovery` and CloudNativePG rejects it, after steps 2 and 3 have already
+  deleted the cluster and its PVCs.
+- After merging the change in its step 5, make sure Flux has it before you resume. A resume
+  with the old spec creates an empty cluster:
+
+    ```sh
+    just kube reconcile
+    flux reconcile ks cluster-apps -n flux-system
+    kubectl -n <namespace> get ks <app> -o jsonpath='{.spec.components}'   # must list cnpg/restore
+    flux resume ks <app> -n <namespace>
+    ```
+
 Every cluster built from `components/cnpg/app` also pulls in
 [`components/cnpg/b2-sync`](../kubernetes/components/cnpg/b2-sync/kustomization.yaml): an hourly
 `postgres-<app>-b2-sync` CronJob that `rclone sync`s its archive to Backblaze B2
@@ -157,6 +254,10 @@ Every cluster built from `components/cnpg/app` also pulls in
 contents; names stay readable, with a `.bin` suffix). The crypt password and salt live in the
 `cnpg` 1Password item; **without them the B2 copy cannot be read**.
 B2 keeps hidden (deleted or superseded) objects for 30 days.
+
+`postgres-silo` is the exception: it is a standalone cluster, not built from
+`components/cnpg/app`, with no barman archive and no B2 copy. After a rebuild, or after
+losing the disk of the node it runs on, its database starts empty.
 
 **If Garage survived**, restore as normal: the B2 copy is not involved.
 
@@ -169,8 +270,10 @@ archive back on the LAN first:
    `--max-delete` B2 objects:
    `flux suspend hr postgres-<app>-b2-sync -n <ns>`, then
    `kubectl patch cronjob postgres-<app>-b2-sync -n <ns> -p '{"spec":{"suspend":true}}'`.
-2. Rebuild Garage, create `postgres-<app>-backup` with an owner key for barman (update the
-   `cnpg` 1Password item's `s3-key-id` / `s3-secret-key` if it is a new key) and the
+2. Rebuild Garage, create `postgres-<app>-backup` with an owner key for barman (if the keys
+   are new, update the `cnpg` 1Password item: `s3-key-id` / `s3-secret-key` for the owner
+   key and `garage-ro-key-id` / `garage-ro-secret-key` for the read-only one; importing
+   the old keys into the new Garage avoids both) and the
    read-only `matalos-cnpg-ro` grant (see the comment in
    [`components/cnpg/app/objectstore.yaml`](../kubernetes/components/cnpg/app/objectstore.yaml)).
 3. Copy the archive back with rclone. The remotes are defined by environment variables, the
@@ -292,7 +395,8 @@ above does, with a scratch endpoint standing in for a rebuilt Garage:
 
 1. In `restore-test`, run a pod from the `b2-sync` image with two containers that share an
    `emptyDir`. The loader runs `sleep infinity` with the b2-sync CronJob's `RCLONE_CONFIG_B2*`
-   env, plus an ExternalSecret for the `cnpg` item's `b2-crypt-*` and `b2-key-*` fields. The
+   env, plus an ExternalSecret for the `cnpg` item's `b2-crypt-password`, `b2-crypt-salt`,
+   `b2-key-id` and `b2-secret-key` fields. The
    server runs `rclone serve s3 /data --addr :8080 --auth-key "$ACCESS_KEY_ID,$SECRET_ACCESS_KEY"`
    with `postgres-backup-secret` as its env, so barman's usual keys work against it. Give the
    pod a Service on port 8080.
@@ -308,7 +412,8 @@ above does, with a scratch endpoint standing in for a rebuilt Garage:
     ```
 
     History files are `.history.gz`, not `.history`. A cluster that has failed over (authentik
-    is on timeline 0x2B) will not recover without them.
+    was on timeline 0x2B at the 2026-11-08 drill, and every switchover adds one) will not
+    recover without them.
 
 3. Apply the ObjectStore and Cluster above with `endpointURL:
    http://b2-s3.restore-test.svc:8080`. The bucket is the directory name under `/data`.
@@ -330,7 +435,7 @@ At each stage, from [bootstrap.md](./bootstrap.md#verification) and the
 
 | After               | Check                                                                                                                                           |
 | :------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stage 2 (bootstrap) | `cilium status` — CNI + BGP healthy; `kubectl get nodes` — all `Ready`                                                                          |
+| Stage 2 (bootstrap) | `cilium status` — CNI healthy; `cilium bgp peers` — sessions to the UDM established; `kubectl get nodes` — all `Ready`                          |
 | Stage 3 (Flux)      | `flux check` and `flux get ks -A` / `flux get hr -A` — everything `Ready` (the `--status-selector ready=false` variants should come back empty) |
 | Storage converged   | `kubectl -n rook-ceph get cephcluster` — `HEALTH_OK`                                                                                            |
 | DNS                 | `dig @192.168.1.2 <app>.materia.wtf` — Pi-hole serving the external-dns records                                                                 |

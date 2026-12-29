@@ -8,23 +8,23 @@ matalos cluster.
 The observability stack lives in the `o11y` namespace, built on VictoriaMetrics rather
 than kube-prometheus-stack:
 
-| Concern            | Component                                             | Notes                                                                                                                                                                       |
-| :----------------- | :---------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Metrics TSDB       | VictoriaMetrics (`vmsingle`)                          | 90-day retention, 75 Gi on `ceph-block`                                                                                                                                     |
-| Scraping           | `vmagent` + prometheus-operator CRDs                  | Apps expose `ServiceMonitor`/`PodMonitor`; the operator CRDs are installed standalone                                                                                       |
-| Alert evaluation   | `vmalert`                                             | `PrometheusRule` CRs, colocated with apps in their directories                                                                                                              |
-| Alert delivery     | Alertmanager → **Pushover**                           | Flux reconciliation errors route here too (notification-controller → Alertmanager provider)                                                                                 |
-| Dead-man's switch  | Alertmanager → healthchecks.io                        | The always-firing `Watchdog` alert pings a hosted check about every five minutes; the check alarms from outside when the pings stop                                         |
-| Alert hygiene      | silence-operator                                      | Declarative, Git-managed silences                                                                                                                                           |
-| Logs               | VictoriaLogs                                          | Pod logs from the cluster, and syslog from LAN devices on `192.168.10.3:514` (TCP and UDP)                                                                                  |
-| Dashboards         | Grafana (grafana-operator)                            | Dashboards as `GrafanaDashboard` CRs next to the app that owns them                                                                                                         |
-| Uptime / synthetic | gatus-sidecar (bundles gatus)                         | Endpoints declared via `gatus.home-operations.com/endpoint` annotations on HTTPRoutes; external checks resolve via public DNS (`1.1.1.1`) so they test the real public path |
-| Blackbox probes    | blackbox-exporter                                     | ICMP/TCP/HTTP probes for non-cluster targets                                                                                                                                |
-| Hardware           | smartctl-exporter, node-exporter, drm-exporter (iGPU) | Disk health, node metrics, GPU utilisation                                                                                                                                  |
-| Network gear       | unpoller                                              | UniFi controller metrics                                                                                                                                                    |
-| Pi-holes, PiKVM    | Ansible `observability` and `pikvm` plays             | Exporters on `pi-0`/`pi-1` and the PiKVM feed the same stack; an `ext4_metrics` timer exports ext4 error counters (the SD-card health signal, alert `Ext4FilesystemErrors`) |
+| Concern            | Component                                             | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| :----------------- | :---------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Metrics TSDB       | VictoriaMetrics (`vmsingle`)                          | 90-day retention on `ceph-block` (size in the HelmRelease)                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Scraping           | `vmagent` + prometheus-operator CRDs                  | Apps expose `ServiceMonitor`/`PodMonitor`; the operator CRDs are installed standalone                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Alert evaluation   | `vmalert`                                             | `PrometheusRule` CRs, colocated with apps in their directories; log-based (LogsQL) alerts and a few cluster-wide metric ones sit in the victoria-metrics HelmRelease under `additionalVictoriaMetricsMap`                                                                                                                                                                                                                                                                                |
+| Alert delivery     | Alertmanager → **Pushover**                           | Flux reconciliation errors route here too (notification-controller → Alertmanager provider)                                                                                                                                                                                                                                                                                                                                                                                              |
+| Dead-man's switch  | Alertmanager → healthchecks.io                        | The always-firing `Watchdog` alert pings a hosted check about every five minutes; the check alarms from outside when the pings stop                                                                                                                                                                                                                                                                                                                                                      |
+| Alert hygiene      | silence-operator                                      | Declarative, Git-managed silences                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Logs               | VictoriaLogs                                          | Pod logs from the cluster, and syslog from LAN devices on `192.168.10.3:514` (TCP and UDP)                                                                                                                                                                                                                                                                                                                                                                                               |
+| Dashboards         | Grafana (grafana-operator)                            | Dashboards as `GrafanaDashboard` CRs next to the app that owns them                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Uptime / synthetic | gatus-sidecar (bundles gatus)                         | Every HTTPRoute gets an endpoint automatically, built from its Gateway's annotation; `gatus.home-operations.com/endpoint` on the route adjusts it and `…/enabled: "false"` opts out. Public routes are probed through public DNS (`1.1.1.1`), so they test the real public path; internal routes are only checked for having no public DNS record. A Service opts in with `…/enabled: "true"`. Checks with no route (CI dead-man, SSO and Pi-hole guards) are in the app's `config.yaml` |
+| Blackbox probes    | blackbox-exporter                                     | ICMP/TCP/HTTP probes for non-cluster targets                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Hardware           | smartctl-exporter, node-exporter, drm-exporter (iGPU) | Disk health, node metrics, GPU utilisation                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Network gear       | unpoller                                              | UniFi controller metrics                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Pi-holes, PiKVM    | Ansible `observability` and `pikvm` plays             | Exporters on `pi-0`/`pi-1` and the PiKVM feed the same stack; an `ext4_metrics` timer exports ext4 error counters (the SD-card health signal, alert `Ext4FilesystemErrors`)                                                                                                                                                                                                                                                                                                              |
 
-**Strategy:** every app ships its own monitors, rules, and dashboards in its own
+**Strategy:** every app ships its own monitors, metric rules, and dashboards in its own
 directory (the standard app pattern), so observability arrives with the deployment
 rather than being retrofitted. Alerting is push-based (Pushover) with two independent
 sources — metric alerts via vmalert and GitOps failures via Flux notifications — so a
@@ -42,10 +42,11 @@ Defence in depth, roughly outermost-in:
   different hardware (Proxmox VM on the Xeon-D host) than the two P330 Tinys, so a
   model-specific fault can't take all three.
 - **GitOps self-healing** — Flux drift detection re-applies manual/mutated state; a
-  failed HelmRelease upgrade cleans up, stops, and alerts (fail-and-hold — upgrade
-  remediation is deliberately unset so DB-migrating apps are never auto-rolled-back;
-  recovery is roll-forward). The cluster converges on Git even after operator mistakes.
-- **Rollout safety** — CI checks that every changed image reference resolves before
+  failed HelmRelease upgrade cleans up and alerts, and helm-controller tries the same
+  upgrade again every five minutes. It never rolls back (`DefaultToRetryOnFailure` in the
+  flux-instance HelmRelease), so DB-migrating apps are not put back on an old image;
+  recovery is roll-forward. The cluster converges on Git even after operator mistakes.
+- **Rollout safety** — CI checks that every changed public image reference resolves before
   merge; Spegel P2P-mirrors images between nodes, so workloads reschedule even during a
   registry outage; Reloader restarts pods when their ConfigMaps/Secrets rotate.
 - **Storage** — Ceph replicates across the three NVMe OSDs (one per node); a node
@@ -54,9 +55,11 @@ Defence in depth, roughly outermost-in:
   component into the `materia` Kopia repository on the NAS on its own schedule; snapshot on
   demand with `just kube snapshot-kopiur` and restore with `just kube kopiur-restore`. For
   MySQL (AzerothCore) that PVC holds the scheduled dumps, not the live database. Postgres
-  takes a separate path: CloudNativePG archives to Garage (S3) on the NAS with an hourly
-  encrypted mirror to Backblaze B2 — see
-  [disaster-recovery.md](./disaster-recovery.md#postgres-cloudnativepg).
+  takes a separate path: the clusters built from the `cnpg` component (authentik,
+  tracearr) archive to Garage (S3) on the NAS with an hourly encrypted mirror to
+  Backblaze B2 — see
+  [disaster-recovery.md](./disaster-recovery.md#postgres-cloudnativepg). Silo's Postgres
+  (`postgres-silo`) is outside that component and has no archive.
 - **Not backed up** — VictoriaMetrics, VictoriaLogs, Alertmanager, Grafana and Gatus in
   `o11y`, tracearr's Dragonfly, raidscope's reports, the GeoIP mirror and the AzerothCore
   client data. Their volumes start empty after a rebuild, and the client data has to be
@@ -84,7 +87,9 @@ Defence in depth, roughly outermost-in:
   always be re-driven from this repo (`just talos apply-node`). The PiKVM updates itself
   nightly at 05:30 Melbourne, after UniFi's ~03:00 switch firmware window and the Pis'
   reboots, and reboots after any update. A run waits up to 15-20 minutes for the package mirror before
-  it gives up, and a failed run remounts `/` read-only; `PikvmRootReadWrite` warns if
+  it gives up, and a failed run remounts `/` read-only, except when the update left
+  kvmd's config invalid (`rc=101` in the history): then `/` stays writable for the repair
+  and the PiKVM does not reboot. `PikvmRootReadWrite` warns if
   `/` stays writable for an hour. Its journal doesn't survive a
   reboot, so each run's result is kept in `/var/lib/kvmd/pst/data/autoupdate/`
   (`history.log`, `last-run.log`) on the device. If that write fails (it does when
@@ -97,9 +102,10 @@ Defence in depth, roughly outermost-in:
 
 ### Known failure modes and their runbooks
 
-- **Interrupted Helm upgrade after a DB migration** → rollback loop on the old image.
-  Roll **forward** (`flux reconcile hr --reset --force`); never roll back over a
-  completed migration.
+- **Failed or interrupted Helm upgrade after a DB migration** → helm-controller keeps
+  retrying the new version; it does not roll back. Fix the cause forward, then
+  `flux reconcile hr <app> -n <ns> --reset --force` to retry at once. Never roll back
+  over a completed migration.
 - **App boots on an empty volume after node disruption** (looks wiped) → usually a
   stale ceph-csi staging path making kubelet skip NodeStage; data is intact. Scale to
   zero, clean the stale staging dirs from a node debug pod, restart kubelet.
@@ -111,15 +117,28 @@ Defence in depth, roughly outermost-in:
   them: a PVC stays `Terminating` while a pod still uses it. The first run after
   the PVC is gone recreates the cache, which holds no backup data. Three stuck movers use up
   `maxConcurrentJobs` and block every other backup.
+- **A node's local disk was lost or reset** → everything on `openebs-hostpath` on that
+  node is gone, and the PVCs still point at it. Besides the kopiur caches above: an
+  authentik Postgres instance (delete its PVC and pod; CloudNativePG clones a new replica
+  from the others), and, if they ran there, the only instance of tracearr's Postgres
+  (restore it with
+  [`components/cnpg/restore`](../kubernetes/components/cnpg/restore/kustomization.yaml))
+  and of Silo's (it has no archive, so it starts empty). To reset one node of a running
+  cluster use `just talos reset-node <node> --graceful=true --reboot`, which drains it
+  and leaves etcd first: the recipe's default is the total-loss form and does neither.
 - **Need the Pi-hole API directly** (cluster down, or debugging from a workstation),
   but `curl http://192.168.1.2/api/...` is refused → the ACL is working. Query it on
   the Pi itself with the CLI, which logs in with FTL's local CLI password:
-  `ssh pi-0.internal 'sudo pihole api info/version'`. Break-glass, opening the API
+  `ssh pi-0.internal 'sudo pihole api info/version'`. First note the current value:
+  `sudo pihole-FTL --config webserver.acl`. Break-glass, opening the API
   to everyone: `sudo pihole-FTL --config webserver.acl ''` on the Pi; to drop the
   password too, `sudo pihole-FTL --config webserver.api.pwhash ''`. FTL may restart,
-  which is a few seconds without DNS on that Pi only. Restore the ACL by dispatching
-  the **Configure Infrastructure** workflow with `tags=pihole`, `check_only=false`;
-  the human password is set again in the UI.
+  which is a few seconds without DNS on that Pi only. Put the ACL back as soon as you
+  are done by setting the noted value the same way
+  (`sudo pihole-FTL --config webserver.acl '<noted value>'`), and set the human password
+  again in the UI. Dispatching the **Configure Infrastructure** workflow with
+  `tags=pihole`, `check_only=false` also restores the ACL, but its apply job runs on the
+  in-cluster runner, so with the cluster down it waits until the cluster is back.
 - **Renovate workflow red** (a Pushover page links the run) → read the failing step. `Run Renovate` red with an
   uncaught rejection at startup, or `Assert every repository finished` red with
   "wrote no log": the runner pin is broken — revert `RUNNER_VERSION` in
@@ -183,9 +202,14 @@ automation in place:
   serves the probe result as an external metric.
 - **CI runners** — ARC scales `home-ops-runner` 0→3 with queue depth (no warm runner
   idles between jobs; the runners hold no Talos credential).
-- **Adding a node** — one new file in `talos/nodes/<role>/`, a switch port trunked for
-  VLANs 20/70/90, and `just talos apply-node`; Ceph picks up a Micron 7450 OSD via the
-  model filter automatically.
+- **Adding a node** — a node file in `talos/nodes/<role>/` with its `# talos:node-ip=`
+  header (the first worker also needs `workers.yaml.j2`, see
+  [talos/README.md](../talos/README.md)), a neighbour line in `bgp.conf` uploaded to the
+  UDM by hand, a switch port trunked for VLANs 20/70/90, and
+  `just talos apply-node <node> --insecure` (a new node is in maintenance mode). Merging
+  the node file re-runs the Pi-hole play, which adds the node to FTL's ACL. Ceph picks up
+  a Micron 7450 960 GB (`MTFDKBA960TFR`) through the `devicePathFilter`; any other disk
+  needs the filter changed.
 - **Network** — 10 GbE core (aggregation switch, LACP everywhere) means east-west
   replication (Ceph, Spegel) isn't bottlenecked by node links.
 
@@ -197,7 +221,8 @@ For routine changes the PR checks are the checklist. For **significant** changes
 **Before merge**
 
 - [ ] konflate diff read and matches intent — no surprise deletions or unrelated churn
-- [ ] Image Pull check green (every changed image reference resolves)
+- [ ] Image Pull check green (every changed public image resolves; for a
+      `ghcr.io/materia-ops/*` image, check the tag and digest yourself)
 - [ ] Stateful app? Confirm a fresh snapshot exists (or trigger one with `just kube
       snapshot-kopiur`) before a risky upgrade
 - [ ] DB migration in the release? Plan is roll-forward; don't merge right before
@@ -216,10 +241,13 @@ For routine changes the PR checks are the checklist. For **significant** changes
 
 - [ ] Flux reconciled clean: `flux get ks -A` / `flux get hr -A` show Ready
 - [ ] Workload healthy: pods running, no CrashLoopBackOff, logs sane
-- [ ] Route reachable (internal and/or public per gateway); gatus goes green
+- [ ] Route reachable. A public route's gatus endpoint goes green; an internal route's
+      endpoint only proves that the name is not in public DNS, so open the app yourself
 - [ ] No new alerts after ~15 minutes (Pushover quiet, vmalert clean)
 - [ ] For storage/Talos changes: `ceph status` HEALTH_OK, all nodes Ready
 
 **Rollback triggers** — an upgrade that stays failed, data-integrity doubt, or a
-red gatus endpoint that won't recover: revert the Git commit (Flux converges back), or
-for migrated databases roll forward per the runbook above.
+red `external` or `services` gatus endpoint that won't recover: revert the Git commit
+(Flux converges back), or for migrated databases roll forward per the runbook above. A
+red `internal` endpoint means the hostname has a public DNS record: treat it as an
+exposure, not an outage.

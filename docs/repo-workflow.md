@@ -8,7 +8,8 @@ you expect. Pipelines themselves are documented in [cicd.md](./cicd.md).
 1. **Git is the cluster.** Never make a persistent change with `kubectl` — drift
    detection reverts it on the next reconcile. `kubectl` is for reading and debugging.
 2. **Everything goes through a PR to `main`.** The PR checks (konflate diff, Image
-   Pull) are the safety net; pushing straight to `main` skips them.
+   Pull, Repo Lint, Secret Scan) are the safety net; pushing straight to `main` skips
+   them.
 3. **Conventional Commits, always** — `feat(scope):`, `fix(scope):`, `chore(scope):`.
    Companion repos cut releases from these; this repo's tags and history depend on them.
 4. **Secrets never touch Git.** New secret material goes into 1Password (one item per
@@ -55,14 +56,24 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
    every affected app with `just kube render-local-ks <ns> <ks>` (flate; `<ks>` is the
    Flux Kustomization's name). It must render clean. `kustomize build` is only a rough
    fallback, because it cannot resolve Flux substitutions. The recipe is private, so
-   `just kube` does not list it.
+   `just kube` does not list it. For `talos/` the check is `just talos validate`.
+   `python3 .github/scripts/repo_lint.py`, run from the repo root, must be clean for both.
 2. **Open the PR.** Watch for:
     - **konflate** comments the rendered Flux diff — _read it_; it's the ground truth of
       what will change in the cluster, including effects of shared components you may
       not have touched directly.
-    - **Image Pull** checks that every changed image reference resolves in its registry.
+    - **Image Pull** checks that every changed public image reference resolves in its
+      registry; private `ghcr.io/materia-ops/*` images are skipped.
       A failure here usually means a typo'd image reference — fix it before merge, not
       after.
+    - **Repo Lint** fails on manifest mistakes that already caused an incident here
+      ([cicd.md](./cicd.md#repo-lintyaml--mistakes-that-already-caused-an-incident)).
+    - **Secret Scan** fails on anything credential-shaped in the tree or the branch's
+      history; deleting the line later does not clear it.
+    - **Talos - Validate** (only when `talos/**` or the tool pins changed) renders every
+      node config.
+    - **Claude Review** comments on the PR, with the upstream release notes on a
+      dependency bump.
     - **Validate (Image + Syntax Check)** (only when `infrastructure/**`,
       `talos/nodes/**` or the Ansible workflow file changed) checks the playbook without
       credentials; the live `--check` dry-run runs post-merge, gating
@@ -81,22 +92,36 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
    existing app in the same namespace (see
    [repo-structure.md](./repo-structure.md#anatomy-of-an-app)).
 2. Add the app to the namespace `kustomization.yaml` (alphabetical slot), or to the
-   group's `kustomization.yaml` when it joins one (e.g. `media/arr-apps/`).
-3. Opt into components in `ks.yaml`: `kopiur/backup` if it has state (set
-   `KOPIUR_CAPACITY`; `KOPIUR_SCHEDULE` defaults to `H * * * *`, which kopiur staggers on
-   its own), `alerts`, `authentik-forward-auth` if it needs SSO without native OIDC, etc.
+   group's `kustomization.yaml` when it joins one (e.g. `media/arr-apps/`). A new
+   namespace gets its own directory and `kustomization.yaml` (copy a neighbour):
+   `namespace:`, the `namespace` and `alerts` components, `kopiur/secret` if any app in
+   it is backed up, and the `resource.kubernetes.io/admin-access` label patch if one
+   uses `gpu`.
+3. Opt into components in `ks.yaml`: `kopiur/backup` if it has state (`KOPIUR_CAPACITY`
+   defaults to 5Gi and `KOPIUR_NODE` to `matalos-c1`; `KOPIUR_SCHEDULE` defaults to
+   `H * * * *`, which kopiur staggers on its own), `authentik-forward-auth` if it needs
+   SSO without native OIDC, etc. `alerts` is not one of them: the namespace
+   kustomization already carries it.
 4. Secrets: create the 1Password item, add an `externalsecret.yaml`.
-5. Routing: `httproute.yaml` against `envoy-internal` (LAN-only) or `envoy-external`
-   (public via the tunnel). external-dns handles the records.
-6. If the app is behind Authentik forward-auth in a **new namespace**, add the
-   namespace to Authentik's ReferenceGrant/SecurityPolicy wiring — otherwise the
-   app fails **closed** (a 500 on every request, or a login that cannot complete).
+5. Routing: the `route:` block of the app-template HelmRelease (other charts name it
+   `httpRoute:`) against `envoy-internal` (LAN-only) or `envoy-external` (public via the
+   tunnel); a standalone `httproute.yaml` only where the chart's values cannot express
+   the route. external-dns handles the records.
+6. Network policy: a `networkpolicy.yaml` (`CiliumNetworkPolicy`) that admits the
+   gateway the route is on and the node (`host`), as the recent apps do.
+7. Behind Authentik forward-auth (the route must be on `envoy-internal`): add the proxy
+   provider, application and group binding to the matching `apps-proxy-*` blueprint and
+   the provider to `18-outpost.yaml`; for an admin app also add an `<app>-sso-guard`
+   check to the gatus `config.yaml`. In a **new namespace**, add the namespace to both
+   grants in `security/authentik/app/referencegrant.yaml` as well — otherwise the app
+   fails **closed** (a 500 on every request, or a login that cannot complete); Repo Lint
+   rejects a PR that forgets this.
 
 ### Handling Renovate PRs
 
-- Auto-merged classes (mise minor/patch, most chart and image minor/patch, trusted digests, own images) need no action —
+- Auto-merged classes (mise minor/patch, most chart and image minor/patch, trusted digests, the raidscope and wow-panel images) need no action —
   but a red auto-merge PR is a signal something upstream broke; investigate rather than
-  force it.
+  force it. The azerothcore image never auto-merges: merging its bump restarts the realm.
 - For chart **major** versions, read the upstream changelog; the konflate diff shows the
   rendered effect of values-schema changes.
 - Some pins are deliberate — check for Renovate constraints/comments before "helpfully"
@@ -137,10 +162,10 @@ just talos upgrade-k8s <version>      # Kubernetes version bump
 Version bumps also arrive as Renovate PRs and are orchestrated in-cluster by tuppr.
 Some machine-config changes only take effect with an upgrade, not just an apply.
 
-### Infrastructure (Pi-hole) changes
+### Infrastructure (Ansible) changes
 
 Edit under `infrastructure/`, open a PR — CI syntax-checks the playbook (PRs never
-reach the self-hosted runners); on merge, check mode runs against the live Pis and
+reach the self-hosted runners); on merge, check mode runs against the live hosts and
 then the apply, one Pi at a time. For an ad-hoc scoped run use the workflow's manual
 dispatch (`tags`, `limit`, `check_only`).
 
@@ -149,11 +174,11 @@ dispatch (`tags`, `limit`, `check_only`).
 Work lands there first; home-ops only merges the resulting image bump.
 
 - **azerothcore-image build-input PRs: open as draft → mark ready for ONE trial build →
-  wait for green → merge.** Merging promotes the trial image by digest (~3 min);
+  wait for green → merge.** Merging promotes the trial image by digest (~1 min);
   merging mid-build triggers a full ~2 h rebuild. If `main` moved, merge `main` into
   the PR branch (never rebase or force-push) and let one fresh trial run.
 - wow-panel and raidscope release PRs (release-please) are merged by a human, and
-  their home-ops bump PR auto-merges. The azerothcore-image release PR is merged by its
+  their home-ops bump PR auto-merges, except a major. The azerothcore-image release PR is merged by its
   own workflow, and its home-ops bump PR is the human gate. In every case the image
   publish auto-notifies home-ops Renovate (`repository_dispatch`), so the bump PR
   appears within a minute — no manual bumping.
@@ -171,7 +196,6 @@ kubectl -n <ns> logs deploy/<app> -f
 just kube debug-node <node>    # privileged shell on a node when it's host-level
 ```
 
-If an upgrade was interrupted and Helm is stuck in a rollback loop against a
-forward-migrated database, **roll forward**:
-`flux reconcile hr <app> -n <ns> --reset --force` — never roll back over a completed DB
-migration.
+If an upgrade failed or was interrupted after the app migrated its database, **roll
+forward**: `flux reconcile hr <app> -n <ns> --reset --force` — never roll back over a
+completed DB migration.
