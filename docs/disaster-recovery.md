@@ -129,13 +129,13 @@ DHCP on `bond0`.
 
 One confirmed command runs the whole day-0 pipeline
 ([`bootstrap/mod.just`](../bootstrap/mod.just)); it is idempotent, so a failed run can
-be re-run, but see the caution below the table first:
+be re-run:
 
 | Stage                 | What it does                                                                                                                                         |
 | :-------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nodes`               | Renders and applies each node's Talos machine config (`--insecure`, skips already-configured nodes)                                                  |
 | `k8s`                 | `talosctl bootstrap` etcd on the first controller, retried until `AlreadyExists`                                                                     |
-| `kubeconfig` (direct) | Fetches a kubeconfig meant to point at a node, as the API VIP doesn't exist until Cilium is up (the pin does not take effect: see below)             |
+| `kubeconfig` (direct) | Fetches a kubeconfig and points it at the first Talos endpoint, as the API VIP doesn't exist until Cilium is up                                      |
 | `base`                | Waits for nodes to register, applies namespaces + the three seed Secrets (via vals/1Password) + CRDs                                                 |
 | `apps`                | `helmfile sync` of the core chain: cilium → coredns → spegel → cert-manager → external-secrets → onepassword-connect → flux-operator → flux-instance |
 | `kubeconfig` (final)  | Re-fetches the kubeconfig against the real API endpoint, now announced by Cilium                                                                     |
@@ -144,9 +144,9 @@ be re-run, but see the caution below the table first:
 Full detail per stage in [bootstrap.md](./bootstrap.md#stage-1--just-bootstrap-cluster).
 
 > [!CAUTION]
-> The pipeline has never been run end to end. Three faults that would have stopped it were
-> found by reading, and fixed: the kubeconfig pin, flux-operator's web UI, and external
-> DNS for pods. [bootstrap.md](./bootstrap.md#5-apps--the-core-runtime-in-dependency-order)
+> The pipeline has not been run end to end in its current form. Three faults that would
+> have stopped it were found by reading, and fixed: the kubeconfig pin, flux-operator's web
+> UI, and external DNS for pods. [bootstrap.md](./bootstrap.md#5-apps--the-core-runtime-in-dependency-order)
 > explains the last two. Expect to find more on a real rebuild.
 
 ## Stage 3 — Flux converges on Git
@@ -212,8 +212,10 @@ While the export is missing or empty, the app volumes wait: the `ClusterReposito
 `create.enabled: false`, so kopiur reports the repository as not initialised and does not
 create a new one. **A partly copied repository is not safe:** kopiur can open it, finds no
 snapshot for an app, and creates that app's volume empty for good. To start over with a new
-repository on purpose, set `create.enabled` to `true` for its first run. `KOPIA_PASSWORD`
-in the `kopiur-template` 1Password item opens the repository.
+repository on purpose, set `create.enabled` to `true` for its first run. On a cluster that
+has already used the repository, kopiur also asks for an annotation: the
+`ClusterRepository` condition prints the exact command. `KOPIA_PASSWORD` in the
+`kopiur-template` 1Password item opens the repository.
 
 ### Postgres (CloudNativePG)
 
