@@ -3,6 +3,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./certificate.yaml
   - ./externalsecret.yaml
   - ./prometheusrule.yaml
   - ./externalsecret-blueprints.yaml
@@ -10,8 +11,10 @@ resources:
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
   - ./httproute.yaml
+  - ./issuer.yaml
   - ./ocirepository.yaml
   - ./pdb.yaml
+  - ./pushsecret.yaml
   - ./referencegrant.yaml
 generatorOptions:
   disableNameSuffixHash: true
