@@ -41,8 +41,14 @@ Prefix it with `mise x --` in a shell where mise is not activated.
   comes from a cluster Secret, which a local render cannot read. flate
   reports the last as `[UnresolvedSubstitution]` on stderr; that warning
   is expected and is not a failure.
-- Outside `kubernetes/` there is nothing to render. Say so, and name the
+- Outside `kubernetes/` there is nothing to render with flate. For
+  `talos/` run `just talos validate` (no 1Password needed; inside WSL on
+  Windows, like the other recipes). Anywhere else say so, and name the
   CI job that covers the path, or say that none does.
+- Run `python3 .github/scripts/repo_lint.py` from the repo root for any
+  change under `kubernetes/` or `talos/`; CI fails the PR on the same
+  findings. It needs PyYAML and compares with `origin/main`, so fetch
+  first.
 
 Traps:
 

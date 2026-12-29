@@ -3,8 +3,9 @@
 The **matalos** cluster is a 3-node, highly available [Talos Linux](https://www.talos.dev/)
 Kubernetes cluster managed end-to-end with GitOps via [Flux](https://fluxcd.io/)
 (flux-operator). Everything that runs in the cluster is declared in this repository;
-supporting infrastructure outside the cluster (the two Pi-hole Raspberry Pis) is managed
-by Ansible from [`infrastructure/`](../infrastructure).
+supporting infrastructure outside the cluster (the two Pi-hole Raspberry Pis, the PiKVM,
+and patching and exporters on `pve-0`) is managed by Ansible from
+[`infrastructure/`](../infrastructure).
 
 ```mermaid
 flowchart LR
@@ -98,15 +99,15 @@ MTU 9000).
 
 ### VLANs and addressing
 
-| Network                     | Purpose                                                                                            |
-| :-------------------------- | :------------------------------------------------------------------------------------------------- |
-| `192.168.1.0/24`            | Management (UDM Pro `.1`, UniFi gear, `pi-0` at `.2`)                                              |
-| `192.168.10.0/24`           | Cilium LoadBalancer IP pool — VIPs advertised via BGP (the VLAN 10 L2 segment itself is vestigial) |
-| `192.168.20.0/24` (VLAN 20) | Cluster nodes (`.10`–`.12`) and `pi-1` (`.2`) — native VLAN on node switch ports                   |
-| VLAN 70                     | IoT — tagged on node ports, reaches pods via Multus (`bond0.70`)                                   |
-| VLAN 90                     | VPN-isolated — tagged on node ports, reaches pods via Multus (`bond0.90`, e.g. qBittorrent)        |
-| `10.42.0.0/16`              | Pod network                                                                                        |
-| `10.43.0.0/16`              | Service network                                                                                    |
+| Network                     | Purpose                                                                                                        |
+| :-------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| `192.168.1.0/24`            | Management (UDM Pro `.1`, UniFi gear, `pi-0` at `.2`)                                                          |
+| `192.168.10.0/24`           | Cilium LoadBalancer IP pool — VIPs advertised via BGP (the VLAN 10 L2 segment itself is vestigial)             |
+| `192.168.20.0/24` (VLAN 20) | Cluster nodes (`.10`–`.12`) and `pi-1` (`.2`) — native VLAN on node switch ports                               |
+| VLAN 70                     | IoT — tagged on node ports; the Multus `iot` network (`bond0.70`) is defined, no workload attaches to it today |
+| VLAN 90                     | VPN-isolated — tagged on node ports, reaches pods via Multus (`bond0.90`, e.g. qBittorrent, slskd, Shelfmark)  |
+| `10.42.0.0/16`              | Pod network                                                                                                    |
+| `10.43.0.0/16`              | Service network                                                                                                |
 
 > [!IMPORTANT]
 > Bare-metal node switch ports must stay **trunk** (native VLAN 20, tagged 70 + 90).
@@ -124,17 +125,17 @@ with an added IPv6 peer group that has not been applied, and nothing on the Cili
 [`networks.yaml`](../kubernetes/apps/kube-system/cilium/app/networks.yaml)) would
 advertise IPv6 to it. Notable VIPs:
 
-| VIP                       | Service                                                             |
-| :------------------------ | :------------------------------------------------------------------ |
-| `192.168.10.2`            | dnscrypt-proxy (cluster DNS upstream, NextDNS "kubernetes" profile) |
-| `192.168.10.3`            | VictoriaLogs syslog receiver (TCP and UDP 514)                      |
-| `192.168.10.5`            | `envoy-internal` gateway                                            |
-| `192.168.10.6`            | `envoy-external` gateway                                            |
-| `192.168.10.7`            | `envoy-internal-tls` gateway (TLS passthrough)                      |
-| `192.168.10.8`            | `envoy-plex` gateway (target of the WAN:443/32400 forwards)         |
-| `192.168.10.20`           | Kubernetes API (`matalos.materia.wtf`)                              |
-| `192.168.10.110` / `.111` | Emby / Plex                                                         |
-| `192.168.10.120`          | AzerothCore realm (`Materia`)                                       |
+| VIP                       | Service                                                                                                          |
+| :------------------------ | :--------------------------------------------------------------------------------------------------------------- |
+| `192.168.10.2`            | dnscrypt-proxy (cluster DNS upstream, NextDNS "kubernetes" profile)                                              |
+| `192.168.10.3`            | VictoriaLogs syslog receiver (TCP and UDP 514)                                                                   |
+| `192.168.10.5`            | `envoy-internal` gateway                                                                                         |
+| `192.168.10.6`            | `envoy-external` gateway                                                                                         |
+| `192.168.10.7`            | `envoy-internal-tls` gateway (TLS passthrough)                                                                   |
+| `192.168.10.8`            | `envoy-plex` gateway (target of the WAN:443/32400 forwards)                                                      |
+| `192.168.10.20`           | Kubernetes API (`matalos.internal`; `matalos.materia.wtf` also resolves to it but is not in the API certificate) |
+| `192.168.10.110` / `.111` | Emby / Plex                                                                                                      |
+| `192.168.10.120`          | AzerothCore realm (`Materia`)                                                                                    |
 
 ### Ingress and DNS data flow
 
@@ -215,15 +216,16 @@ sequenceDiagram
     K->>K: per-app Kustomizations (ks.yaml, dependsOn, components)
     K->>C: HelmReleases / manifests (server-side apply)
     C-->>K: drift detected → re-apply
-    C-->>K: failed upgrade → fail-and-hold + alert
+    C-->>K: failed upgrade → retried in place, never rolled back + alert
     K-->>G: Alerts → Alertmanager → Pushover on errors
 ```
 
 The `cluster-apps` Kustomization patches **defaults into every child**: HelmRelease
 drift detection, `CreateReplace` CRD handling, and rollback cleanup on failure.
-Upgrade remediation is deliberately **not** defaulted — a failed upgrade fails and
-holds (recovery is roll-forward), so apps that migrate a database schema on boot are
-never auto-rolled-back onto an old image. Manual `kubectl` changes to Flux-managed
+Upgrade remediation is deliberately **not** defaulted. helm-controller runs with
+`DefaultToRetryOnFailure`, so a failed upgrade is retried in place about every 5 minutes
+and never rolled back (recovery is roll-forward): apps that migrate a database schema on
+boot are never auto-rolled-back onto an old image. Manual `kubectl` changes to Flux-managed
 resources are reverted on the next reconcile — Git is the only durable interface.
 
 ## Storage architecture
