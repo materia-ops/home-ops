@@ -29,6 +29,7 @@ spec:
                 - radarr-anime
                 - sonarr
                 - sonarr-anime
+                - tracearr
       toPorts: *http
     - fromEntities:
         - host
