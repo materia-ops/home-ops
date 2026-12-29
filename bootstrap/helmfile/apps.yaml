@@ -91,6 +91,9 @@ releases:
     namespace: flux-system
     needs:
       - security/onepassword-connect
+    values:
+      - web:
+          enabled: false
 
   - name: flux-instance
     namespace: flux-system

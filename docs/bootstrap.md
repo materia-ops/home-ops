@@ -13,8 +13,7 @@ read at runtime from the _same_ files Flux reconciles later
 [`bootstrap/helmfile/templates/`](../bootstrap/helmfile/templates)). When Flux takes
 over it adopts identical releases — zero drift, nothing to keep in sync. There are two
 exceptions, both closed by Flux after handoff: Cilium's Hubble relay, which bootstrap
-leaves off, and the flux-operator web UI config, which the helmfile cannot supply and
-which stops the `apps` stage today (see stage 5 and Stage 2).
+leaves off, and the flux-operator web UI, which it turns off (see stage 5 and Stage 2).
 
 Secrets follow the same rule: nothing secret is stored in `bootstrap/`. Manifests
 contain `ref+op://` references that [`vals`](https://github.com/helmfile/vals) resolves
@@ -97,15 +96,13 @@ and merged by `talosctl machineconfig patch` — see [`talos/README.md`](../talo
 
 ### 3. `kubeconfig` (direct) — temporary API access
 
-Fetches the kubeconfig and is meant to point its server at the first Talos endpoint
+Fetches the kubeconfig and points its server at the first Talos endpoint
 (`endpoints[0]` of the talosconfig): the normal API endpoint (`matalos.internal` → the
 `192.168.10.20` VIP) is a Cilium BGP LoadBalancer that doesn't exist yet.
 
-Known gap: the pin does not take effect. The recipe sets the server on a cluster entry
-named `main`, and Talos names the entry `matalos`, so the kubeconfig still points at the
-VIP and stage 4 waits for ever. When stage 4 starts waiting, run
-`KUBECONFIG=./kubeconfig kubectl config set-cluster matalos --server https://<node>:6443`
-from a second shell in the repo root, with that endpoint as `<node>`.
+The recipe names the cluster entry `matalos`, after `clusterName` in
+[`talos/cluster.yaml.j2`](../talos/cluster.yaml.j2). If that name changes, change both:
+with a wrong name the pin does nothing, and stage 4 waits for ever.
 
 ### 4. `base` — namespaces, seed secrets, CRDs
 
@@ -145,42 +142,22 @@ then applies two things:
 | 7   | **flux-operator** (flux-system)    | Flux lifecycle manager                                                                                                                                                                            |
 | 8   | **flux-instance** (flux-system)    | The `FluxInstance`: GitRepository `https://github.com/materia-ops/home-ops.git`, path `kubernetes/flux/cluster`                                                                                   |
 
-Two known gaps stop a from-scratch rebuild here today: the first fails this stage, the
-second keeps Flux from starting after it. Both are read from the manifests and upstream
-source; neither has been reproduced.
+Two details keep this stage from stopping on a from-scratch cluster. Both were rendered,
+and neither has been run on a real rebuild.
 
-- **flux-operator does not start.** Its HelmRelease takes the web UI's OAuth2 client ID
+- **flux-operator is installed with its web UI off.** The UI takes its OAuth2 client ID
   and secret through `valuesFrom`, from the `flux-web-client` Secret that External
-  Secrets creates once Flux runs, and the helmfile reads `spec.values` only. Installed
-  without them the operator exits at startup, the release never becomes ready, and the
-  stage fails before flux-instance. A re-run fails the same way. Until the helmfile
-  carries the override itself, give the release in
-  [`bootstrap/helmfile/apps.yaml`](../bootstrap/helmfile/apps.yaml) a `values:` entry
-  that turns the web UI off:
+  Secrets creates once Flux runs, and the helmfile reads `spec.values` only. Without them
+  the operator exits at startup. The `values:` entry on the release in
+  [`bootstrap/helmfile/apps.yaml`](../bootstrap/helmfile/apps.yaml) turns the UI off, and
+  Flux turns it back on when it reconciles the release.
+- **CoreDNS falls back to the Pi-holes.** External names go to the in-cluster
+  dnscrypt-proxy (`192.168.10.2`), which Flux deploys later. Until then CoreDNS uses the
+  two Pi-holes, so flux-operator and Flux can resolve `ghcr.io` and `github.com`. The
+  `sequential` policy keeps normal traffic on dnscrypt-proxy.
 
-    ```yaml
-    - name: flux-operator
-      namespace: flux-system
-      needs:
-          - security/onepassword-connect
-      values:
-          - web:
-                enabled: false
-    ```
-
-    `helmfile -f bootstrap/helmfile/apps.yaml template --selector name=flux-operator`
-    must then print no `web-config`, and `WEB_SERVER_PORT` must be `"0"`. Flux turns the
-    web UI back on when it reconciles the release. The override has been rendered, not
-    run on a cluster.
-
-- **Pods have no external DNS.** CoreDNS forwards external names only to the in-cluster
-  dnscrypt-proxy (`192.168.10.2`), which Flux deploys later, so on a from-scratch
-  rebuild flux-operator and Flux cannot resolve `ghcr.io` or `github.com`. Before a
-  rebuild, merge a Pi-hole fallback into the coredns HelmRelease: add `192.168.1.2` and
-  `192.168.20.2` after `192.168.10.2` in the `forward` plugin of the `.` zone, with
-  `policy sequential` in its `configBlock`. Without the policy CoreDNS picks an upstream
-  at random, and most cluster queries would go to the Pi-holes and their home NextDNS
-  profile. Nobody has tried this on a rebuild.
+A release that gains a `valuesFrom` has the same problem as flux-operator: the helmfile
+does not see it.
 
 ### 6. `kubeconfig` (final)
 
@@ -209,11 +186,10 @@ The moment the `FluxInstance` is ready, Flux clones `main`, applies
 everything under `kubernetes/apps/` — including the eight bootstrap releases, which it
 adopts cleanly because helmfile installed them from the very same values. Two releases
 differ. Cilium is installed without Hubble relay, which cannot become ready until CoreDNS
-exists, and flux-operator has to be installed without its web UI (the override in
-stage 5), whose OAuth2 client ID and secret come from the `flux-web-client` Secret that
+exists, and flux-operator is installed without its web UI (stage 5), whose OAuth2 client ID and secret come from the `flux-web-client` Secret that
 External Secrets creates. Flux turns both on. Re-running the `apps` stage on a live
-cluster therefore removes relay, and with the override the web UI, until helm-controller
-next reconciles the releases. Stateful apps
+cluster therefore removes relay and the web UI until helm-controller next reconciles the
+releases. Stateful apps
 with the `kopiur/backup` component have their PVC populated by a kopiur `Restore` as it is
 provisioned, so **application data restores automatically from the Kopia repository on the
 NAS** during a rebuild. Databases are not covered by this. Postgres (authentik, tracearr)
