@@ -472,9 +472,9 @@ notes of what it wraps, and a bump outside `kubernetes/`, which konflate does no
 
 Anyone can comment on a public PR, so the reviewer tells konflate's comment and its own
 earlier comments from look-alikes by who posted them, not by how they look. A workflow
-step fetches konflate's by the ID of the GitHub App that posted it
-([`konflate_comment.py`](../.github/scripts/konflate_comment.py)) and waits up to three
-minutes for the head commit's render. It accepts two Apps, `materia-minion` (3732308) and
+step fetches konflate's by the ID of the GitHub App that posted it as itself, not for a
+person ([`konflate_comment.py`](../.github/scripts/konflate_comment.py)), and waits up to
+three minutes for the head commit's render. It accepts two Apps, `materia-minion` (3732308) and
 `materia-status` (6457363). Its own are the ones the job's token authored
 (`viewerDidAuthor`), which no login can imitate, that start with `**Verdict**`, which no
 other workflow commenting under that token does. That holds for the verdict and the rule

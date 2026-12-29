@@ -2,10 +2,11 @@
 """Fetch konflate's comment on a pull request for the AI review to read.
 
 Anyone can comment on a public pull request, and a login or a comment's text
-can be imitated. The GitHub App that posted a comment cannot, so this takes
-only a comment that one of --app-id posted and that starts with konflate's
-marker for this pull request. It waits for the comment to name the head
-commit, because konflate edits one comment in place after each render.
+can be imitated. So this takes only a comment that one of --app-id posted as
+itself and that starts with konflate's marker for this pull request. A comment
+an App posts for a person carries the App's ID too, but its author is that
+person, not a bot. It waits for the comment to name the head commit, because
+konflate edits one comment in place after each render.
 
 Usage:
   konflate_comment.py --repo owner/name --pr N --head SHA --app-id ID [--app-id ID] --out FILE [--wait SECONDS]
@@ -36,7 +37,8 @@ def fetch(repo, pr):
 def pick(comments, pr, app_ids):
     marker = f"<!-- konflate:pr-{pr} -->"
     found = [c for c in comments
-             if (c.get("performed_via_github_app") or {}).get("id") in app_ids
+             if (c.get("user") or {}).get("type") == "Bot"
+             and (c.get("performed_via_github_app") or {}).get("id") in app_ids
              and (c.get("body") or "").startswith(marker)]
     return max(found, key=lambda c: c.get("updated_at") or "", default=None)
 

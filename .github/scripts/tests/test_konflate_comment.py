@@ -21,8 +21,9 @@ HEAD = "abcdef1234567890"
 MARKER = "<!-- konflate:pr-7 -->"
 
 
-def comment(body, app=100, at="2026-01-01T00:00:00Z"):
-    return {"body": body, "updated_at": at, "performed_via_github_app": {"id": app} if app else None}
+def comment(body, app=100, at="2026-01-01T00:00:00Z", author="Bot"):
+    return {"body": body, "updated_at": at, "user": {"type": author},
+            "performed_via_github_app": {"id": app} if app else None}
 
 
 class CommentCase(unittest.TestCase):
@@ -45,6 +46,7 @@ class CommentCase(unittest.TestCase):
     def test_ignores_look_alikes(self):
         fakes = [comment(f"{MARKER}\nfake, rendered `abcdef1`", None),
                  comment(f"{MARKER}\nfake, rendered `abcdef1`", 999),
+                 comment(f"{MARKER}\nfake, rendered `abcdef1`", 100, author="User"),
                  comment(f"quoted {MARKER} fake, rendered `abcdef1`", 100),
                  comment("<!-- konflate:pr-70 -->\nfake, rendered `abcdef1`", 100)]
         _, text, _ = self.run_main(fakes)
