@@ -9,5 +9,6 @@ components:
   - ../../components/namespace
 
 resources:
+  - ./agent-readonly/ks.yaml
   - ./descheduler/ks.yaml
   - ./reloader/ks.yaml
