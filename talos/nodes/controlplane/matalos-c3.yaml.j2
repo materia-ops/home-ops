@@ -28,6 +28,11 @@ params:
   net.ipv6.conf.eno1.disable_ipv6: "1"
 ---
 apiVersion: v1alpha1
+kind: SysfsConfig
+params:
+  devices.system.cpu.intel_pstate.max_perf_pct: "80"
+---
+apiVersion: v1alpha1
 kind: LinkAliasConfig
 name: net0
 selector:
