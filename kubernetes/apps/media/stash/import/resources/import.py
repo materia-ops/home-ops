@@ -8,7 +8,8 @@ sets one of three tags on the scene: "Import: ready", "Import: check" or
 moved out. No match is ever saved.
 
 An inbox scene that has a saved match belongs in the library folder its inbox
-subfolder names, or else in the one of its studio, parent studio or performer.
+subfolder names. Without a subfolder it belongs in the one of its studio, or
+else of its parent studio or performer.
 MOVE_MODE=list logs where each would go, MOVE_MODE=move moves it through Stash.
 A scene without exactly one fitting folder stays, with the reason in the log.
 The reason for each verdict goes to the log. Exits 1 when Stash cannot be
@@ -210,12 +211,14 @@ class Library:
                 if folder:
                     self.folders[folder].append({key_of(owner) for owner in owners_of(scene)})
                     self.nested[folder] += os.path.dirname(file["path"]) != folder
+        known = set().union(*(known_as(owner) for scene in scenes for owner in owners_of(scene)))
+        self.named = {folder for folder in self.folders if plain(os.path.basename(folder)) in known}
 
     def of(self, owner):
-        """Folders named after a studio or performer, or holding almost only their scenes."""
+        """Folders named after a studio or performer, or named after nobody and almost all theirs."""
         return {folder for folder, scenes in self.folders.items()
                 if plain(os.path.basename(folder)) in known_as(owner)
-                or len(scenes) >= 3 and sum(key_of(owner) in keys for keys in scenes) >= 0.9 * len(scenes)}
+                or folder not in self.named and len(scenes) >= 3 and sum(key_of(owner) in keys for keys in scenes) >= 0.9 * len(scenes)}
 
     def of_all(self, owners):
         return set().union(*map(self.of, owners))
@@ -229,6 +232,8 @@ class Library:
         fits = {folder for folder in self.folders if hint and plain(os.path.basename(folder)) == hint}
         if not fits and hint:
             fits = self.of_all(owner for owner in [*owners_of(scene), *others] if hint in known_as(owner))
+        if not fits and hint:
+            return None, "no library folder for its inbox subfolder"
         if not fits and studio:
             fits, why = self.of(studio), "studio"
         if not fits:
