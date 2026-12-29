@@ -173,7 +173,8 @@ flowchart TD
 - **Home DNS chain:** clients → Pi-hole (blocklists) → the Pi's own local
   dnscrypt-proxy → the NextDNS home profile (threat intel, native trackers). The
   in-cluster dnscrypt-proxy at `.2` serves only CoreDNS, via the separate
-  NextDNS "kubernetes" profile, and is not a Pi-hole upstream. A
+  NextDNS "kubernetes" profile, and is not a Pi-hole upstream. CoreDNS falls back
+  to the Pi-holes only while `.2` does not answer. A
   GitHub-webhooks **Skip rule** in the Cloudflare WAF sits above the "Block
   Non AU" geo-block so US-origin webhook deliveries reach the tunnel.
 

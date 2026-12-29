@@ -144,34 +144,18 @@ be re-run, but see the caution below the table first:
 Full detail per stage in [bootstrap.md](./bootstrap.md#stage-1--just-bootstrap-cluster).
 
 > [!CAUTION]
-> As written, the pipeline does not finish on a from-scratch cluster. Three known gaps
-> stop it, in the order a run meets them. They are read from the recipes, the manifests
-> and upstream source; none has been reproduced.
->
-> - **`kubeconfig` (direct):** the pin to a node does not take effect, so `base` waits
->   for ever on an API endpoint that does not exist yet. When it starts waiting, run
->   `KUBECONFIG=./kubeconfig kubectl config set-cluster matalos --server https://<node>:6443`
->   from a second shell in the repo root, with a control-plane node's address.
-> - **`apps`, at flux-operator:** its web UI config needs the `flux-web-client` Secret,
->   which Flux itself creates. The operator exits at startup, the stage fails before
->   flux-instance, and a re-run stops at the same place. To get past it, install
->   flux-operator with its web UI turned off for the bootstrap run:
->   [bootstrap.md](./bootstrap.md#5-apps--the-core-runtime-in-dependency-order) has the
->   override.
-> - **External DNS for pods:** CoreDNS forwards external names only to the in-cluster
->   dnscrypt-proxy (`192.168.10.2`), which Flux deploys later, so flux-operator and Flux
->   cannot resolve `ghcr.io` or `github.com`. Before a rebuild, merge a Pi-hole fallback
->   into the coredns HelmRelease:
->   [bootstrap.md](./bootstrap.md#5-apps--the-core-runtime-in-dependency-order) has the
->   details.
+> The pipeline has never been run end to end. Three faults that would have stopped it were
+> found by reading, and fixed: the kubeconfig pin, flux-operator's web UI, and external
+> DNS for pods. [bootstrap.md](./bootstrap.md#5-apps--the-core-runtime-in-dependency-order)
+> explains the last two. Expect to find more on a real rebuild.
 
 ## Stage 3 — Flux converges on Git
 
 The moment the `FluxInstance` is ready, Flux clones `main` and reconciles everything
 under `kubernetes/apps/` — adopting the eight bootstrap releases, which helmfile
 installed from the same `spec.values` Flux uses. Two differ until Flux takes over:
-Cilium is installed without Hubble relay, and flux-operator has to be installed without
-its web UI (the caution above), because the UI's config takes its OIDC client from a
+Cilium is installed without Hubble relay, and flux-operator without its web UI, because
+the UI's config takes its OIDC client from a
 Secret that only exists once Flux has run. Expect 10–20 minutes of churn
 while the dependency ordering works itself out; transient `dependency not ready`
 messages are normal. To nudge it (or after fixing something):
@@ -224,12 +208,12 @@ just kube browse-pvc <namespace> <claim>
 This runbook has no procedure for bringing back the Kopia repository itself. Whatever copy
 it is restored from, copy it back **completely** before the cluster can reach it: finish
 the copy, and only then export `nas.internal:/mnt/apps/kopiur` or start Stage 2.
-While the export is missing, kopiur cannot mount it and the app volumes wait. **An export
-that exists but is empty is not safe:** the `ClusterRepository` does not set
-`create.enabled: false`, so on a rebuilt cluster kopiur creates a new, empty repository
-there. With an empty or a partly copied repository it finds no snapshot for an app and
-creates that app's volume empty for good. `KOPIA_PASSWORD` in the `kopiur-template`
-1Password item opens the repository.
+While the export is missing or empty, the app volumes wait: the `ClusterRepository` sets
+`create.enabled: false`, so kopiur reports the repository as not initialised and does not
+create a new one. **A partly copied repository is not safe:** kopiur can open it, finds no
+snapshot for an app, and creates that app's volume empty for good. To start over with a new
+repository on purpose, set `create.enabled` to `true` for its first run. `KOPIA_PASSWORD`
+in the `kopiur-template` 1Password item opens the repository.
 
 ### Postgres (CloudNativePG)
 
