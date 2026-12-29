@@ -432,9 +432,8 @@ disables schedules in a public repo after 60 days without activity, and that one
 
 ### `claude-review.yaml` — report-only PR review
 
-Runs [claude-code-action](https://github.com/anthropics/claude-code-action) on every
-same-repo, non-draft PR and posts **one** top-level comment plus inline anchors for
-concrete problems. For dependency bumps it walks every release between old and new
+Runs Claude Code on every same-repo, non-draft PR and posts **one** top-level comment,
+which gives the file and line of each problem that has one. For dependency bumps it walks every release between old and new
 and maps findings against what this repo actually configures; for everything else it
 checks manifests, Flux wiring and CLAUDE.md conventions. It is report-only (L1): it
 never approves, requests changes or merges, and its tool allowlist is read-only plus
@@ -480,17 +479,26 @@ three minutes for the head commit's render. It accepts two Apps, `materia-minion
 other workflow commenting under that token does. That holds for the verdict and the rule
 that skips an already-reviewed change as well as for the Mechanical line.
 
-When a run fails, a last step prints the error code from the action's execution file,
-because the action's own log leaves the reason out. It prints the result message too
-only when the model never ran; after that the message can carry text shaped by the PR.
+The review runs `claude -p` itself instead of using claude-code-action, because the
+monthly API credits of the Claude plan pay for the first and not for the second.
+[`run_review.py`](../.github/scripts/run_review.py) signs in with the API key. When that
+login cannot be used (credits gone, key rejected or missing), it runs the review on the
+subscription instead and the job shows a warning. Its log line names the login that was
+used and the estimated cost. A review that started and failed is not run twice, unless
+the credits ran out during it.
+
+When a run fails, a last step prints the error code from Claude's output file, which the
+log otherwise leaves out. It prints the result message too only when the model never ran;
+after that the message can carry text shaped by the PR.
 
 It runs on `pull_request_target`, so main's copy of the workflow holds the credentials
-under `ci-main`. It loads only `op://ci/claude/CLAUDE_CODE_OAUTH_TOKEN` and comments
-with `GITHUB_TOKEN`; the github-bot key never enters it. The workspace root is main's
+under `ci-main`. It loads only `ANTHROPIC_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN` from
+`op://ci/claude` and comments with `GITHUB_TOKEN`; the github-bot key never enters it. The workspace root is main's
 tree, so CLAUDE.md, `.claude/` settings and the evidence script are never the PR's. The
 PR head is checked out under `_pr/` as data for the model to read. A same-repo guard
 keeps forks out. The prompt treats PR bodies and changelogs as untrusted data.
-Residual risk: a prompt injection in a PR could leak the Claude token.
+Residual risk: a prompt injection in a PR could leak a Claude login. The API key belongs
+to a Console workspace with a spend limit, which caps what a leaked key can cost.
 
 Before the model runs, an **upgrade-evidence** step collects the release notes
 deterministically instead of leaving the research to the model.
