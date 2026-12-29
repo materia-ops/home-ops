@@ -13,16 +13,16 @@ entries:
       check_ip: true
       check_username: true
 
-  # Reusable predicate: True when the client is on a local/private network. ak_client_ip
-  # is Authentik's properly-resolved client IP; .is_private covers RFC1918 + loopback +
-  # link-local, not CGNAT (100.64.0.0/10). Negate it on a binding to gate "remote only".
+  # Reusable predicate: True when the client is on a local/private network and not behind
+  # Cloudflare: a remote client can forge the X-Forwarded-For entry ak_client_ip reads.
+  # .is_private excludes CGNAT (100.64.0.0/10). Negate it on a binding to gate "remote only".
   - id: policy_lan_check
     model: authentik_policies_expression.expressionpolicy
     identifiers:
       name: materia-lan-check
     attrs:
       expression: |
-        return ak_client_ip.is_private
+        return ak_client_ip.is_private and "HTTP_CF_RAY" not in http_request.META
 
   # ── Passkey detection (drives passkey-first login) ────────────────────────────
   # True when the identified (pending) user has a confirmed WebAuthn passkey; gates the
