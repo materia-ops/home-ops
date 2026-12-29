@@ -22,7 +22,7 @@ entries:
       name: materia-lan-check
     attrs:
       expression: |
-        return ak_client_ip.is_private
+        return ak_client_ip.is_private and "HTTP_CF_RAY" not in http_request.META
 
   # ── Passkey detection (drives passkey-first login) ────────────────────────────
   # True when the identified (pending) user has a confirmed WebAuthn passkey; gates the
