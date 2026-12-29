@@ -56,6 +56,7 @@ spec:
                 cpu: 100m
                 memory: 512Mi
               limits:
+                cpu: "2"
                 memory: 2Gi
     defaultPodOptions:
       # SQLite-backed; give the DB time to flush on the zeroscaler's SIGTERM
