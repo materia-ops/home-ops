@@ -9,9 +9,10 @@ uploads it, which also locks that poster in Silo.
 
 A poster Silo already shows is skipped, so a run that stops early is finished by
 the next one. Any other poster is replaced, one chosen by hand included. Exits 1
-when Silo cannot be reached, a library has no titles, or an upload fails.
+when Silo cannot be reached, a library has no titles, or any poster fails.
 """
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -51,9 +52,9 @@ def call(path, params=None, body=None, headers=None):
             if error.code < 500 or last:
                 detail = error.read(300).decode(errors="replace")
                 raise RuntimeError(f"Silo answered {error.code} to {path}: {detail}") from None
-        except OSError as error:
+        except (OSError, ValueError, http.client.HTTPException) as error:
             if last:
-                raise RuntimeError(f"Silo did not answer {path}: {error}") from None
+                raise RuntimeError(f"Silo gave no usable answer to {path}: {error!r}") from None
         time.sleep(5 * attempt)
 
 
@@ -148,14 +149,20 @@ def main():
         if not title["set"]:
             print(f"NO SET {title['name']}: {', '.join(sorted(title['folders']))}")
             continue
+        posters = []
         try:
-            posters = list(wanted_posters(content_id, title, profile))
-        except RuntimeError as error:
+            for poster in wanted_posters(content_id, title, profile):
+                posters.append(poster)
+        except (OSError, RuntimeError) as error:
             failed += 1
             print(f"FAILED {title['name']}: {error}")
-            continue
         for target, what, shown, name in posters:
-            data, mark = read_poster(title["set"], name)
+            try:
+                data, mark = read_poster(title["set"], name)
+            except OSError as error:
+                failed += 1
+                print(f"FAILED {title['name']}, {what}: {error}")
+                continue
             if mark in shown:
                 current += 1
                 continue
