@@ -4,8 +4,7 @@ Flux GitOps monorepo for the Materia Talos Kubernetes cluster. Everything
 merged here reconciles onto a live cluster: the default posture is small,
 reviewable, reversible changes. This repo is PUBLIC — no secrets in git,
 ever; secrets flow through ExternalSecrets (one 1Password item per app;
-a credential with no single owning app has its own item, e.g.
-`azerothcore`, `cloudflare`, `ghcr-pull`).
+a shared item where apps share a credential: `azerothcore`, `ghcr-pull`).
 
 ## Shared checkout — never do branch work here
 
@@ -33,9 +32,8 @@ when he explicitly says `land` (global agent rules, PR / CI).
 Until home-ops runs Konflate 0.7.4, a PR that changes app manifests
 carries no other file (docs, `CLAUDE.md`, Renovate config): the Konflate
 check cannot render it otherwise (vault:
-`konflate-ocirepository-not-ready`). A scan exception such a PR needs
-goes in its own PR first; then merge `main` into the manifest branch.
-Delete this paragraph when 0.7.4 lands.
+`konflate-ocirepository-not-ready`). Delete this paragraph when 0.7.4
+lands.
 
 ## Layout
 
@@ -70,8 +68,7 @@ Delete this paragraph when 0.7.4 lands.
 
 - Sessions change the cluster via PRs + Flux, not kubectl — no live
   kubectl/flux mutations unless the task explicitly asks for them.
-- NEVER cut a stateful pod's shutdown short (`kubectl delete` with
-  `--force`, `--now`, or a `--grace-period` below the pod's own):
+- NEVER `kubectl delete --force --grace-period=0` a stateful pod:
   preStop hooks (e.g. the game server's world save) must finish.
 - The `kopiur/backup` component OWNS the `${APP}` PVC. Never declare a
   second PVC for an app that opts into it. KOPIUR_CAPACITY sizes the PVC
@@ -79,11 +76,8 @@ Delete this paragraph when 0.7.4 lands.
 - Resources annotated `kustomize.toolkit.fluxcd.io/substitute: disabled`
   skip `${VAR}` substitution — check before relying on variables in
   that app.
-- An app-template 5.x app that brings its own ServiceAccount manifest
-  sets `global.createDefaultServiceAccount: false`, or the chart renders
-  a conflicting default one, and names it in the controller's
-  `serviceAccount.name`. Apps with no ServiceAccount of their own set
-  neither.
+- app-template 5.x needs `createDefaultServiceAccount: false` plus an
+  explicit rbac ServiceAccount.
 - MySQL is pinned to 8.4 LTS: never bump the major, never automerge
   database images.
 - Live PromQL through the Grafana MCP: named metrics with label
@@ -103,8 +97,6 @@ steps 1 and 3.
 1. `just kube render-local-ks <ns> <ks>` (flate) renders clean for every
    affected app. `kustomize build` is only a rough fallback — it can't
    resolve Flux substitutions, so a clean run proves less than flate.
-   For `talos/` the check is `just talos validate`;
-   `python3 .github/scripts/repo_lint.py` must be clean for both.
 2. Conventions held (alphabetical ordering, neighbor-pattern layout,
    substitution rules).
 3. Read the konflate rendered diff for the PR — it is the ground truth
@@ -125,4 +117,4 @@ Code-describing docs (architecture, CI, troubleshooting) live in this
 repo. Work-describing docs — decisions, plans, handovers, reviews,
 prompts, anything cross-repo — live in the private
 `materia-ops/materia-vault` Obsidian vault; its root `AGENTS.md` holds
-the note contract (load the `materia-vault` skill before writing there).
+the note contract.
