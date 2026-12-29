@@ -174,12 +174,18 @@ Minor and patch bumps of these charts and images still wait for a person:
 - an authentik minor, because its feature releases (2026.8 to 2026.11) carry breaking
   changes and it cannot be downgraded. Its patches auto-merge,
   and get their own PRs while a minor waits;
+- an external-dns chart minor, because it wraps a 0.x app minor and a wrong one deletes
+  public DNS records. Its patches auto-merge;
 - app-template, because one bump touches nearly every app;
 - the cluster core: Kubernetes, Cilium, CoreDNS, Multus, Envoy Gateway, Rook-Ceph, the
-  CSI drivers, the snapshot controller, OpenEBS and Flux;
+  CSI drivers, the snapshot controller, OpenEBS and Flux, plus tuppr, etcd-defrag and
+  the Intel GPU resource driver;
 - the databases: MySQL, CNPG Postgres and its operator charts, the TimescaleDB operand,
   and Dragonfly and its operator;
 - mysqld-exporter, because it runs in the realm database pod and a bump restarts MySQL;
+- qBittorrent, because trackers approve clients by version and going back below 5.3
+  resets the WebUI settings. Its digest rebuilds still auto-merge;
+- Resolvarr, a young image that holds every arr API key;
 - the AzerothCore server image and the kopiur chart.
 
 Claude Review does not gate any of this. Its job passes whatever its verdict is, so a
