@@ -23,6 +23,7 @@ spec.loader.exec_module(rr)
 GOOD = {"type": "result", "is_error": False, "num_turns": 9, "total_cost_usd": 0.28, "result": "text from the pull request"}
 NO_CREDITS = {"type": "result", "is_error": True, "num_turns": 1, "total_cost_usd": 0, "result": "Credit balance too low"}
 RAN_OUT = {"type": "result", "is_error": True, "num_turns": 7, "total_cost_usd": 0.2, "result": "Credit balance is too low"}
+AT_LIMIT = {**RAN_OUT, "result": "You have reached your specified workspace API usage limits."}
 MODEL_FAILED = {"type": "result", "is_error": True, "num_turns": 60, "total_cost_usd": 1.5, "result": "text from the pull request"}
 
 
@@ -34,8 +35,10 @@ class ReviewCase(unittest.TestCase):
         def claude(command, input, stdout, env, **_):
             self.calls.append((command, input, env))
             answer = next(answers)
-            stdout.write('{"type": "system"}\nnot json\n' + (json.dumps(answer) + "\n" if answer else ""))
-            return subprocess.CompletedProcess(command, 0 if answer and not answer["is_error"] else 1, stderr="boom\n")
+            lines = answer if isinstance(answer, list) else [answer]
+            stdout.write('{"type": "system"}\nnot json\n' + "".join(json.dumps(line) + "\n" for line in lines))
+            good = lines and lines[-1].get("is_error") is False
+            return subprocess.CompletedProcess(command, 0 if good else 1, stderr="::error::boom\n")
 
         env = {"PATH": "x", "PROMPT": "review this", "API_KEY": "key", "SUBSCRIPTION_TOKEN": "token", **secrets}
         log = io.StringIO()
@@ -57,7 +60,7 @@ class ReviewCase(unittest.TestCase):
         self.assertIn("login: API credits | finished: True | turns: 9 | estimated cost: $0.28", log)
 
     def test_falls_back_when_the_credits_are_gone(self):
-        for result in (NO_CREDITS, RAN_OUT, None):
+        for result in (NO_CREDITS, RAN_OUT, AT_LIMIT, [], [{"type": "assistant", "error": "billing_error"}, NO_CREDITS]):
             code, log = self.run_main(result, GOOD)
             self.assertEqual(code, 0)
             self.assertEqual(self.logins(), [["ANTHROPIC_API_KEY"], ["CLAUDE_CODE_OAUTH_TOKEN"]])
@@ -70,9 +73,17 @@ class ReviewCase(unittest.TestCase):
         self.assertIn("no login for the API credits", log)
 
     def test_a_review_that_failed_is_not_run_twice(self):
-        code, _ = self.run_main(MODEL_FAILED)
-        self.assertEqual(code, 1)
-        self.assertEqual(len(self.calls), 1)
+        crashed = [{"type": "assistant", "message": {}}]
+        for result in (MODEL_FAILED, crashed):
+            code, _ = self.run_main(result)
+            self.assertEqual(code, 1)
+            self.assertEqual(len(self.calls), 1)
+
+    def test_says_why_a_login_could_not_be_used(self):
+        _, log = self.run_main(NO_CREDITS, GOOD)
+        self.assertIn("the model never ran: Credit balance too low\n", log)
+        _, log = self.run_main([], GOOD)
+        self.assertIn("the model never ran: ::error::boom\n", log)
 
     def test_fails_when_no_login_works(self):
         code, _ = self.run_main(NO_CREDITS, NO_CREDITS)

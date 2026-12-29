@@ -487,6 +487,11 @@ subscription instead and the job shows a warning. Its log line names the login t
 used and the estimated cost. A review that started and failed is not run twice, unless
 the credits ran out during it.
 
+Commands that Claude starts would inherit the API key, and one of them may post a comment.
+So the step sets `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`, which takes the key out of their
+environment and, with bubblewrap installed, hides other processes from them. Claude's own
+file reads are kept out of `/proc`.
+
 When a run fails, a last step prints the error code from Claude's output file, which the
 log otherwise leaves out. It prints the result message too only when the model never ran;
 after that the message can carry text shaped by the PR.
