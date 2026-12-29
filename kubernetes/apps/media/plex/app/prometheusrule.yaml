@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: plex-rules
+spec:
+  groups:
+    - name: plex.rules
+      rules:
+        - alert: PlexDown
+          expr: |-
+            gatus_results_endpoint_success{group="plex"} == 0
+            unless on ()
+            (kube_deployment_spec_replicas{namespace="media", deployment="plex"} == 0)
+          for: 10m
+          annotations:
+            summary: >-
+              Plex does not answer through its gateway while its Deployment is scaled up
+          labels:
+            severity: critical

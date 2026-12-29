@@ -103,6 +103,7 @@ spec:
           gatus.home-operations.com/endpoint: |-
             client:
               dns-resolver: udp://192.168.1.2:53
+            group: plex
             path: /identity
         hostnames:
           - "{{ .Release.Name }}.materia.wtf"
