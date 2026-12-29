@@ -176,8 +176,11 @@ source; neither has been reproduced.
 - **Pods have no external DNS.** CoreDNS forwards external names only to the in-cluster
   dnscrypt-proxy (`192.168.10.2`), which Flux deploys later, so on a from-scratch
   rebuild flux-operator and Flux cannot resolve `ghcr.io` or `github.com`. Before a
-  rebuild, merge a Pi-hole fallback (`192.168.1.2`, `192.168.20.2`) into the coredns
-  HelmRelease.
+  rebuild, merge a Pi-hole fallback into the coredns HelmRelease: add `192.168.1.2` and
+  `192.168.20.2` after `192.168.10.2` in the `forward` plugin of the `.` zone, with
+  `policy sequential` in its `configBlock`. Without the policy CoreDNS picks an upstream
+  at random, and most cluster queries would go to the Pi-holes and their home NextDNS
+  profile. Nobody has tried this on a rebuild.
 
 ### 6. `kubeconfig` (final)
 
@@ -214,8 +217,10 @@ next reconciles the releases. Stateful apps
 with the `kopiur/backup` component have their PVC populated by a kopiur `Restore` as it is
 provisioned, so **application data restores automatically from the Kopia repository on the
 NAS** during a rebuild. Databases are not covered by this. Postgres (authentik, tracearr)
-starts empty until it is restored from Garage, and the AzerothCore MySQL dumps are loaded
-by hand: see [disaster-recovery.md](./disaster-recovery.md#stage-4--application-data-restore).
+starts empty unless `components/cnpg/restore` is merged before the run (see
+[disaster-recovery.md](./disaster-recovery.md#stage-0--workstation-and-prerequisites)), and
+the AzerothCore MySQL dumps are loaded by hand: see
+[disaster-recovery.md](./disaster-recovery.md#stage-4--application-data-restore).
 
 Bootstrap artifacts are never touched again; day-2 changes all flow through Git
 (see [repo-workflow.md](./repo-workflow.md)).

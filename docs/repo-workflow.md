@@ -108,7 +108,9 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
    tunnel); a standalone `httproute.yaml` only where the chart's values cannot express
    the route. external-dns handles the records.
 6. Network policy: a `networkpolicy.yaml` (`CiliumNetworkPolicy`) that admits the
-   gateway the route is on and the node (`host`), as the recent apps do.
+   gateway the route is on and the node (`host`), as the recent apps do. If the app calls
+   in-cluster Services, also copy their `cluster` rule for ports 32768-60999: without it,
+   replies from a backend on the same node are dropped (cilium/cilium#47913).
 7. Behind Authentik forward-auth (the route must be on `envoy-internal`): add the proxy
    provider, application and group binding to the matching `apps-proxy-*` blueprint and
    the provider to `18-outpost.yaml`; for an admin app also add an `<app>-sso-guard`

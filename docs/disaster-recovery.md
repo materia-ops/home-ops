@@ -51,11 +51,13 @@ Everything runs from a workstation checkout of this repo:
   `kubernetes/apps/security/authentik/ks.yaml` and
   `kubernetes/apps/media/tracearr/ks.yaml`. Without it Flux creates both databases empty
   and Authentik comes up with no users. Remove the component again once both clusters
-  report healthy. If the archive was not reachable in time (Garage is lost, or was slow
-  to come up), CloudNativePG gives up after a few attempts and marks the cluster
-  unrecoverable. Once the archive is back, delete the cluster and its PVCs (steps 2 and
+  report healthy. If the archive is not reachable (Garage is lost, or slow to come up),
+  CloudNativePG marks the cluster unrecoverable but keeps retrying: once the archive is
+  back, the recovery should resume and the phase clear by themselves. Give it that chance
+  first. Only if it does not, delete the cluster and its PVCs (steps 2 and
   3 of the [restore procedure](../kubernetes/components/cnpg/restore/kustomization.yaml))
-  and run `flux reconcile ks <app> -n <namespace>` to start the recovery again.
+  and run `flux reconcile ks <app> -n <namespace>` to start the recovery again. This is
+  read from the operator's source at 1.31.0, not rehearsed.
 - **Network:** switch ports for the bare-metal nodes trunked (native VLAN 20, tagged
   70 + 90), so freshly booted nodes come up reachable on `192.168.20.0/24`.
 
@@ -159,7 +161,9 @@ Full detail per stage in [bootstrap.md](./bootstrap.md#stage-1--just-bootstrap-c
 > - **External DNS for pods:** CoreDNS forwards external names only to the in-cluster
 >   dnscrypt-proxy (`192.168.10.2`), which Flux deploys later, so flux-operator and Flux
 >   cannot resolve `ghcr.io` or `github.com`. Before a rebuild, merge a Pi-hole fallback
->   (`192.168.1.2`, `192.168.20.2`) into the coredns HelmRelease.
+>   into the coredns HelmRelease:
+>   [bootstrap.md](./bootstrap.md#5-apps--the-core-runtime-in-dependency-order) has the
+>   details.
 
 ## Stage 3 — Flux converges on Git
 
@@ -220,9 +224,11 @@ just kube browse-pvc <namespace> <claim>
 This runbook has no procedure for bringing back the Kopia repository itself. Whatever copy
 it is restored from, copy it back **completely** before the cluster can reach it: finish
 the copy, and only then export `nas.internal:/mnt/apps/kopiur` or start Stage 2.
-While the repository is absent, kopiur's `ClusterRepository` is not ready and the app
-volumes wait. While it is only partly copied, kopiur can open it, find no snapshot for an
-app, and create that app's volume empty for good. `KOPIA_PASSWORD` in the `kopiur-template`
+While the export is missing, kopiur cannot mount it and the app volumes wait. **An export
+that exists but is empty is not safe:** the `ClusterRepository` does not set
+`create.enabled: false`, so on a rebuilt cluster kopiur creates a new, empty repository
+there. With an empty or a partly copied repository it finds no snapshot for an app and
+creates that app's volume empty for good. `KOPIA_PASSWORD` in the `kopiur-template`
 1Password item opens the repository.
 
 ### Postgres (CloudNativePG)
@@ -256,8 +262,9 @@ contents; names stay readable, with a `.bin` suffix). The crypt password and sal
 B2 keeps hidden (deleted or superseded) objects for 30 days.
 
 `postgres-silo` is the exception: it is a standalone cluster, not built from
-`components/cnpg/app`, with no barman archive and no B2 copy. After a rebuild, or after
-losing the disk of the node it runs on, its database starts empty.
+`components/cnpg/app`, with no barman archive and no B2 copy. After a rebuild its database
+starts empty. After losing the disk of the node it runs on, it does not start at all until
+its Cluster is deleted and Flux creates it again, empty.
 
 **If Garage survived**, restore as normal: the B2 copy is not involved.
 
@@ -306,7 +313,7 @@ archive back on the LAN first:
     the original barman objects.
     To recover objects hidden in the last 30 days, add `--s3-version-at "<time before the loss>"`.
 
-4. Follow the `components/cnpg/restore` procedure unchanged, then `flux resume hr
+4. Follow the `components/cnpg/restore` procedure with the two additions above, then `flux resume hr
    postgres-<app>-b2-sync -n <ns>` and patch `suspend` back to `false`.
 
 #### Restore drill

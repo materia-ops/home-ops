@@ -61,8 +61,8 @@ Defence in depth, roughly outermost-in:
   [disaster-recovery.md](./disaster-recovery.md#postgres-cloudnativepg). Silo's Postgres
   (`postgres-silo`) is outside that component and has no archive.
 - **Not backed up** — VictoriaMetrics, VictoriaLogs, Alertmanager, Grafana and Gatus in
-  `o11y`, tracearr's Dragonfly, raidscope's reports, the GeoIP mirror and the AzerothCore
-  client data. Their volumes start empty after a rebuild, and the client data has to be
+  `o11y`, Silo's Postgres, tracearr's Dragonfly, raidscope's reports, the GeoIP mirror and
+  the AzerothCore client data. Their volumes start empty after a rebuild, and the client data has to be
   extracted again by hand.
 - **DNS resilience** — two Pi-holes on separate Pis; Ansible rolls DNS changes
   one Pi at a time with a resolve check between hosts.
@@ -123,7 +123,8 @@ Defence in depth, roughly outermost-in:
   from the others), and, if they ran there, the only instance of tracearr's Postgres
   (restore it with
   [`components/cnpg/restore`](../kubernetes/components/cnpg/restore/kustomization.yaml))
-  and of Silo's (it has no archive, so it starts empty). To reset one node of a running
+  and of Silo's (it has no archive: delete the `postgres-silo` Cluster and its PVC, then
+  `flux reconcile ks silo -n media` creates an empty one). To reset one node of a running
   cluster use `just talos reset-node <node> --graceful=true --reboot`, which drains it
   and leaves etcd first: the recipe's default is the total-loss form and does neither.
   Neither the replica re-clone nor the graceful reset has been rehearsed here.
@@ -207,8 +208,9 @@ automation in place:
   header (the first worker also needs `workers.yaml.j2`, see
   [talos/README.md](../talos/README.md)), a neighbour line in `bgp.conf` uploaded to the
   UDM by hand, a switch port trunked for VLANs 20/70/90, and
-  `just talos apply-node <node> --insecure` (a new node is in maintenance mode). Merging
-  the node file re-runs the Pi-hole play, which adds the node to FTL's ACL. Ceph picks up
+  `just talos apply-node <node> --insecure` (a new node is in maintenance mode). Merge the
+  node file before that last step: the merge re-runs the Pi-hole play, which adds the DNS
+  name `apply-node` needs and the node's entry in FTL's ACL. Ceph picks up
   a Micron 7450 960 GB (`MTFDKBA960TFR`) through the `devicePathFilter`; any other disk
   needs the filter changed.
 - **Network** — 10 GbE core (aggregation switch, LACP everywhere) means east-west
