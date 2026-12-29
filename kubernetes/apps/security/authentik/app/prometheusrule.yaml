@@ -124,12 +124,12 @@ spec:
             severity: critical
         - alert: FailedSystemTasks
           annotations:
-            message: System task {{ $labels.actor_name }} has failed on authentik instance {{ $labels.instance }}
+            message: authentik system task {{ $labels.actor_name }} has failed
             summary: Failed system tasks
           expr: sum(increase(authentik_tasks_errors_total[2h])) by (actor_name) > 0
           for: 2h
           labels:
-            severity: critical
+            severity: warning
         - alert: DisconnectedOutposts
           annotations:
             message: Outpost {{ $labels.outpost }} has at least 1 disconnected instance

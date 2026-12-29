@@ -19,6 +19,19 @@ spec:
           labels:
             severity: warning
 
+        - alert: CRDPublisherPublishErrors
+          expr: |-
+            sum(increase(crdpublisher_publish_cycle_total{result="error"}[1h])) > 0
+            or
+            max(crdpublisher_last_successful_publish_timestamp) == 0
+          for: 15m
+          annotations:
+            summary: >-
+              crd-schema-publisher failed to publish; schemas.materia.wtf stays stale until the next
+              CRD change or a restart
+          labels:
+            severity: warning
+
         - alert: CRDStatusWriteLoop
           expr: |-
             sum(increase(apiserver_request_total{job="apiserver", resource="customresourcedefinitions", subresource="status", verb!~"GET|LIST|WATCH"}[30m])) > 30

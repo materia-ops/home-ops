@@ -146,6 +146,10 @@ spec:
       env:
         - name: AUTHENTIK_WORKER__THREADS
           value: "1"
+      metrics:
+        enabled: true
+        serviceMonitor:
+          enabled: true
       resources:
         requests:
           cpu: 300m
