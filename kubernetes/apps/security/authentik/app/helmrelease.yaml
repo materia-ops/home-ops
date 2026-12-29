@@ -152,6 +152,15 @@ spec:
           memory: 256Mi
         limits:
           memory: 1Gi
+      volumeMounts:
+        - name: oidc-signing
+          mountPath: /oidc-signing
+          readOnly: true
+      volumes:
+        - name: oidc-signing
+          secret:
+            secretName: authentik-oidc-signing
+            optional: true
     prometheus:
       rules:
         enabled: false # managed via prometheusrule.yaml with corrected metric names

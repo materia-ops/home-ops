@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: authentik-oidc-signing
+spec:
+  commonName: authentik-oidc-signing
+  duration: 2160h
+  issuerRef:
+    kind: Issuer
+    name: authentik-oidc-signing
+  privateKey:
+    algorithm: MLDSA
+    size: 65
+    rotationPolicy: Always
+  renewBefore: 720h
+  secretName: authentik-oidc-signing
+  usages:
+    - digital signature
