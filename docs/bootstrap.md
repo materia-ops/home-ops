@@ -145,7 +145,9 @@ then applies two things:
 | 7   | **flux-operator** (flux-system)    | Flux lifecycle manager                                                                                                                                                                            |
 | 8   | **flux-instance** (flux-system)    | The `FluxInstance`: GitRepository `https://github.com/materia-ops/home-ops.git`, path `kubernetes/flux/cluster`                                                                                   |
 
-Two known gaps stop this stage on a from-scratch cluster today:
+Two known gaps stop a from-scratch rebuild here today: the first fails this stage, the
+second keeps Flux from starting after it. Both are read from the manifests and upstream
+source; neither has been reproduced.
 
 - **flux-operator does not start.** Its HelmRelease takes the web UI's OAuth2 client ID
   and secret through `valuesFrom`, from the `flux-web-client` Secret that External
@@ -154,7 +156,7 @@ Two known gaps stop this stage on a from-scratch cluster today:
   stage fails before flux-instance. A re-run fails the same way. Until the helmfile
   carries the override itself, give the release in
   [`bootstrap/helmfile/apps.yaml`](../bootstrap/helmfile/apps.yaml) a `values:` entry
-  that drops the web config:
+  that turns the web UI off:
 
     ```yaml
     - name: flux-operator
@@ -163,12 +165,13 @@ Two known gaps stop this stage on a from-scratch cluster today:
           - security/onepassword-connect
       values:
           - web:
-                config: null
+                enabled: false
     ```
 
     `helmfile -f bootstrap/helmfile/apps.yaml template --selector name=flux-operator`
-    must then print no `web-config`. Flux turns the web UI back on when it reconciles
-    the release. The override has been rendered, not run on a cluster.
+    must then print no `web-config`, and `WEB_SERVER_PORT` must be `"0"`. Flux turns the
+    web UI back on when it reconciles the release. The override has been rendered, not
+    run on a cluster.
 
 - **Pods have no external DNS.** CoreDNS forwards external names only to the in-cluster
   dnscrypt-proxy (`192.168.10.2`), which Flux deploys later, so on a from-scratch
@@ -203,7 +206,7 @@ The moment the `FluxInstance` is ready, Flux clones `main`, applies
 everything under `kubernetes/apps/` — including the eight bootstrap releases, which it
 adopts cleanly because helmfile installed them from the very same values. Two releases
 differ. Cilium is installed without Hubble relay, which cannot become ready until CoreDNS
-exists, and flux-operator has to be installed without its web UI config (the override in
+exists, and flux-operator has to be installed without its web UI (the override in
 stage 5), whose OAuth2 client ID and secret come from the `flux-web-client` Secret that
 External Secrets creates. Flux turns both on. Re-running the `apps` stage on a live
 cluster therefore removes relay, and with the override the web UI, until helm-controller

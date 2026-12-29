@@ -153,7 +153,7 @@ Full detail per stage in [bootstrap.md](./bootstrap.md#stage-1--just-bootstrap-c
 > - **`apps`, at flux-operator:** its web UI config needs the `flux-web-client` Secret,
 >   which Flux itself creates. The operator exits at startup, the stage fails before
 >   flux-instance, and a re-run stops at the same place. To get past it, install
->   flux-operator without that config for the bootstrap run:
+>   flux-operator with its web UI turned off for the bootstrap run:
 >   [bootstrap.md](./bootstrap.md#5-apps--the-core-runtime-in-dependency-order) has the
 >   override.
 > - **External DNS for pods:** CoreDNS forwards external names only to the in-cluster
@@ -167,7 +167,7 @@ The moment the `FluxInstance` is ready, Flux clones `main` and reconciles everyt
 under `kubernetes/apps/` — adopting the eight bootstrap releases, which helmfile
 installed from the same `spec.values` Flux uses. Two differ until Flux takes over:
 Cilium is installed without Hubble relay, and flux-operator has to be installed without
-its web UI config (the caution above), because that config takes its OIDC client from a
+its web UI (the caution above), because the UI's config takes its OIDC client from a
 Secret that only exists once Flux has run. Expect 10–20 minutes of churn
 while the dependency ordering works itself out; transient `dependency not ready`
 messages are normal. To nudge it (or after fixing something):

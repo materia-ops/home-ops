@@ -126,6 +126,7 @@ Defence in depth, roughly outermost-in:
   and of Silo's (it has no archive, so it starts empty). To reset one node of a running
   cluster use `just talos reset-node <node> --graceful=true --reboot`, which drains it
   and leaves etcd first: the recipe's default is the total-loss form and does neither.
+  Neither the replica re-clone nor the graceful reset has been rehearsed here.
 - **Need the Pi-hole API directly** (cluster down, or debugging from a workstation),
   but `curl http://192.168.1.2/api/...` is refused → the ACL is working. Query it on
   the Pi itself with the CLI, which logs in with FTL's local CLI password:
