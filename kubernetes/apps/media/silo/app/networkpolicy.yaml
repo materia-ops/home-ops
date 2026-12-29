@@ -30,6 +30,7 @@ spec:
                 - silo-posters
                 - sonarr
                 - sonarr-anime
+                - tracearr
       toPorts: *http
     - fromEntities:
         - host
