@@ -16,6 +16,8 @@ spec:
           server: nas.internal
   concurrency:
     maxConcurrentJobs: 3
+  create:
+    enabled: false
   encryption:
     passwordSecretRef:
       name: kopiur-secret
