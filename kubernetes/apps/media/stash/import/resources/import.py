@@ -9,7 +9,8 @@ moved out. No match is ever saved.
 
 An inbox scene that has a saved match belongs in the library folder its inbox
 subfolder names. Without a subfolder it belongs in the one of its studio, or
-else of its parent studio or performer.
+else of its parent studio or performer. A studio's folder can also be a
+subfolder of its parent studio's.
 MOVE_MODE=list logs where each would go, MOVE_MODE=move moves it through Stash.
 A scene without exactly one fitting folder stays, with the reason in the log.
 The reason for each verdict goes to the log. Exits 1 when Stash cannot be
@@ -203,22 +204,38 @@ class Library:
     def __init__(self, scenes, folders):
         self.paths = {file["path"] for scene in scenes for file in scene["files"]}
         shown = [folder for folder in folders if not os.path.basename(folder).startswith(".")]
-        self.folders = {folder: [] for folder in shown if folder != INBOX}
+        self.top = {folder for folder in shown if folder != INBOX}
+        self.folders = {folder: [] for folder in self.top}
         self.nested = dict.fromkeys(self.folders, 0)
         for scene in scenes:
             for file in scene["files"][:1]:
-                folder = next((f for f in self.folders if file["path"].startswith(f"{f}/")), None)
-                if folder:
-                    self.folders[folder].append({key_of(owner) for owner in owners_of(scene)})
-                    self.nested[folder] += os.path.dirname(file["path"]) != folder
-        known = set().union(*(known_as(owner) for scene in scenes for owner in owners_of(scene)))
+                top = next((f for f in self.top if file["path"].startswith(f"{f}/")), None)
+                if not top:
+                    continue
+                first, *rest = file["path"][len(top) + 1:].split("/")
+                for folder in [top, f"{top}/{first}"] if rest else [top]:
+                    self.folders.setdefault(folder, []).append({key_of(owner) for owner in owners_of(scene)})
+                    self.nested[folder] = self.nested.get(folder, 0) + (os.path.dirname(file["path"]) != folder)
+        known = set().union(*(known_as(owner) for scene in scenes for owner in [*owners_of(scene), *parents_of(scene)]))
         self.named = {folder for folder in self.folders if plain(os.path.basename(folder)) in known}
 
     def of(self, owner):
-        """Folders named after a studio or performer, or named after nobody and almost all theirs."""
-        return {folder for folder, scenes in self.folders.items()
-                if plain(os.path.basename(folder)) in known_as(owner)
-                or folder not in self.named and len(scenes) >= 3 and sum(key_of(owner) in keys for keys in scenes) >= 0.9 * len(scenes)}
+        """Folders named after a studio or performer, or named after nobody and almost all theirs.
+
+        A subfolder counts only for a studio, inside its parent studio's folder: elsewhere it may be
+        one performer's share of that studio. A child studio can also fill its parent's folder.
+        """
+        parent = owner.get("parent_studio")
+        fits = set()
+        for folder, scenes in self.folders.items():
+            in_top = folder in self.top
+            if named_after(folder, owner):
+                if in_top or named_after(os.path.dirname(folder), parent):
+                    fits.add(folder)
+            elif in_top and (folder not in self.named or named_after(folder, parent)):
+                if len(scenes) >= 3 and sum(key_of(owner) in keys for keys in scenes) >= 0.9 * len(scenes):
+                    fits.add(folder)
+        return fits
 
     def of_all(self, owners):
         return set().union(*map(self.of, owners))
@@ -226,10 +243,10 @@ class Library:
     def destination(self, scene):
         """Return (folder, reason), with no folder when the scene should stay."""
         hint = plain(next(iter(folder_hints(scene["files"][0]["path"])), ""))
-        studio = scene["studio"] or {}
-        others = [owner for owner in [studio.get("parent_studio"), *scene["performers"]] if owner]
+        studio = scene["studio"]
+        others = [*parents_of(scene), *scene["performers"]]
         why = "inbox subfolder"
-        fits = {folder for folder in self.folders if hint and plain(os.path.basename(folder)) == hint}
+        fits = {folder for folder in self.top if hint and plain(os.path.basename(folder)) == hint}
         if not fits and hint:
             fits = self.of_all(owner for owner in [*owners_of(scene), *others] if hint in known_as(owner))
         if not fits and hint:
@@ -240,6 +257,7 @@ class Library:
             fits, why = self.of_all(others), "parent studio or performer"
         if not fits:
             return None, "no folder for its studio or performers"
+        fits -= {os.path.dirname(folder) for folder in fits}
         if len(fits) > 1:
             return None, f"fits several folders: {', '.join(sorted(fits))}"
         folder = fits.pop()
@@ -252,9 +270,18 @@ def owners_of(scene):
     return [owner for owner in [scene["studio"], *scene["performers"]] if owner]
 
 
+def parents_of(scene):
+    parent = (scene["studio"] or {}).get("parent_studio")
+    return [parent] if parent else []
+
+
 def known_as(owner):
     names = [owner["name"], *(owner.get("aliases") or owner.get("alias_list") or [])]
     return {plain(name) for name in names if plain(name)}
+
+
+def named_after(folder, owner):
+    return bool(owner) and plain(os.path.basename(folder)) in known_as(owner)
 
 
 def key_of(owner):
