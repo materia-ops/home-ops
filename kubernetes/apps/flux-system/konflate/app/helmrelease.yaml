@@ -18,6 +18,8 @@ spec:
       statusChecks: true
       prComments: true
       publicUrl: https://konflate.materia.wtf
+    deploymentAnnotations:
+      reloader.stakater.com/auto: "true"
     secret:
       existingSecret: konflate-webhook-token-secret
     httpRoute:
