@@ -5,7 +5,12 @@ Reads STASH_URL and INBOX (a folder inside a Stash library path). Looks each
 unmatched inbox scene up on every configured stash-box, judges the result, and
 sets one of three tags on the scene: "Import: ready", "Import: check" or
 "Import: no match". The tag goes again once the scene is matched, organised or
-moved out. Nothing else on a scene is changed and no match is saved.
+moved out. No match is ever saved.
+
+An inbox scene that has a saved match belongs in the library folder its inbox
+subfolder names, or else in the one of its studio, parent studio or performer.
+MOVE_MODE=list logs where each would go, MOVE_MODE=move moves it through Stash.
+A scene without exactly one fitting folder stays, with the reason in the log.
 The reason for each verdict goes to the log. Exits 1 when Stash cannot be
 reached, refuses a request, or the scan fails.
 """
@@ -22,12 +27,20 @@ INBOX = os.environ.get("INBOX", "/data/inbox").rstrip("/")
 ATTEMPTS = 3
 BATCH = 10
 REQUEST_TIMEOUT = 120
+MOVE_MODE = os.environ.get("MOVE_MODE", "list")
 READY, CHECK, NONE = "Import: ready", "Import: check", "Import: no match"
 
 SCENES = """query($filter: SceneFilterType!) {
   findScenes(scene_filter: $filter, filter: {per_page: -1, sort: "path"}) {
     scenes { id organized stash_ids { endpoint } tags { id name }
       files { path duration fingerprints { type value } } }
+  }
+}"""
+LIBRARY = """{
+  findScenes(filter: {per_page: -1, sort: "path"}) {
+    scenes { id stash_ids { endpoint } files { id path }
+      studio { __typename id name aliases parent_studio { __typename id name aliases } }
+      performers { __typename id name alias_list } }
   }
 }"""
 LOOKUP = """query($source: ScraperSourceInput!, $input: ScrapeMultiScenesInput!) {
@@ -117,9 +130,14 @@ def judge(scene, found):
     return (CHECK if reasons else READY), reasons
 
 
+def library_folders():
+    root = os.path.dirname(INBOX)
+    found = call("query($p: String!) { directory(path: $p) { directories } }", {"p": root})
+    return found["directory"]["directories"]
+
+
 def scan():
-    folders = call("query($p: String!) { directory(path: $p) { directories } }", {"p": os.path.dirname(INBOX)})
-    if INBOX not in folders["directory"]["directories"]:
+    if INBOX not in library_folders():
         print(f"{INBOX} does not exist, nothing to do")
         return False
     job = call("mutation($i: ScanMetadataInput!) { metadataScan(input: $i) }", {"i": {
@@ -178,11 +196,104 @@ def is_pending(scene):
     return bool(scene["files"]) and in_inbox(scene["files"][0]) and not scene["organized"] and not scene["stash_ids"]
 
 
+class Library:
+    """Where the scenes outside the inbox are filed."""
+
+    def __init__(self, scenes, folders):
+        self.paths = {file["path"] for scene in scenes for file in scene["files"]}
+        shown = [folder for folder in folders if not os.path.basename(folder).startswith(".")]
+        self.folders = {folder: [] for folder in shown if folder != INBOX}
+        self.nested = dict.fromkeys(self.folders, 0)
+        for scene in scenes:
+            for file in scene["files"][:1]:
+                folder = next((f for f in self.folders if file["path"].startswith(f"{f}/")), None)
+                if folder:
+                    self.folders[folder].append({key_of(owner) for owner in owners_of(scene)})
+                    self.nested[folder] += os.path.dirname(file["path"]) != folder
+
+    def of(self, owner):
+        """Folders named after a studio or performer, or holding almost only their scenes."""
+        return {folder for folder, scenes in self.folders.items()
+                if plain(os.path.basename(folder)) in known_as(owner)
+                or len(scenes) >= 3 and sum(key_of(owner) in keys for keys in scenes) >= 0.9 * len(scenes)}
+
+    def of_all(self, owners):
+        return set().union(*map(self.of, owners))
+
+    def destination(self, scene):
+        """Return (folder, reason), with no folder when the scene should stay."""
+        hint = plain(next(iter(folder_hints(scene["files"][0]["path"])), ""))
+        studio = scene["studio"] or {}
+        others = [owner for owner in [studio.get("parent_studio"), *scene["performers"]] if owner]
+        why = "inbox subfolder"
+        fits = {folder for folder in self.folders if hint and plain(os.path.basename(folder)) == hint}
+        if not fits and hint:
+            fits = self.of_all(owner for owner in [*owners_of(scene), *others] if hint in known_as(owner))
+        if not fits and studio:
+            fits, why = self.of(studio), "studio"
+        if not fits:
+            fits, why = self.of_all(others), "parent studio or performer"
+        if not fits:
+            return None, "no folder for its studio or performers"
+        if len(fits) > 1:
+            return None, f"fits several folders: {', '.join(sorted(fits))}"
+        folder = fits.pop()
+        if self.nested[folder] * 2 > len(self.folders[folder]):
+            return None, f"{folder} is sorted into subfolders"
+        return folder, why
+
+
+def owners_of(scene):
+    return [owner for owner in [scene["studio"], *scene["performers"]] if owner]
+
+
+def known_as(owner):
+    names = [owner["name"], *(owner.get("aliases") or owner.get("alias_list") or [])]
+    return {plain(name) for name in names if plain(name)}
+
+
+def key_of(owner):
+    """Studios and performers are numbered separately in Stash, so an id alone is ambiguous."""
+    return owner["__typename"], owner["id"]
+
+
+def file_away():
+    """Move matched scenes out of the inbox, or list the moves. Return how many Stash refused."""
+    scenes = call(LIBRARY)["findScenes"]["scenes"]
+    library = Library(scenes, library_folders())
+    refused = 0
+    for scene in scenes:
+        if not scene["stash_ids"] or not scene["files"] or not in_inbox(scene["files"][0]):
+            continue
+        file = scene["files"][0]
+        folder, reason = library.destination(scene)
+        target = f"{folder}/{os.path.basename(file['path'])}"
+        if len(scene["files"]) > 1:
+            folder, reason = None, "the scene has more than one file"
+        elif folder and target in library.paths:
+            folder, reason = None, f"{target} already exists"
+        outcome = "stays" if not folder else "would move" if MOVE_MODE == "list" else "moved"
+        if outcome == "moved":
+            try:
+                call("mutation($i: MoveFilesInput!) { moveFiles(input: $i) }",
+                     {"i": {"ids": [file["id"]], "destination_folder": folder}})
+            except SystemExit as error:
+                outcome, reason, refused = "stays", str(error), refused + 1
+        if folder:
+            library.paths.add(target)
+        print(json.dumps({"scene": scene["id"], "filing": outcome, "file": file["path"],
+                          "folder": folder, "reason": reason}, ensure_ascii=False))
+    return refused
+
+
 def main():
     if not URL:
         sys.exit("STASH_URL is not set")
+    if MOVE_MODE not in ("list", "move"):
+        sys.exit("MOVE_MODE must be list or move")
     if not scan():
         return
+    refused = file_away()
     ids = tag_ids()
     present = scenes_where({"path": {"value": f"{INBOX}/", "modifier": "INCLUDES"}})
     tagged = scenes_where({"tags": {"value": list(ids.values()), "modifier": "INCLUDES"}})
@@ -205,6 +316,8 @@ def main():
         set_tag(ids, sorted(wanted - has), name, "ADD")
         set_tag(ids, sorted(has - wanted), name, "REMOVE")
     print(", ".join(f"{name}: {len(wanted)}" for name, wanted in verdicts.items()))
+    if refused:
+        sys.exit(f"Stash refused {refused} moves")
 
 
 if __name__ == "__main__":

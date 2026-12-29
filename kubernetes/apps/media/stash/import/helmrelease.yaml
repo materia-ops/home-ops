@@ -33,6 +33,7 @@ spec:
             command: ["python3", "/app/import.py"]
             env:
               INBOX: /data/inbox
+              MOVE_MODE: list
               PYTHONDONTWRITEBYTECODE: "1"
               PYTHONUNBUFFERED: "1"
               STASH_URL: http://stash.media.svc.cluster.local
