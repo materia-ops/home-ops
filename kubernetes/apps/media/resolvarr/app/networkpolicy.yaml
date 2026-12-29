@@ -1,0 +1,61 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: resolvarr
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: resolvarr
+      app.kubernetes.io/name: resolvarr
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+      toPorts: &http
+        - ports:
+            - port: "80"
+              protocol: TCP
+    - fromEntities:
+        - host
+      toPorts: *http
+    - fromEntities:
+        - cluster
+      toPorts:
+        - ports:
+            - port: "32768"
+              endPort: 60999
+              protocol: ANY
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: media
+          matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: In
+              values:
+                - bazarr
+                - bazarr-anime
+                - prowlarr
+                - radarr
+                - radarr-4k
+                - radarr-anime
+                - sonarr
+                - sonarr-anime
+        - matchLabels:
+            io.kubernetes.pod.namespace: torrents
+            app.kubernetes.io/name: autobrr
+      toPorts: *http
