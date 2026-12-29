@@ -28,6 +28,7 @@ spec:
                 - dashbrr
                 - requestrr
                 - suggestarr
+                - tracearr
       toPorts: *http
     - fromEntities:
         - host
