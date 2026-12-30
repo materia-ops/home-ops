@@ -26,6 +26,7 @@ spec:
               operator: In
               values:
                 - dashbrr
+                - request-tracker
                 - requestrr
                 - suggestarr
                 - tracearr

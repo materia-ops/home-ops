@@ -27,6 +27,7 @@ spec:
               values:
                 - radarr
                 - radarr-anime
+                - request-tracker
                 - silo-posters
                 - sonarr
                 - sonarr-anime
