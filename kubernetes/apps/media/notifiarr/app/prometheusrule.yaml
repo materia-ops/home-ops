@@ -13,6 +13,6 @@ spec:
             increase(notifiarr_client_health_checks{job="notifiarr", name="Critical"}[20m]) >= 3
           annotations:
             summary: >-
-              Notifiarr failed its check of {{ $labels.service }} at least 3 times in 20 minutes: it is down, or it refuses Notifiarr's key.
+              Notifiarr failed its check of {{ $labels.service }} at least 3 times in 20 minutes: it is down, or it refuses Notifiarr's key. The qBittorrent check goes through qui.
           labels:
             severity: warning
