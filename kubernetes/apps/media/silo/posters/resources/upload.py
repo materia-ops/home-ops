@@ -24,7 +24,7 @@ import urllib.request
 import uuid
 
 URL = os.environ.get("SILO_URL", "").rstrip("/")
-KEY = os.environ.get("SILO_API_KEY", "")
+KEY = os.environ.get("SILO_API_KEY", "").strip()
 ASSETS = os.environ.get("ASSETS", "/posters")
 LIBRARIES = [path.strip().rstrip("/") for path in os.environ.get("LIBRARIES", "").split(",") if path.strip()]
 MODE = os.environ.get("MODE", "list")
@@ -54,7 +54,8 @@ def call(path, params=None, body=None, headers=None):
                 raise RuntimeError(f"Silo answered {error.code} to {path}: {detail}") from None
         except (OSError, ValueError, http.client.HTTPException) as error:
             if last:
-                raise RuntimeError(f"Silo gave no usable answer to {path}: {error!r}") from None
+                reason = getattr(error, "reason", "")
+                raise RuntimeError(f"Silo gave no usable answer to {path}: {type(error).__name__} {reason}") from None
         time.sleep(5 * attempt)
 
 
@@ -102,9 +103,9 @@ def find_titles(sets):
 
 
 def read_poster(folder, name):
+    """Return the file and the part of Silo's address for it: the first 8 digits of its SHA-256."""
     with open(os.path.join(ASSETS, folder, name), "rb") as file:
         data = file.read()
-    # Silo stores an upload under the first 8 digits of its SHA-256.
     return data, f"/{hashlib.sha256(data).hexdigest()[:8]}/poster/"
 
 
@@ -115,7 +116,7 @@ def upload(content_id, data, mark):
         f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="poster.jpg"\r\n'.encode(),
         b"Content-Type: image/jpeg\r\n\r\n", data, f"\r\n--{boundary}--\r\n".encode()])
     path = f"/admin/items/{urllib.parse.quote(content_id, safe='')}/images/upload"
-    stored = call(path, body=body, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})["stored_path"]
+    stored = call(path, body=body, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"}).get("stored_path", "")
     if mark not in stored:
         sys.exit(f"Silo stored an upload as {stored}, so the next run could not tell that it is there")
 
@@ -137,6 +138,8 @@ def wanted_posters(content_id, title, profile):
 def main():
     if not URL or not KEY or not LIBRARIES or MODE not in ("list", "upload"):
         sys.exit("SILO_URL, SILO_API_KEY and LIBRARIES must be set, and MODE must be list or upload")
+    if not KEY.isascii() or not KEY.isprintable():
+        sys.exit("SILO_API_KEY holds characters that no API key has")
     sets = {entry.name for entry in os.scandir(ASSETS) if entry.is_dir()}
     if not sets:
         sys.exit(f"{ASSETS} holds no poster sets")
@@ -153,9 +156,9 @@ def main():
         try:
             for poster in wanted_posters(content_id, title, profile):
                 posters.append(poster)
-        except (OSError, RuntimeError) as error:
+        except (KeyError, OSError, RuntimeError) as error:
             failed += 1
-            print(f"FAILED {title['name']}: {error}")
+            print(f"FAILED {title['name']}: {error!r}")
         for target, what, shown, name in posters:
             try:
                 data, mark = read_poster(title["set"], name)
