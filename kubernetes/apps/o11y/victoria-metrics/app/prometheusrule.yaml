@@ -50,6 +50,29 @@ spec:
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
+  name: pod-security-rules
+spec:
+  groups:
+    - name: pod-security.rules
+      rules:
+        - alert: PodSecurityRefused
+          expr: |-
+            sum by (policy_level) (
+              increase(pod_security_evaluations_total{job="apiserver", decision="deny", mode="enforce"}[30m])
+            ) > 0
+          annotations:
+            summary: >-
+              The API server refused a pod under Pod Security level {{ $labels.policy_level }};
+              kubectl get events -A --field-selector reason=FailedCreate names it if a Job,
+              ReplicaSet or StatefulSet asked for it. If nothing is listed, a person, a CI
+              runner or an operator created the pod directly: find out which
+          labels:
+            severity: warning
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
   name: systemd-rules
 spec:
   groups:

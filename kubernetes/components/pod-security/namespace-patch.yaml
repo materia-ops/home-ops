@@ -1,0 +1,10 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/v1/namespace.json
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: _
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: v1.38
+    pod-security.kubernetes.io/warn: baseline

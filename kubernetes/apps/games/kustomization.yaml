@@ -8,6 +8,7 @@ components:
   - ../../components/alerts
   - ../../components/kopiur/secret
   - ../../components/namespace
+  - ../../components/pod-security
 
 resources:
   - ./azerothcore/ks.yaml

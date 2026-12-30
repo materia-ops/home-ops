@@ -6,6 +6,7 @@ namespace: actions-runner-ansible
 
 components:
   - ../../components/namespace
+  - ../../components/pod-security
 
 # Not the whole alerts component: its github-status half puts a GitHub App
 # private key in a Secret, and the runner's service account can list Secrets.
