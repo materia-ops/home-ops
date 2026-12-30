@@ -285,8 +285,12 @@ Envoy-integrated forward-auth layer (the
 for apps that don't. Providers, applications, and flows are managed declaratively via
 Authentik blueprints. Password recovery starts with the same captcha as sign-in and refuses
 superusers after the mailed link, and the settings form does not offer the e-mail address:
-an administrator changes it. The Authentik worker has no Kubernetes access, so a standalone
-outpost would need its own manifests.
+an administrator changes it. Adding a passkey, an authenticator app or recovery codes, or
+changing the password, asks for a passkey or an authenticator code first (or for the password,
+if the user has neither), unless the session signed in less than 10 minutes ago. Sign-in
+through Discord, Google, GitHub or Plex needs a passkey or an authenticator code; recovery
+codes work only after the password. The Authentik worker has no Kubernetes access, so a
+standalone outpost would need its own manifests.
 
 ## Databases
 

@@ -153,9 +153,11 @@ Defence in depth, roughly outermost-in:
   purpose. With cluster admin access, run
   `kubectl -n security exec deploy/authentik-worker -c worker -- ak create_recovery_key 60 <username>`
   and open the printed path on `https://auth.materia.wtf`. The link signs that user in without
-  any flow, works once and expires after 60 minutes, so treat it like a password. Then enrol a
-  new passkey and remove the lost one, because sign-in asks for a passkey whenever one is
-  registered. Practised on 2026-12-30.
+  any flow, works once and expires after 60 minutes, so treat it like a password. Enrol a new
+  passkey within 10 minutes of opening it, because after that Authentik asks for the lost one
+  first (a second link starts the 10 minutes again). Then remove the lost one,
+  because sign-in asks for a passkey whenever one is registered. Practised on 2026-12-30,
+  before the 10-minute limit.
 - **App boots on an empty volume after node disruption** (looks wiped, and
   `CephVolumeNotMounted` fires) → usually a
   stale ceph-csi staging path making kubelet skip NodeStage; data is intact. Scale to
