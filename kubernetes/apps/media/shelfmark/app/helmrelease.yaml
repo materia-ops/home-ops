@@ -107,7 +107,7 @@ spec:
       ingest:
         type: nfs
         server: nas.internal
-        path: /mnt/apps/apps-nfs/torrents/ebooks_watch
+        path: /mnt/tank/data/ebooks-ingest
         globalMounts:
           - path: /cwa-book-ingest
       soulseek:
