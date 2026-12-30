@@ -8,6 +8,7 @@ resources:
   - ./cluster.yaml
   - ./externalsecret-backup.yaml
   - ./objectstore.yaml
+  - ./pdb-pooler.yaml
   - ./pooler.yaml
   - ./prometheusrule.yaml
   - ./pushsecret.yaml

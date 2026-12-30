@@ -1,0 +1,11 @@
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: postgres-${APP}-pooler
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      cnpg.io/poolerName: postgres-${APP}-pooler
+  unhealthyPodEvictionPolicy: AlwaysAllow
