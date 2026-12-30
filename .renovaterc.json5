@@ -112,6 +112,13 @@
       automerge: false,
     },
     {
+      description: "Silo versions wait for a person: any release may migrate the database, and Silo cannot be downgraded",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/silo-server/silo-server"],
+      matchUpdateTypes: ["minor", "patch"],
+      automerge: false,
+    },
+    {
       description: "Auto-merge mise tools",
       matchManagers: ["mise"],
       matchUpdateTypes: ["minor", "patch"],
