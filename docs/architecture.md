@@ -137,6 +137,10 @@ advertise IPv6 to it. Notable VIPs:
 | `192.168.10.110` / `.111` | Emby / Plex                                                         |
 | `192.168.10.120`          | AzerothCore realm (`Materia`)                                       |
 
+`CiliumBgpAllRoutesLost` pages when no node has announced a route for 10 minutes, and
+`CiliumBgpSessionDown` warns when one node has lost its session. Checks inside the cluster
+cannot see either fault, because Cilium translates a VIP on the node.
+
 ### Ingress and DNS data flow
 
 Four [Gateway API](https://gateway-api.sigs.k8s.io/) gateways (Envoy Gateway) split

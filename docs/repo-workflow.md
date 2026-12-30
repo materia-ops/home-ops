@@ -121,6 +121,28 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
    fails **closed** (a 500 on every request, or a login that cannot complete); Repo Lint
    rejects a PR that forgets this.
 
+### Removing an app
+
+Flux never deletes a `kopiur/backup` volume, a `cnpg/app` database or Grafana, so an app
+that is removed or renamed leaves its data behind.
+
+1. Merge the PR that removes the app.
+2. Once `kubectl -n <namespace> get ks <app>` finds nothing, delete what is left. This
+   cannot be undone, and deleting the `Cluster` deletes the database volumes with it:
+
+    ```sh
+    kubectl -n <namespace> delete pvc <app>
+    kubectl -n <namespace> delete clusters.postgresql.cnpg.io postgres-<app>
+    ```
+
+Do not leave a `Cluster` behind for long. It keeps running, but its backup store, schedule
+and alerts went with the app, so nothing is backed up and its write-ahead log grows. The
+kopiur snapshots and the Postgres archive stay after the deletion. An app added again under
+the same name starts on the volume that was left, not on the newest snapshot.
+
+Never drop only the `kopiur/backup` or `cnpg/app` line of an app that keeps running: the
+data stays, but its backups stop, possibly without an alert.
+
 ### Handling Renovate PRs
 
 - Auto-merged classes (mise minor/patch, most chart and image minor/patch, trusted digests, the raidscope and wow-panel images) need no action —
