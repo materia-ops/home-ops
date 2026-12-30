@@ -211,12 +211,17 @@ def check_just_recipes(tree):
 
 
 def check_job_names(tree):
-    """A reader looks for a check on the pull request that has another name there."""
+    """A reader looks for a check on the pull request that has another name there.
+
+    GitHub shows a job of a called workflow as "<calling job> / <its own name>". Only the
+    calling job is compared, because the called workflow can live in another repository.
+    """
     workflows = tree.workflows().values()
     names = {str(job["name"]) for workflow in workflows for job in workflow.get("jobs", {}).values() if "name" in job}
     names |= {str(workflow.get("name")) for workflow in workflows}
     heads = {match.group(1) for match in map(JOB_RE.match, names) if match}
     for where, name in tree.spans(CODE_RE, BOLD_RE):
+        name = name.partition(" / ")[0]
         match = JOB_RE.match(name)
         if match and match.group(1) in heads and name not in names:
             yield where, name, "is not the name of a workflow or a job"

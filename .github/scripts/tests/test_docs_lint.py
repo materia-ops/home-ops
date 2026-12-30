@@ -92,14 +92,17 @@ class Checks(unittest.TestCase):
     def test_job_names(self):
         files = {".github/workflows/ansible.yaml": "name: Configure Infrastructure\n"
                                                    "jobs: {validate: {name: Validate (Image + Syntax Check)}}\n",
-                 ".github/workflows/repo-lint.yaml": "name: Repo Lint\njobs: {success: {name: Repo Lint - Success}}\n"}
+                 ".github/workflows/repo-lint.yaml": "name: Repo Lint\njobs: {success: {name: Repo Lint - Success}}\n",
+                 ".github/workflows/secret-scan.yaml": "name: Secret Scan\njobs: {call: {name: Secret Scan - Call}}\n"}
         for doc in ("**Validate (Image + Syntax Check)**", "`Repo Lint - Success`", "**Repo Lint**", "`kubeconfig (direct)`",
+                    "`Secret Scan - Call / Secret Scan - Gitleaks`",
                     "**Stage 1 - reset**"):
             with self.subTest(doc):
                 self.assertEqual(self.found(dl.check_job_names, doc, files), [])
-        for name in ("Validate (Syntax Check)", "Repo Lint - Gate"):
+        for name, reported in (("Validate (Syntax Check)", "Validate (Syntax Check)"), ("Repo Lint - Gate", "Repo Lint - Gate"),
+                               ("Secret Scan - Run / Secret Scan - Gitleaks", "Secret Scan - Run")):
             with self.subTest(name):
-                self.assertEqual(self.found(dl.check_job_names, f"**{name}**", files), [name])
+                self.assertEqual(self.found(dl.check_job_names, f"**{name}**", files), [reported])
 
     def test_alerts(self):
         files = {"kubernetes/rule.yaml": "alert: CephVolumeNotMounted\n", ".github/scripts/tests/x.py": "CephVolumeGone"}
