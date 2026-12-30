@@ -111,6 +111,50 @@ puts no check on the PR and no `Renovate canary` status on its head. The gatus
 latest run ended that way; the runbook is in
 [operations.md](operations.md#known-failure-modes-and-their-runbooks).
 
+## Required checks on `main`
+
+The repository ruleset `main-required-checks` keeps every PR out of `main`, Renovate's and
+the maintainer's included, until four checks have passed on its latest commit:
+
+| Check                                         | A red one means                                                  |
+| :-------------------------------------------- | :--------------------------------------------------------------- |
+| `Image Pull - Success`                        | an app does not render, or a changed image does not resolve      |
+| `Repo Lint - Success`                         | a manifest repeats a mistake that already caused an incident     |
+| `Rook Chart Check - Success`                  | an alert override names a rule that the Rook chart does not have |
+| `Secret Scan - Call / Secret Scan - Gitleaks` | something credential-shaped is in the tree or in the history     |
+
+Each has to come from GitHub Actions (App 15368), so a check of the same name from another
+App does not count. All four start on every PR that can merge cleanly, drafts and bot PRs
+included, and are done in about a minute. The org ruleset `default-branch-protection` goes on
+requiring a PR in every repo; this one only adds the checks. Neither has a bypass list.
+
+What is left out, and why:
+
+- **Checks behind a `paths:` filter**: Talos, Ansible Validate, Renovate Lint, Scripts Test,
+  Docs Lint. On a PR that touches none of their paths they never report, and GitHub waits for
+  a required check without end. To require one, give it the filter and `success` jobs of
+  `repo-lint.yaml` first. Require only the `success` job: GitHub counts a skipped job as
+  passed.
+- **Konflate**: it runs in the cluster, so a cluster that is down would block the PR that
+  repairs it. Image Pull renders the same tree on GitHub's runners.
+- **Claude Review**: it depends on an outside API and skips drafts.
+- **"Require branches to be up to date"**: it would re-run the checks of every open PR after
+  each merge, and Renovate, which rebases only on a conflict, would leave its PRs behind.
+
+A required check that stays on "Expected" did not start. The usual reasons:
+
+- the PR conflicts with `main`, and GitHub starts no `pull_request` run until it is resolved;
+- the PR was opened against another branch and then moved to `main`, which starts no run
+  either. Merge `main` into it, or close and reopen it;
+- the last commit message holds `[skip ci]` or one of its variants;
+- a job was renamed. The ruleset goes by name, so it has to change with the job. The Secret
+  Scan name is set in [`materia-ops/.github`](https://github.com/materia-ops/.github).
+
+A PR that repairs a broken workflow needs no way around this, because `pull_request` runs the
+PR's own copy. When GitHub Actions or a registry is down and a fix cannot wait, the maintainer
+sets the ruleset to **Disabled** under **Settings → Rulesets**, merges, and sets it back to
+**Active**. A PR is still required meanwhile.
+
 ## Workflows in this repo
 
 ### `image-pull.yaml` — render the tree and verify changed images on PRs
@@ -140,7 +184,7 @@ during the [GHCR namespace migration](#ghcr-namespace-migration-malpractis--mate
 that prefix was dropped once nothing referenced it.)
 
 The last job, `Image Pull - Success`, reports on every PR and passes and fails on the same
-terms as `Repo Lint - Success`, so it is the check to require here. It is not required yet.
+terms as `Repo Lint - Success`. It is a [required check](#required-checks-on-main).
 
 ### `renovate.yaml` — dependency automation
 
@@ -207,10 +251,13 @@ failed check open for a person. Every other verdict passes, "Unverified" include
 a bump yourself, close its PR or push a commit to its branch.
 
 Of those rules only the trusted digests and the `kubernetes/` charts and images wait for
-their checks. The others set `ignoreTests: true`, and Renovate merges such a PR in the
-run that opens it, within seconds and without waiting for any check. That includes the
+all their checks. The others set `ignoreTests: true`: Renovate turns on GitHub auto-merge as
+it opens such a PR, and GitHub merges it once the four
+[required checks](#required-checks-on-main) have passed, about a minute later, whatever the
+other checks say. For a mise tool that proves little, because the checks that install it,
+Talos and Scripts Test, are not among the four. These rules cover the
 raidscope and wow-panel images, so a new release of either rolls out with no merge by
-hand (a major of either waits for a person). It also includes minor bumps from a 0.x
+hand (a major of either waits for a person). They also cover minor bumps from a 0.x
 version of a mise tool or a GitHub Action,
 on purpose, although the upstream preset titles those as breaking (`!`).
 
@@ -225,12 +272,12 @@ home-ops update for hours, because of the host-error rule below. A collection ad
 there needs its own `overrideDatasource` rule, or its lookups go to Galaxy again. The
 image build still installs from Galaxy.
 
-A rule that is meant to wait needs `platformAutomerge: false` beside
-`ignoreTests: false`. The org preset turns GitHub auto-merge on, and `main` requires
-no status checks, so GitHub can merge the PR within seconds, before its checks have
-run. With it off, Renovate merges the PR itself on a later run, once every check that
-has reported is green: a failed check leaves the PR open, and one that has not started
-yet does not hold it back.
+A rule that is meant to wait for more than the required checks, such as Konflate or Claude
+Review, needs `platformAutomerge: false` beside `ignoreTests: false`. The org preset turns
+GitHub auto-merge on, and GitHub waits for the required checks only. With it off, Renovate
+merges the PR itself on a later run, once every check that has reported is green: a failed
+check leaves the PR open, and one that has not started yet holds it back only if it is
+required.
 
 The Renovate runner pin (`RUNNER_VERSION` in the workflow) is the one
 self-update Renovate cannot recover from on its own, so its PR opens only after
@@ -697,12 +744,10 @@ Starts on every PR to `main`. When the PR changes `kubernetes/**`, `talos/**`,
 moving it out, it runs
 [`.github/scripts/repo_lint.py`](../.github/scripts/repo_lint.py) over the whole tree; on
 any other PR the lint job is skipped. The last job, `Repo Lint - Success`, reports on every
-PR, so it is the check to require: it passes when the lint passed or was skipped, and fails
-when a job failed, timed out or was cancelled. Don't require `Repo Lint - Recorded Traps`,
-which GitHub counts as passed when it is skipped, even if the filter before it failed.
-Nothing requires it yet: the ruleset on `main` has no required status checks, so a red
-Repo Lint does not stop a person, or a Renovate rule with `ignoreTests: true`, from
-merging.
+PR and is a [required check](#required-checks-on-main): it passes when the lint passed or was
+skipped, and fails when a job failed, timed out or was cancelled. Don't require
+`Repo Lint - Recorded Traps`, which GitHub counts as passed when it is skipped, even if the
+filter before it failed.
 
 Each `check_*` function holds one assertion, and its docstring says what the mistake
 breaks. It fails the PR when:
@@ -748,9 +793,9 @@ downloads the `rook-ceph-cluster` chart and:
 - fails the PR when `prometheusRuleOverrides` names a rule the chart does not have. Helm
   ignores such a name, so a renamed rule would come back without its override.
 
-On any other PR that job is skipped. The check to require is the last job,
-`Rook Chart Check - Success`, which passes and fails on the same terms as
-`Repo Lint - Success`. It is not required yet either.
+On any other PR that job is skipped. The [required check](#required-checks-on-main) is the
+last job, `Rook Chart Check - Success`, which passes and fails on the same terms as
+`Repo Lint - Success`.
 
 Run it locally with `python3 .github/scripts/rook_chart_check.py` from the repo root; it
 needs `helm`.
@@ -799,7 +844,8 @@ and never fail the check. Fork PRs are skipped, because they cannot be granted
 On pushes to `main` and every PR, calls the report-only reusable scan in
 [`materia-ops/.github`](https://github.com/materia-ops/.github): gitleaks over the tree
 and the full history, with its default rules plus the org's own. A finding fails the
-check and names file, line and rule, never the value; nothing is changed. It runs with
+check, which is [required](#required-checks-on-main), and names file, line and rule, never
+the value; nothing is changed. It runs with
 `GITHUB_TOKEN` and `contents: read` only. Deleting a flagged line does not clear the
 check, because the history scan still sees it. A false positive is recorded in
 [`.github/secret-scan-exceptions.toml`](../.github/secret-scan-exceptions.toml): one
@@ -831,8 +877,8 @@ as history.
 namespace) connected to `github://materia-ops/home-ops`:
 
 - **PR status checks + diff comments** — renders the Flux state for each PR and posts
-  what would change; this is the primary "will this do what I think" check before merge
-  (advisory: `main` requires no status check).
+  what would change; this is the primary "will this do what I think" check before merge.
+  It is advisory, not one of the [required checks](#required-checks-on-main).
 - Serves a web UI at `konflate.materia.wtf` and refreshes state every 15 minutes.
 
 ## Flux delivery

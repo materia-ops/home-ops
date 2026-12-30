@@ -7,9 +7,10 @@ you expect. Pipelines themselves are documented in [cicd.md](./cicd.md).
 
 1. **Git is the cluster.** Never make a persistent change with `kubectl` — drift
    detection reverts it on the next reconcile. `kubectl` is for reading and debugging.
-2. **Everything goes through a PR to `main`.** The PR checks (konflate diff, Image
-   Pull, Repo Lint, Secret Scan) are the safety net; pushing straight to `main` skips
-   them.
+2. **Everything goes through a PR to `main`.** The PR checks are the safety net, and `main`
+   takes no direct push. Image Pull, Repo Lint, Rook Chart Check and Secret Scan have to pass
+   before GitHub allows the merge ([required checks](./cicd.md#required-checks-on-main));
+   the konflate diff is for you to read.
 3. **Conventional Commits, always** — `feat(scope):`, `fix(scope):`, `chore(scope):`.
    Companion repos cut releases from these; this repo's tags and history depend on them.
 4. **Secrets never touch Git.** New secret material goes into 1Password (one item per
