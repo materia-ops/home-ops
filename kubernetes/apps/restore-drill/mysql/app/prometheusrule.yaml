@@ -20,13 +20,14 @@ spec:
         - alert: RestoreDrillStale
           expr: |-
             time() - kube_cronjob_status_last_successful_time{namespace="restore-drill", cronjob="restore-drill-mysql"} > 691200
+              or kube_cronjob_status_last_schedule_time{namespace="restore-drill", cronjob="restore-drill-mysql"} > kube_cronjob_status_last_successful_time{namespace="restore-drill", cronjob="restore-drill-mysql"}
               or (time() - kube_cronjob_created{namespace="restore-drill", cronjob="restore-drill-mysql"} > 691200
                 unless on(namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="restore-drill", cronjob="restore-drill-mysql"})
               or absent(kube_cronjob_created{namespace="restore-drill", cronjob="restore-drill-mysql"})
               or kube_cronjob_spec_suspend{namespace="restore-drill", cronjob="restore-drill-mysql"} == 1
           annotations:
             summary: >-
-              No successful realm database restore drill in 8 days, or the CronJob is suspended or gone
-          for: 15m
+              The last realm database restore drill failed, none has succeeded in 8 days, or the CronJob is suspended or gone
+          for: 1h
           labels:
             severity: warning

@@ -24,6 +24,7 @@ check_age() {
   stamp="${stamp#*-}"
   age=$(($(date +%s) - $(date -d "${stamp:0:8} ${stamp:9:2}:${stamp:11:2}:${stamp:13:2}" +%s)))
   log "$(basename "${file}") is $((age / 3600))h old, limit ${max_hours}h"
+  [ "${age}" -ge 0 ] || fail "$(basename "${file}") is dated in the future"
   [ "${age}" -le "$((max_hours * 3600))" ] || fail "$(basename "${file}") is too old"
 }
 
