@@ -45,6 +45,49 @@ spec:
             depends_on: internet
             severity: warning
 
+        - alert: GatusNotReporting
+          expr: |
+            (
+              absent(up{job="gatus-sidecar"})
+              unless on()
+              kube_deployment_status_replicas_unavailable{namespace="o11y",deployment="gatus-sidecar"} > 0
+            )
+            or
+            (
+              up{job="gatus-sidecar"} == 1
+              unless on()
+              sum(increase(gatus_results_total[5m])) > 0
+            )
+          for: 10m
+          annotations:
+            summary: >-
+              Gatus produces no results, so no endpoint, SSO guard, exposure or CI alert can fire. With a pod label its checks hang: suspect the volume under its database; without one it is not scraped: check the gatus-sidecar HelmRelease
+          labels:
+            severity: critical
+
+        - alert: GatusChecksMissing
+          expr: |
+            (
+              absent(gatus_results_endpoint_success{group="connectivity"})
+              or
+              absent(gatus_results_endpoint_success{group="external"})
+              or
+              absent(gatus_results_endpoint_success{group="internal"})
+              or
+              absent(gatus_results_endpoint_success{group="security"})
+              or
+              count by (group) (gatus_results_endpoint_success)
+              < 0.5 * count by (group) (gatus_results_endpoint_success offset 1d)
+            )
+            and on()
+            sum(increase(gatus_results_total[5m])) > 0
+          for: 15m
+          annotations:
+            summary: >-
+              Gatus runs but has lost all or most of its {{ $labels.group }} checks, so the alerts that read them cannot fire. Check the gatus-sidecar container's log, then the Gateway annotations or config.yaml that define them
+          labels:
+            severity: warning
+
         - alert: GatusCiPipelineBroken
           expr: |
             gatus_results_endpoint_success{group="ci"} == 0
