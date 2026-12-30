@@ -36,7 +36,7 @@ kind: CiliumClusterwideNetworkPolicy
 metadata:
   name: management-ssh
 spec:
-  description: Deny SSH on the router, the Pis, the PiKVM, the Proxmox host and the NAS to pods outside actions-runner-ansible
+  description: Deny SSH on the router, the switches, the access points, the Pis, the PiKVM, the Proxmox host and the NAS to pods outside actions-runner-ansible
   endpointSelector:
     matchExpressions:
       - { key: io.kubernetes.pod.namespace, operator: NotIn, values: ["actions-runner-ansible"] }
@@ -47,6 +47,11 @@ spec:
     - toCIDR:
         - 192.168.1.1/32
         - 192.168.1.2/32
+        - 192.168.1.3/32
+        - 192.168.1.4/32
+        - 192.168.1.5/32
+        - 192.168.1.6/32
+        - 192.168.1.7/32
         - 192.168.1.22/32
         - 192.168.10.1/32
         - 192.168.20.1/32

@@ -86,10 +86,9 @@ use of that token only after a reviewer approves the run, see
 [below](#credentials-and-host-keys).)
 `OP_CI_SERVICE_ACCOUNT_TOKEN`
 exists only as a secret on each repo's `ci-main` GitHub Environment, and its
-deployment rule admits `main` alone. In materia-core and wow-panel it also admits their
-release tags. Org and repo secrets reach any branch push or same-repo PR. Environment
-secrets reach only a job that names the Environment, and only when the run's ref matches
-its rule. Without this, a branch could add a workflow that reads the github-bot key and
+deployment rule admits `main` alone. Org and repo secrets reach any branch push or
+same-repo PR. Environment secrets reach only a job that names the Environment, and only
+when the run's ref matches its rule. Without this, a branch could add a workflow that reads the github-bot key and
 self-merge. A typical route would be a Renovate PR carrying a compromised upstream
 action. So:
 
@@ -252,16 +251,17 @@ fails when the verdict is "Changes required before merge", and Renovate leaves a
 failed check open for a person. Every other verdict passes, "Unverified" included. To hold
 a bump yourself, close its PR or push a commit to its branch.
 
-Of those rules only the trusted digests and the `kubernetes/` charts and images wait for
-all their checks. The others set `ignoreTests: true`: Renovate turns on GitHub auto-merge as
-it opens such a PR, and GitHub merges it once the four
+Of those rules the trusted digests, the `kubernetes/` charts and images, the mise tools and
+the Renovate presets wait for all their checks. The others set `ignoreTests: true`: Renovate
+turns on GitHub auto-merge as it opens such a PR, and GitHub merges it once the four
 [required checks](#required-checks-on-main) have passed, about a minute later, whatever the
-other checks say. For a mise tool that proves little, because the checks that install it,
-Talos and Scripts Test, are not among the four. These rules cover the
+other checks say. The mise tools wait because the jobs that try some of them, Talos and
+Scripts Test, are not among the four. Some, such as kubectl and helm, no check runs.
+The rules that do not wait cover the
 raidscope and wow-panel images, so a new release of either rolls out with no merge by
-hand (a major of either waits for a person). They also cover minor bumps from a 0.x
-version of a mise tool or a GitHub Action,
-on purpose, although the upstream preset titles those as breaking (`!`).
+hand (a major of either waits for a person). A minor bump from a 0.x version of a mise tool
+or a GitHub Action merges by itself too, on purpose, although the upstream preset titles
+those as breaking (`!`).
 
 The pins of the shared `materia-ops/.github` workflows (the secret scan and the label-sync
 watchdog) never auto-merge: a bump runs org-shared code on `main`, so a person merges it.
@@ -972,10 +972,10 @@ Per-repo notes:
   fresh trial run. ccache seeding cuts warm builds; `versions.json` is the single realm
   gate.
 - **wow-panel / raidscope** — the release-please pattern above. Both release builds check
-  out the **tag ref** (a past wow-panel bug built from `github.sha` and shipped an empty
+  out the **release tag** (a past wow-panel bug built from `github.sha` and shipped an empty
   release), push by digest, and tag only after the scan and smoke test pass. A manual
-  rebuild of wow-panel is a workflow dispatch from its tag ref; raidscope's is a dispatch
-  on `main` that names the tag, which the workflow validates and checks out.
+  rebuild of either is a workflow dispatch on `main` that names the tag, which the workflow
+  validates and checks out.
 
 ## GHCR namespace migration (malpractis → materia-ops)
 

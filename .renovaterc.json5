@@ -119,13 +119,14 @@
       automerge: false,
     },
     {
-      description: "Auto-merge mise tools",
+      description: "Auto-merge mise tools once all their checks are green",
       matchManagers: ["mise"],
       matchUpdateTypes: ["minor", "patch"],
       automerge: true,
       automergeType: "pr",
       minimumReleaseAge: "3 days",
-      ignoreTests: true,
+      ignoreTests: false,
+      platformAutomerge: false,
     },
     {
       description: "Auto-merge trusted OCI digests once their checks are green. Renovate merges the PR itself on a later run: main requires only some of the checks, so GitHub auto-merge (platformAutomerge, on in the org preset) would not wait for the others",
@@ -245,12 +246,13 @@
       ignoreTests: true,
     },
     {
-      description: "Auto-merge Renovate Presents",
+      description: "Auto-merge Renovate presets once all their checks are green",
       matchManagers: ["renovate-config"],
       matchUpdateTypes: ["minor", "patch"],
       automerge: true,
       automergeType: "pr",
-      ignoreTests: true,
+      ignoreTests: false,
+      platformAutomerge: false,
     },
     // Version constraint rules
     {

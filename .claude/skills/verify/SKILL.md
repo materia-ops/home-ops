@@ -46,9 +46,9 @@ Prefix it with `mise x --` in a shell where mise is not activated.
   Windows, like the other recipes). Anywhere else say so, and name the
   CI job that covers the path, or say that none does.
 - Run `python3 .github/scripts/repo_lint.py` from the repo root for any
-  change under `kubernetes/` or `talos/`; CI fails the PR on the same
-  findings. It needs PyYAML and compares with `origin/main`, so fetch
-  first.
+  change under `kubernetes/` or `talos/`, or to
+  `bootstrap/helmfile/apps.yaml`; CI fails the PR on the same findings.
+  It needs PyYAML and compares with `origin/main`, so fetch first.
 
 Traps:
 
