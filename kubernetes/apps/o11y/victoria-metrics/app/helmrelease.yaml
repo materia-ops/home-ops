@@ -206,6 +206,17 @@ spec:
               (kube_horizontalpodautoscaler_status_current_replicas{job="kube-state-metrics",namespace=~".*"} == kube_horizontalpodautoscaler_spec_max_replicas{job="kube-state-metrics",namespace=~".*"})
               and on(namespace,horizontalpodautoscaler,cluster) (kube_horizontalpodautoscaler_spec_max_replicas{job="kube-state-metrics",namespace=~".*"} != kube_horizontalpodautoscaler_spec_min_replicas{job="kube-state-metrics",namespace=~".*"})
               and on(namespace,horizontalpodautoscaler,cluster) (kube_horizontalpodautoscaler_spec_max_replicas{job="kube-state-metrics",namespace=~".*"} > 1)
+        NodeBondingDegraded:
+          enabled: false
+        NodeSystemdServiceFailed:
+          enabled: false
+      sources:
+        node-exporter:
+          enabled: true
+        victorialogs:
+          enabled: true
+        vlagent:
+          enabled: true
     defaultDatasources:
       grafanaOperator:
         enabled: true
