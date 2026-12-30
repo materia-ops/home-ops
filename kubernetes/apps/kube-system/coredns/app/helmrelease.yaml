@@ -13,6 +13,9 @@ spec:
     image:
       repository: mirror.gcr.io/coredns/coredns
     k8sAppLabelOverride: kube-dns
+    podDisruptionBudget:
+      minAvailable: 1
+      unhealthyPodEvictionPolicy: AlwaysAllow
     priorityClassName: system-cluster-critical
     serviceAccount:
       create: true
@@ -92,3 +95,12 @@ spec:
       - key: node-role.kubernetes.io/control-plane
         operator: Exists
         effect: NoSchedule
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            k8s-app: kube-dns
+        matchLabelKeys:
+          - pod-template-hash
