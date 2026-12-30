@@ -26,6 +26,7 @@ resources:
   - ./notifiarr/ks.yaml
   - ./plex/ks.yaml
   - ./posterflow/ks.yaml
+  - ./request-tracker/ks.yaml
   - ./requestrr/ks.yaml
   - ./resolvarr/ks.yaml
   - ./sabnzbd/ks.yaml

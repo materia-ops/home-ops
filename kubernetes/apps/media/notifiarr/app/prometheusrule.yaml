@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: notifiarr-rules
+spec:
+  groups:
+    - name: notifiarr.rules
+      rules:
+        - alert: NotifiarrServiceCheckFailing
+          expr: |-
+            increase(notifiarr_client_health_checks{job="notifiarr", name="Critical"}[20m]) >= 3
+          annotations:
+            summary: >-
+              Notifiarr failed its check of {{ $labels.service }} at least 3 times in 20 minutes: it is down, or it refuses Notifiarr's key. The qBittorrent check goes through qui.
+          labels:
+            severity: warning

@@ -4,6 +4,8 @@ apiVersion: grafana.integreatly.org/v1beta1
 kind: Grafana
 metadata:
   name: grafana
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
     dashboards: grafana
 spec:

@@ -314,7 +314,8 @@ To prove the backups restore without touching the production clusters, restore i
 throwaway namespace and compare the result with production in `psql`. Both sources are
 covered: Garage (optionally to a point in time) and B2 (the "Garage is lost" path above).
 The test is applied by hand with `kubectl` and nothing in it is committed. Last run
-2026-11-08: tracearr and authentik, from both sources, about 3 minutes each.
+2026-11-08: tracearr and authentik, from both sources, about 3 minutes each. Silo:
+2026-12-30, from Garage only, about 90 seconds.
 
 > [!CAUTION]
 > Do **not** reuse `components/cnpg/restore` for a drill. It is built for in-place
