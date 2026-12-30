@@ -3,6 +3,37 @@
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
+  name: management-gateway
+specs:
+  - description: Deny the gateway that passes the NAS and PiKVM pages through to pods outside o11y
+    endpointSelector:
+      matchExpressions:
+        - { key: io.kubernetes.pod.namespace, operator: NotIn, values: ["o11y"] }
+    enableDefaultDeny: &noDefaultDeny
+      egress: false
+      ingress: false
+    egressDeny: &managementGateway
+      - toEndpoints:
+          - matchLabels:
+              gateway.envoyproxy.io/owning-gateway-name: envoy-internal-tls
+              io.kubernetes.pod.namespace: network
+        toPorts:
+          - ports:
+              - port: "10443"
+                protocol: TCP
+  - description: Deny the gateway that passes the NAS and PiKVM pages through to o11y pods other than Gatus
+    endpointSelector:
+      matchLabels:
+        io.kubernetes.pod.namespace: o11y
+      matchExpressions:
+        - { key: app.kubernetes.io/name, operator: NotIn, values: ["gatus-sidecar"] }
+    enableDefaultDeny: *noDefaultDeny
+    egressDeny: *managementGateway
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
   name: management-ssh
 spec:
   description: Deny SSH on the router, the Pis, the PiKVM, the Proxmox host and the NAS to pods outside actions-runner-ansible
@@ -17,10 +48,12 @@ spec:
         - 192.168.1.1/32
         - 192.168.1.2/32
         - 192.168.1.22/32
+        - 192.168.10.1/32
         - 192.168.20.1/32
         - 192.168.20.2/32
         - 192.168.20.9/32
         - 192.168.20.22/32
+        - 192.168.20.30/32
         - 192.168.70.1/32
         - 192.168.90.1/32
       toPorts:
@@ -45,6 +78,7 @@ specs:
       - toCIDR:
           - 192.168.1.1/32
           - 192.168.1.22/32
+          - 192.168.10.1/32
           - 192.168.20.1/32
           - 192.168.20.22/32
           - 192.168.70.1/32
