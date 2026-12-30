@@ -86,10 +86,9 @@ use of that token only after a reviewer approves the run, see
 [below](#credentials-and-host-keys).)
 `OP_CI_SERVICE_ACCOUNT_TOKEN`
 exists only as a secret on each repo's `ci-main` GitHub Environment, and its
-deployment rule admits `main` alone. In materia-core and wow-panel it also admits their
-release tags. Org and repo secrets reach any branch push or same-repo PR. Environment
-secrets reach only a job that names the Environment, and only when the run's ref matches
-its rule. Without this, a branch could add a workflow that reads the github-bot key and
+deployment rule admits `main` alone. Org and repo secrets reach any branch push or
+same-repo PR. Environment secrets reach only a job that names the Environment, and only
+when the run's ref matches its rule. Without this, a branch could add a workflow that reads the github-bot key and
 self-merge. A typical route would be a Renovate PR carrying a compromised upstream
 action. So:
 
@@ -973,10 +972,10 @@ Per-repo notes:
   fresh trial run. ccache seeding cuts warm builds; `versions.json` is the single realm
   gate.
 - **wow-panel / raidscope** — the release-please pattern above. Both release builds check
-  out the **tag ref** (a past wow-panel bug built from `github.sha` and shipped an empty
+  out the **release tag** (a past wow-panel bug built from `github.sha` and shipped an empty
   release), push by digest, and tag only after the scan and smoke test pass. A manual
-  rebuild of wow-panel is a workflow dispatch from its tag ref; raidscope's is a dispatch
-  on `main` that names the tag, which the workflow validates and checks out.
+  rebuild of either is a workflow dispatch on `main` that names the tag, which the workflow
+  validates and checks out.
 
 ## GHCR namespace migration (malpractis → materia-ops)
 
