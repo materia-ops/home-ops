@@ -36,6 +36,29 @@ spec:
       enabled: false
     hubble:
       enabled: true
+      export:
+        dynamic:
+          enabled: true
+          config:
+            content:
+              - name: prowlarr-callers
+                filePath: stdout
+                aggregationInterval: 5m
+                fieldAggregate:
+                  - destination.namespace
+                  - destination.pod_name
+                  - l4.TCP.destination_port
+                  - source.identity
+                  - source.namespace
+                  - source.pod_name
+                  - verdict
+                includeFilters:
+                  - destination_pod:
+                      - media/prowlarr
+                    reply:
+                      - false
+                    tcp_flags:
+                      - SYN: true
       metrics:
         # Workload-level contexts keep cardinality stable across pod churn.
         enabled:

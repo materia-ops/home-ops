@@ -1,0 +1,75 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: silo-posters
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: silo-posters
+  interval: 1h
+  values:
+    controllers:
+      silo-posters:
+        type: cronjob
+        cronjob:
+          schedule: "30 5 * * *"
+          timeZone: Australia/Melbourne
+          concurrencyPolicy: Forbid
+          startingDeadlineSeconds: 600
+          activeDeadlineSeconds: 7200
+          backoffLimit: 0
+          successfulJobsHistory: 3
+          failedJobsHistory: 3
+        pod:
+          restartPolicy: Never
+        containers:
+          app:
+            nameOverride: "{{ .Release.Name }}"
+            image:
+              repository: docker.io/library/python
+              tag: 3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1
+            command: ["python3", "/app/upload.py"]
+            env:
+              ASSETS: /posters
+              LIBRARIES: /media/media/anime-movies
+              MODE: list
+              PYTHONDONTWRITEBYTECODE: "1"
+              PYTHONUNBUFFERED: "1"
+              SILO_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: "{{ .Release.Name }}-secret"
+                    key: SILO_API_KEY
+              SILO_URL: http://silo.media.svc.cluster.local:8080
+              TZ: Australia/Melbourne
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 128Mi
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+    persistence:
+      posters:
+        type: nfs
+        server: nas.internal
+        path: /mnt/tank/data/posters/assets
+        globalMounts:
+          - path: /posters
+            readOnly: true
+      script:
+        type: configMap
+        name: silo-posters-script
+        globalMounts:
+          - path: /app
+            readOnly: true

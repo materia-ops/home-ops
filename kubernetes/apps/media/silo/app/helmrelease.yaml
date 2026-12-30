@@ -19,7 +19,7 @@ spec:
             nameOverride: "{{ .Release.Name }}"
             image:
               repository: ghcr.io/silo-server/silo-server
-              tag: build-3927@sha256:897de090cd6904cc20f8f202a166d04e68679e72835b1fd4dc225913ade8ed5f
+              tag: 0.24.0@sha256:e71b812e97f5cea227841afe4398e812b8e3a330486ce44e4ce0efcd67fc82d8
             command: ["silo"]
             env:
               DATABASE_URL:

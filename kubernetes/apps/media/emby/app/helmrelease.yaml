@@ -75,9 +75,6 @@ spec:
       app:
         type: LoadBalancer
         annotations:
-          com.dashbrr.service.apikey: "$${DASHBRR_EMBY_API_KEY}"
-          com.dashbrr.service.name: Emby
-          com.dashbrr.service.type: emby
           lbipam.cilium.io/ips: "192.168.10.110"
         ports:
           http:
