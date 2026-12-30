@@ -63,8 +63,9 @@ spec:
           annotations:
             summary: >-
               The API server refused a pod under Pod Security level {{ $labels.policy_level }};
-              kubectl get events -A --field-selector reason=FailedCreate names it, unless a
-              person started it
+              kubectl get events -A --field-selector reason=FailedCreate names it if a Job,
+              ReplicaSet or StatefulSet asked for it. If nothing is listed, a person, a CI
+              runner or an operator created the pod directly: find out which
           labels:
             severity: warning
 ---
