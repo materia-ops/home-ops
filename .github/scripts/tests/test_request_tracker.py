@@ -6,6 +6,7 @@ import json
 import os
 import pathlib
 import unittest
+import urllib.error
 from datetime import datetime, timedelta, timezone
 from unittest import mock
 
@@ -192,8 +193,8 @@ class Stages(unittest.TestCase):
     def test_season_grab_is_judged_per_episode(self):
         world = World([request("tv", hours=100, seasons={1: 2})], shows={"sonarr": [show()]},
                       episodes=[episode(1, imported=9), episode(2)], silo=["Show S01E01.mkv"],
-                      history=[event("grabbed", 40, 1), event("downloadFolderImported", 9, 1), event("grabbed", 3, 2)])
-        self.check(self.one(world), "grabbed", 3, False, "not_in_queue")
+                      history=[event("grabbed", 12, 2), event("downloadFolderImported", 9, 1)])
+        self.check(self.one(world), "grabbed", 12, False, "not_in_queue")
 
     def test_season_waiting_for_its_next_episode(self):
         world = World([request("tv", hours=100, seasons={1: 2})], shows={"sonarr": [show()]},
@@ -205,7 +206,7 @@ class Stages(unittest.TestCase):
                       episodes=[episode(1, monitored=False)])
         self.check(self.one(world), "not_in_arr", 10, True, "not_monitored")
 
-    def test_season_sonarr_does_not_list(self):
+    def test_season_without_episodes_in_sonarr(self):
         self.check(self.one(World([request("tv", seasons={1: 2})], shows={"sonarr": [show()]})),
                    "not_in_arr", 10, True, "unknown_season")
 
@@ -235,7 +236,9 @@ class Requests(unittest.TestCase):
     def test_old_closed_declined_and_blocklisted_requests_are_left_out(self):
         blocked = request(tmdb=3)
         blocked["media"]["status"] = 6
-        lines, summary, _ = run(World([request(status=5, hours=60), request(status=3, tmdb=2), blocked]))
+        unlisted = film(movieFile={"path": "/m/Film (2026).mkv", "dateAdded": ago(60)})
+        lines, summary, _ = run(World([request(status=5, hours=60), request(status=3, tmdb=2), blocked],
+                                      {"radarr": [unlisted]}))
         self.assertEqual((lines, summary["items"]), ([], 0))
 
     def test_every_page_is_read_and_repeats_are_dropped(self):
@@ -243,7 +246,8 @@ class Requests(unittest.TestCase):
         self.assertEqual(run(world)[1]["items"], 115)
 
     def test_closed_season_of_an_open_request_is_left_out(self):
-        world = World([request("tv", hours=100, seasons={1: 5, 2: 2})], shows={"sonarr": [show()]})
+        world = World([request("tv", hours=100, seasons={1: 5, 2: 2})], shows={"sonarr": [show()]},
+                      episodes=[episode(1, imported=9)])
         self.assertEqual([line["season"] for line in run(world)[0]], [2])
 
 
@@ -261,6 +265,17 @@ class Failures(unittest.TestCase):
                 tracker.App("SEERR", "/api/v1").get("/request", take=1)
         self.assertEqual(urlopen.call_count, 5)
         self.assertNotIn("abc123", str(caught.exception))
+
+    def test_a_refused_key_ends_the_run_at_once_and_a_server_error_is_retried(self):
+        app_env = {"SEERR_URL": "http://seerr", "SEERR_API_KEY": "abc123"}
+        for status, calls in ((401, 1), (403, 1), (429, 5), (500, 5)):
+            refusal = urllib.error.HTTPError("http://seerr", status, "no", None, None)
+            with self.subTest(status), mock.patch.dict(os.environ, app_env), \
+                    mock.patch.object(tracker.time, "sleep"), \
+                    mock.patch.object(tracker.urllib.request, "urlopen", side_effect=refusal) as urlopen:
+                with self.assertRaisesRegex(tracker.AppError, f"^seerr answered {status} to /request$"):
+                    tracker.App("SEERR", "/api/v1").get("/request", take=1)
+                self.assertEqual(urlopen.call_count, calls)
 
     def test_a_silo_key_without_file_paths_ends_the_run(self):
         world = World([request()])

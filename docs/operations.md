@@ -192,9 +192,11 @@ Defence in depth, roughly outermost-in:
 - **`KubeJobFailed` on a `request-tracker` Job** (the hourly log of how far each Seerr
   request has come) → the Job's log names the app and the answer in an `error` line.
   `401` or `403`: that app's key was replaced, so update its 1Password item. "lacks the
-  scope": the Silo key needs `admin:catalog:paths`. No log: the `request-tracker`
-  ExternalSecret has not synced and the pod never started. Nothing else depends on the
-  job, and the alert clears when the failed Job is removed, two hours after it failed.
+  scope": the Silo key needs `admin:catalog:paths`. A `KeyError` or `TypeError` line,
+  with or without a `tmdb` number: an app's API changed, so fix the script. No log: the
+  `request-tracker` ExternalSecret has not synced and the pod never started. Nothing
+  else depends on the job, and the alert clears when the failed Job is removed, two
+  hours after it failed.
 - **Claude Review or the Renovate canary never starts** (the run list shows
   `startup_failure`; for the review, gatus `claude-review-startup` goes red and PRs get
   no comment; for the canary, gatus `renovate-canary-startup` goes red and a PR that
