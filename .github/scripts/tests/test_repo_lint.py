@@ -547,6 +547,138 @@ class ResetBotLevelTest(LintCase):
         self.assertClean(rl.check_reset_bot_level)
 
 
+class UnlistedManifestsTest(LintCase):
+    DIR = "kubernetes/apps/network/external-dns"
+
+    def setUp(self):
+        super().setUp()
+        self.flux("kubernetes/flux/cluster/ks.yaml", "./kubernetes/apps")
+        self.write("kubernetes/apps/network/kustomization.yaml", "resources: [./external-dns/ks.yaml]\n")
+        self.flux(f"{self.DIR}/ks.yaml", f"./{self.DIR}/app")
+        self.write(f"{self.DIR}/app/helmrelease.yaml", "kind: HelmRelease\n")
+        self.kustomization("resources: [./helmrelease.yaml]")
+
+    def flux(self, rel, path, components="[]"):
+        self.write(rel, "apiVersion: kustomize.toolkit.fluxcd.io/v1\nkind: Kustomization\n"
+                        f"spec: {{path: {path}, components: {components}}}\n")
+
+    def kustomization(self, text, folder=None):
+        self.write(f"{folder or self.DIR + '/app'}/kustomization.yaml", f"kind: Kustomization\n{text}\n")
+
+    def test_a_listed_tree_passes(self):
+        self.assertClean(rl.check_unlisted_manifests)
+
+    def test_an_unlisted_file_fails(self):
+        self.write(f"{self.DIR}/app/prometheusrule.yaml", "kind: PrometheusRule\n")
+        self.assertFinds(rl.check_unlisted_manifests, "app/prometheusrule.yaml", "never applied")
+
+    def test_a_file_listed_only_in_a_comment_fails(self):
+        self.write(f"{self.DIR}/app/prometheusrule.yaml", "kind: PrometheusRule\n")
+        self.kustomization("resources:\n  - ./helmrelease.yaml\n  # - ./prometheusrule.yaml")
+        self.assertFinds(rl.check_unlisted_manifests, "app/prometheusrule.yaml")
+
+    def test_a_folder_that_nothing_names_fails(self):
+        self.write("kubernetes/apps/network/old/lokirule.yaml", "kind: ConfigMap\n")
+        self.kustomization("resources: [./lokirule.yaml]", "kubernetes/apps/network/old")
+        found = self.messages(rl.check_unlisted_manifests)
+        self.assertEqual([line.split()[0].rpartition("/")[2] for line in found],
+                         ["kustomization.yaml", "lokirule.yaml"])
+
+    def test_a_flux_kustomization_that_is_not_listed_fails(self):
+        self.write("kubernetes/apps/network/kustomization.yaml", "resources: []\n")
+        self.assertEqual(len(self.messages(rl.check_unlisted_manifests)), 3)
+
+    def test_patches_generators_and_components_are_followed(self):
+        self.kustomization("resources: [helmrelease.yaml, ../extra]\n"
+                           "patches: [{path: patch.yaml}]\n"
+                           "configMapGenerator: [{name: a, files: [a.yaml, key.yaml=resources/b.yml]}]")
+        for name in ("app/patch.yaml", "app/a.yaml", "app/resources/b.yml", "extra/c.yaml"):
+            self.write(f"{self.DIR}/{name}", "a: 1\n")
+        self.kustomization("resources: [c.yaml]", f"{self.DIR}/extra")
+        self.flux(f"{self.DIR}/ks.yaml", f"./{self.DIR}/app", "[../../../../shared/volume]")
+        self.write("kubernetes/shared/volume/pvc.yaml", "kind: PersistentVolumeClaim\n")
+        self.kustomization("resources: [pvc.yaml]", "kubernetes/shared/volume")
+        self.assertClean(rl.check_unlisted_manifests)
+
+    def test_flux_applies_a_folder_without_a_kustomization(self):
+        (self.root / self.DIR / "app/kustomization.yaml").unlink()
+        self.write(f"{self.DIR}/app/deeper/configmap.yaml", "kind: ConfigMap\n")
+        self.assertClean(rl.check_unlisted_manifests)
+
+    def test_an_unused_component_passes_but_its_unlisted_file_fails(self):
+        self.write("kubernetes/components/restore/patch.yaml", "kind: Cluster\n")
+        self.kustomization("patches: [{path: ./patch.yaml}]", "kubernetes/components/restore")
+        self.assertClean(rl.check_unlisted_manifests)
+        self.write("kubernetes/components/restore/forgotten.yaml", "kind: Cluster\n")
+        self.assertFinds(rl.check_unlisted_manifests, "restore/forgotten.yaml")
+
+    def test_files_that_hold_no_manifest_pass(self):
+        self.kustomization("resources: []", "kubernetes/apps/network/empty")
+        self.write(f"{self.DIR}/README.md", "text\n")
+        self.write(f"{self.DIR}/app/by-hand.sql", "SELECT 1;\n")
+        self.assertClean(rl.check_unlisted_manifests)
+
+
+class BootstrapValuesFromTest(LintCase):
+    SECRET = "{kind: Secret, name: web, valuesKey: id, targetPath: web.config.clientID}"
+
+    def setUp(self):
+        super().setUp()
+        self.helmfile()
+
+    def helmfile(self, extra=""):
+        self.write(rl.BOOTSTRAP_APPS,
+                   "bases:\n  - defaults.yaml\nreleases:\n  - name: operator\n    namespace: flux-system\n"
+                   "    hooks:\n      - args:\n          - --namespace={{ .Release.Namespace }}\n" + extra)
+
+    def release(self, *sources, name="operator"):
+        self.write(f"kubernetes/apps/flux-system/{name}/app/helmrelease.yaml",
+                   f"kind: HelmRelease\nspec: {{valuesFrom: [{', '.join(sources)}], values: {{web: {{}}}}}}\n")
+
+    def test_a_value_the_bootstrap_cannot_see_fails(self):
+        self.release(self.SECRET)
+        self.assertFinds(rl.check_bootstrap_values_from, "operator/app/helmrelease.yaml", "web.config.clientID")
+
+    def test_an_override_of_another_value_fails(self):
+        self.helmfile("    values:\n      - serviceMonitor: {create: false}\n")
+        self.release(self.SECRET)
+        self.assertFinds(rl.check_bootstrap_values_from, "web.config.clientID")
+
+    def test_a_whole_values_file_fails(self):
+        self.helmfile("    values:\n      - web: {enabled: false}\n")
+        self.release("{kind: ConfigMap, name: values}")
+        self.assertFinds(rl.check_bootstrap_values_from, "the top level")
+
+    def test_a_missing_helmrelease_fails(self):
+        self.release(name="moved")
+        self.assertFinds(rl.check_bootstrap_values_from, "does not exist")
+
+    def test_a_helmfile_without_releases_fails(self):
+        self.release()
+        self.write(rl.BOOTSTRAP_APPS, "bases: [defaults.yaml]\n")
+        self.assertFinds(rl.check_bootstrap_values_from, "update this check")
+
+    def test_an_override_under_the_same_key_passes(self):
+        self.release(self.SECRET)
+        for override in ("    values:\n      - web: {enabled: false}\n",
+                         "    values:\n      - extra.yaml\n      - web: {enabled: false}\n",
+                         "    set:\n      - {name: web.enabled, value: false}\n"):
+            with self.subTest(override):
+                self.helmfile(override)
+                self.assertClean(rl.check_bootstrap_values_from)
+
+    def test_plain_values_and_other_releases_pass(self):
+        self.release()
+        self.release(self.SECRET, name="not-in-the-bootstrap")
+        self.assertClean(rl.check_bootstrap_values_from)
+
+    def test_a_missing_helmfile_is_a_problem(self):
+        self.release()
+        (self.root / rl.BOOTSTRAP_APPS).unlink()
+        with self.assertRaises(rl.Problem):
+            list(rl.check_bootstrap_values_from(rl.Tree(self.root)))
+
+
 class TalosKeysTest(LintCase):
     def git(self, *args):
         env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}

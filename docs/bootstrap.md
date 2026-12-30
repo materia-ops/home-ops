@@ -157,7 +157,9 @@ and neither has been run on a real rebuild.
   `sequential` policy keeps normal traffic on dnscrypt-proxy.
 
 A release that gains a `valuesFrom` has the same problem as flux-operator: the helmfile
-does not see it.
+does not see it. [Repo Lint](cicd.md#repo-lintyaml--mistakes-that-already-caused-an-incident)
+fails such a PR until the release's entry in `apps.yaml` overrides a value under the same
+top-level key. It cannot tell whether that override lets the chart start.
 
 ### 6. `kubeconfig` (final)
 

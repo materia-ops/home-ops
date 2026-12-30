@@ -30,6 +30,7 @@ jobs:
           files=$(git diff --name-only HEAD^1 HEAD -- \
             .github/scripts/repo_lint.py \
             .github/workflows/repo-lint.yaml \
+            bootstrap/helmfile/apps.yaml \
             kubernetes \
             talos)
           echo "$files"
@@ -48,7 +49,7 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
 
-      - name: Lint kubernetes/ and talos/
+      - name: Lint bootstrap/, kubernetes/ and talos/
         run: python3 .github/scripts/repo_lint.py --base HEAD^1
 
   success:

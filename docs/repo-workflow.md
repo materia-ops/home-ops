@@ -57,15 +57,16 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
    Flux Kustomization's name). It must render clean. `kustomize build` is only a rough
    fallback, because it cannot resolve Flux substitutions. The recipe is private, so
    `just kube` does not list it. For `talos/` the check is `just talos validate`.
-   `python3 .github/scripts/repo_lint.py`, run from the repo root, must be clean for both.
+   `python3 .github/scripts/repo_lint.py`, run from the repo root, must be clean for both,
+   and for a change to `bootstrap/helmfile/apps.yaml`.
 2. **Open the PR.** Watch for:
     - **konflate** comments the rendered Flux diff — _read it_; it's the ground truth of
       what will change in the cluster, including effects of shared components you may
       not have touched directly.
-    - **Image Pull** checks that every changed public image reference resolves in its
-      registry; private `ghcr.io/materia-ops/*` images are skipped.
-      A failure here usually means a typo'd image reference — fix it before merge, not
-      after.
+    - **Image Pull** renders the whole tree with flate, then checks that every changed
+      public image reference resolves in its registry; private `ghcr.io/materia-ops/*`
+      images are skipped. A failure here usually means a manifest that does not render or a
+      typo'd image reference — fix it before merge, not after.
     - **Repo Lint** fails on manifest mistakes that already caused an incident here
       ([cicd.md](./cicd.md#repo-lintyaml--mistakes-that-already-caused-an-incident)).
     - **Secret Scan** fails on anything credential-shaped in the tree or the branch's
@@ -73,7 +74,8 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
     - **Talos - Validate** (only when `talos/**` or the tool pins changed) renders every
       node config.
     - **Claude Review** comments on the PR, with the upstream release notes on a
-      dependency bump.
+      dependency bump. Its verdict fails the check only on a Renovate PR, when it is
+      "Changes required before merge".
     - **Validate (Image + Syntax Check)** (only when `infrastructure/**`,
       `talos/nodes/**` or the Ansible workflow file changed) checks the playbook without
       credentials; the live `--check` dry-run runs post-merge, gating

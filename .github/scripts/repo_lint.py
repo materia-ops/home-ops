@@ -2,8 +2,9 @@
 """Fail on manifest mistakes that already caused an incident here.
 
 Every check_* function holds one assertion. Its docstring says what the mistake
-breaks. All but the last read kubernetes/; check_talos_encryption_keys compares
-talos/ with the version on the base branch.
+breaks. They read kubernetes/, except that check_bootstrap_values_from also reads
+the bootstrap helmfile, and check_talos_encryption_keys compares talos/ with the
+version on the base branch.
 
 The checks read source YAML, not rendered output: they see neither chart
 defaults nor values that Flux substitutes or loads with valuesFrom.
@@ -19,6 +20,7 @@ when the tree or the base cannot be read. Needs PyYAML.
 import argparse
 import os
 import pathlib
+import posixpath
 import re
 import subprocess
 import sys
@@ -31,6 +33,12 @@ except ImportError:  # pragma: no cover - PyYAML ships on ubuntu-latest
 FORWARD_AUTH = "components/authentik-forward-auth"
 AUTHENTIK_SERVICE = "authentik-server"
 AUTHENTIK_NAMESPACE = "security"
+BOOTSTRAP_APPS = "bootstrap/helmfile/apps.yaml"
+CLUSTER = "kubernetes/flux/cluster"
+COMPONENTS = "kubernetes/components"
+KUSTOMIZATION_FILES = ("kustomization.yaml", "kustomization.yml")
+KUSTOMIZATION_PATH_KEYS = ("components", "configurations", "crds", "envs", "files", "generators", "path",
+                           "resources", "transformers")
 LOGIN_STAGE_MODEL = "authentik_stages_user_login.userloginstage"
 GRANT_FROM_MAX = 16
 GRANT_KINDS = (
@@ -453,6 +461,88 @@ def check_reset_bot_level(tree, base=None):
             yield f"{rel}:{number}", message
 
 
+def resolve(folder, path):
+    return posixpath.normpath(posixpath.join(folder, str(path)))
+
+
+def named_paths(tree, rel):
+    """Every path that the kustomization or the Flux Kustomizations in a file name."""
+    folder, name = posixpath.split(rel)
+    for doc in tree.parsed[rel]:
+        if name in KUSTOMIZATION_FILES:
+            for node in walk(doc):
+                for key in KUSTOMIZATION_PATH_KEYS:
+                    for path in [node.get(key), *items(node.get(key))]:
+                        if isinstance(path, str):
+                            yield resolve(folder, path.rpartition("=")[2])
+        elif doc.get("kind") == "Kustomization" and api_group(doc) == "kustomize.toolkit.fluxcd.io":
+            target = resolve("", dig(doc, "spec", "path") or ".")
+            yield target
+            for component in items(dig(doc, "spec", "components")):
+                yield resolve(target, component)
+
+
+def check_unlisted_manifests(tree, base=None):
+    """Flux skips a file that no kustomization lists, so an alert can be missing for months unseen.
+
+    Follows every path from the folder that the FluxInstance syncs. Flux applies everything below
+    a folder that has no kustomization. A component counts as used, since some are only for
+    opting into.
+    """
+    kustomizations = {posixpath.dirname(rel): rel for rel in tree.parsed
+                      if posixpath.basename(rel) in KUSTOMIZATION_FILES}
+    pending = [CLUSTER, *(folder for folder in kustomizations if folder.startswith(f"{COMPONENTS}/"))]
+    reached = set()
+    while pending:
+        path = pending.pop()
+        if path in reached:
+            continue
+        reached.add(path)
+        if path in tree.parsed:
+            pending.extend(named_paths(tree, path))
+        elif path in kustomizations:
+            pending.append(kustomizations[path])
+        else:
+            pending.extend(f"{path}/{rel[len(path) + 1:].partition('/')[0]}"
+                           for rel in tree.parsed if rel.startswith(f"{path}/"))
+    for rel in tree.parsed:
+        if rel not in reached and (rel not in kustomizations.values() or any(named_paths(tree, rel))):
+            yield rel, "no kustomization that Flux reaches lists this file, so it is never applied"
+
+
+def value_key(path):
+    """The top-level Helm value that a targetPath or a --set name is under."""
+    return re.split(r"[.\[]", str(path or ""))[0]
+
+
+def check_bootstrap_values_from(tree, base=None):
+    """The bootstrap helmfile reads only spec.values, so a chart that needs more never starts there.
+
+    An entry passes when its release in the helmfile overrides a value under the same top-level
+    key, as flux-operator does by turning its web UI off.
+    """
+    try:
+        helmfile = yaml.load((tree.root / BOOTSTRAP_APPS).read_text(encoding="utf-8"), Loader=TolerantLoader)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        raise Problem(f"reading {BOOTSTRAP_APPS}: {exc}") from exc
+    releases = [mapping(release) for release in items(mapping(helmfile).get("releases"))]
+    if not releases:
+        yield BOOTSTRAP_APPS, "no releases found; update this check if they moved"
+    for release in releases:
+        name = release.get("name")
+        rel = f"kubernetes/apps/{release.get('namespace')}/{name}/app/helmrelease.yaml"
+        if rel not in tree.parsed:
+            yield BOOTSTRAP_APPS, f"release {name} takes its values from {rel}, which does not exist"
+        overridden = {value_key(mapping(entry).get("name")) for entry in items(release.get("set"))}
+        overridden.update(key for values in items(release.get("values")) for key in mapping(values))
+        for doc in tree.parsed.get(rel, []):
+            for source in map(mapping, items(dig(doc, "spec", "valuesFrom"))):
+                target = source.get("targetPath")
+                if value_key(target) not in overridden:
+                    yield rel, (f"the bootstrap installs {name} without the value that valuesFrom puts at "
+                                f"{target or 'the top level'}; make the chart start without it in {BOOTSTRAP_APPS}")
+
+
 def jinja_token(match):
     """A YAML-safe word that differs whenever the template expression does."""
     return "x" + "".join(match.group(1).split()).encode().hex()
@@ -538,6 +628,8 @@ CHECKS = (
     check_forbid_deadline,
     check_qbittorrent_access,
     check_reset_bot_level,
+    check_unlisted_manifests,
+    check_bootstrap_values_from,
     check_talos_encryption_keys,
 )
 

@@ -171,9 +171,11 @@ jobs:
             exception is an earlier verdict of `Unverified`, or one that
             waited on something outside the diff such as another pull
             request merging: check that again, and post a new review if it
-            has changed. If konflate has posted a rendered-diff comment,
-            read it: it is the ground truth for what reconciles onto the
-            cluster.
+            has changed. After an earlier `Changes required before merge`,
+            always post a new review, changed or not: a later step reads
+            the verdict only from what you post in this run. If konflate has
+            posted a rendered-diff comment, read it: it is the ground truth
+            for what reconciles onto the cluster.
 
             Unrendered means unverified, never safe. For any change under
             `kubernetes/`, if there is no konflate comment, it reports a
@@ -281,11 +283,13 @@ jobs:
                nothing else.
             2. The label is `type/digest` or `type/patch`. A minor or a
                major is `no`.
-            3. The dependency is not one this repository never automerges:
-               the AzerothCore server image, MySQL, the kopiur chart,
-               CloudNativePG PostgreSQL, the TimescaleDB operand, or a Talos
-               or Kubernetes component. Judge by this list, not by what the
-               pull request body says about automerge.
+            3. The dependency is not one this repository holds for a person:
+               it is not a Talos or Kubernetes component, and no entry of
+               `packageRules` in the root's `.renovaterc.json5` that matches
+               it and this kind of update sets `automerge: false`. An entry
+               without `matchUpdateTypes` matches every kind. Judge by that
+               file, not by the copy under `_pr/` or by what the pull
+               request body says about automerge.
             4. You read the release notes for every version in the range:
                from `.review-evidence/upgrade-impact.md`, from upstream for
                a row it could not resolve or when the file is missing, or
@@ -398,3 +402,9 @@ jobs:
           echo "::stop-commands::$stop"
           jq -cR 'fromjson? | objects | select(.type? == "result" or (.type? == "assistant" and .error? != null)) | if .type == "assistant" then {type, error} else {type, subtype, is_error, num_turns, total_cost_usd, result: (if .total_cost_usd == 0 then .result else "withheld: the model ran" end)} end' "$EXECUTION_FILE" | cut -c1-2000
           echo "::$stop::"
+
+      - name: Hold the Automerge
+        if: github.event.pull_request.user.login == 'materia-minion[bot]'
+        env:
+          EXECUTION_FILE: ${{ runner.temp }}/claude-execution-output.jsonl
+        run: python3 .github/scripts/review_verdict.py "$EXECUTION_FILE"

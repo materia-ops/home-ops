@@ -113,13 +113,21 @@ latest run ended that way; the runbook is in
 
 ## Workflows in this repo
 
-### `image-pull.yaml` — verify changed images on PRs
+### `image-pull.yaml` — render the tree and verify changed images on PRs
 
-On every PR touching `kubernetes/**`: [flate](https://github.com/home-operations/flate)
-diffs the rendered Flux state between the PR and main and extracts the _changed_ image
-references. A matrix job on GitHub-hosted runners then checks that each one resolves
-(`docker manifest inspect`, anonymous, with retries). A typo'd tag or digest fails the
-PR instead of the rollout.
+On every PR that changes, adds or deletes a file under `kubernetes/**`, or changes the
+workflow: `flate test` renders every Flux Kustomization and HelmRelease with
+[flate](https://github.com/home-operations/flate), and the check fails with one error for
+each that does not render. It runs on a GitHub-hosted runner with no secret, so unlike
+konflate it also works while the cluster is down. It says nothing about whether values are
+right, and it reports three warnings about cluster Secrets it cannot read, which are
+expected. It pulls every chart that the tree uses, so a registry that is down fails it too.
+
+Then flate diffs the rendered Flux state between the PR and main and extracts the
+_changed_ image references. That step passes on a render error, because a PR that repairs a
+broken `main` would otherwise fail on the state of `main`. A matrix job on GitHub-hosted
+runners then checks that each one resolves (`docker manifest inspect`, anonymous, with
+retries). A typo'd tag or digest fails the PR instead of the rollout.
 
 The job used to `talosctl image pull` each image onto the nodes from the self-hosted
 runner, to pre-warm them. That needed a Talos `os:admin` credential on a runner any
@@ -130,6 +138,9 @@ Private `ghcr.io/materia-ops/*` images are filtered out: the check runs anonymou
 (they pull fine at pod start via `ghcr-pull-secret`). (The filter also covered `ghcr.io/malpractis/*`
 during the [GHCR namespace migration](#ghcr-namespace-migration-malpractis--materia-ops);
 that prefix was dropped once nothing referenced it.)
+
+The last job, `Image Pull - Success`, reports on every PR and passes and fails on the same
+terms as `Repo Lint - Success`, so it is the check to require here. It is not required yet.
 
 ### `renovate.yaml` — dependency automation
 
@@ -190,9 +201,10 @@ Minor and patch bumps of these charts and images still wait for a person:
 - Silo, because a release may migrate its database and it cannot be downgraded;
 - the AzerothCore server image and the kopiur chart.
 
-Claude Review does not gate any of this. Its job passes whatever its verdict is, so a
-bump it marks "Changes required before merge" still merges if the checks are green. To
-hold one, close its PR or push a commit to its branch.
+Claude Review can hold one of these bumps, never approve it. On a Renovate PR its check
+fails when the verdict is "Changes required before merge", and Renovate leaves a PR with a
+failed check open for a person. Every other verdict passes, "Unverified" included. To hold
+a bump yourself, close its PR or push a commit to its branch.
 
 Of those rules only the trusted digests and the `kubernetes/` charts and images wait for
 their checks. The others set `ignoreTests: true`, and Renovate merges such a PR in the
@@ -446,20 +458,29 @@ safe to merge, changes required before merge, or unverified with the missing evi
 named. On a dependency PR the `**Mechanical**` line sits directly under it. The sections
 follow in a set order, each left out when empty: breaking changes, deprecations,
 problems, features worth adopting, what it checked, what it could not verify, sources.
-A PR that was only rebased gets no new comment. The exception is an earlier verdict that
-was unverified or waited on something outside the diff, such as another PR merging: the
-reviewer checks that again and comments if it has changed.
+A PR that was only rebased gets no new comment, with two exceptions. An earlier verdict
+that asked for changes always gets a new one. An earlier verdict that was unverified or
+waited on something outside the diff, such as another PR merging, is checked again, and
+the reviewer comments if it has changed.
 
 On a dependency PR the comment also carries a `**Mechanical**` line. It reads `yes`
-only for a digest or patch bump of one dependency that is not on the reviewer's own
-never-automerge list (the AzerothCore server image, MySQL, the kopiur chart, CNPG
-Postgres, the TimescaleDB operand, Talos and Kubernetes components), whose release notes
-were all read, and whose konflate comment for the PR head
+only for a digest or patch bump of one dependency that is not a Talos or Kubernetes
+component and that no `automerge: false` rule in `.renovaterc.json5` holds for a person,
+whose release notes were all read, and whose konflate comment for the PR head
 either reports no rendered changes, for a diff outside `kubernetes/`, or calls the change
-Routine and lists nothing but that dependency's images. That list is shorter than
-Renovate's above, so a Cilium or Rook patch can read `yes`. A failed condition reads `no` and
-names it; missing evidence reads `unknown`. The line is report-only too: nothing merges
-on it.
+Routine and lists nothing but that dependency's images. A failed condition reads `no` and
+names it; missing evidence reads `unknown`. The line is report-only: nothing merges on it.
+
+One verdict has an effect. On a PR that Renovate opened, the job's last step
+([`review_verdict.py`](../.github/scripts/review_verdict.py)) fails when the review it just
+posted says "Changes required before merge", which stops an automerge that waits for the
+checks. It reads the verdict from the `gh pr comment` command in Claude's own output, not
+from the PR, where someone else could have written one. A missing or malformed verdict
+passes, and so does every verdict on another author's PR. The verdict is still a model's
+answer to text that strangers wrote. An instruction hidden in a release note can hold a
+good bump until a person looks, or talk the review into "Safe to merge", which leaves the
+PR where it would be without this step. It cannot merge anything. The step sees one run
+only, which is why a rebased PR gets a new comment when the earlier one asked for changes.
 
 Two limits of the job shape those conditions. Its token cannot read the private
 first-party repositories, so for a `ghcr.io/materia-ops` image the reviewer takes the
@@ -671,8 +692,9 @@ from the repo root.
 
 ### `repo-lint.yaml` — mistakes that already caused an incident
 
-Starts on every PR to `main`. When the PR changes `kubernetes/**`, `talos/**`, the script or
-the workflow, including by deleting a file or moving it out, it runs
+Starts on every PR to `main`. When the PR changes `kubernetes/**`, `talos/**`,
+`bootstrap/helmfile/apps.yaml`, the script or the workflow, including by deleting a file or
+moving it out, it runs
 [`.github/scripts/repo_lint.py`](../.github/scripts/repo_lint.py) over the whole tree; on
 any other PR the lint job is skipped. The last job, `Repo Lint - Success`, reports on every
 PR, so it is the check to require: it passes when the lint passed or was skipped, and fails
@@ -695,6 +717,11 @@ breaks. It fails the PR when:
   policy unset, without `activeDeadlineSeconds`;
 - anything but qui and the node can reach qBittorrent, or a route points at it;
 - Playerbots `ResetBotLevel` is on;
+- a YAML file under `kubernetes/` is reached from no kustomization, starting at the folder
+  the `FluxInstance` syncs, so Flux never applies it. Every component counts as used, because
+  some, such as `cnpg/restore`, are only for opting into. Other file types are not checked;
+- a release in the bootstrap helmfile has a HelmRelease that takes a value from `valuesFrom`,
+  which the bootstrap does not read, and overrides nothing under the same top-level key;
 - one change both adds and removes Talos encryption key names, drops the key that is
   listed first on `main`, points a name at another secret, or lists the plaintext
   `identity` provider first. Rotate a key over separate PRs: add the new key, rewrite
@@ -731,14 +758,15 @@ needs `helm`.
 ### `scripts-test.yaml` — script tests
 
 Runs `python3 -m unittest discover -s .github/scripts/tests` on PRs touching
-`.github/scripts/**`, `repo-lint.yaml`, `rook-chart-check.yaml`, the lefthook config, the
-pinned tool versions or the secret-scan pin. The upgrade-evidence fixtures are real PRs (#1728, #1734, #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
+`.github/scripts/**`, `image-pull.yaml`, `repo-lint.yaml`, `rook-chart-check.yaml`, the
+lefthook config, the pinned tool versions or the secret-scan pin. The upgrade-evidence fixtures are real PRs (#1728, #1734, #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
 offline. Re-record a fixture with the command in the test module's docstring after a
 deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH tree in
 a temp directory, the api-version-drift tests a small index and manifest tree, the
 pin-drift tests a small repo tree with stubbed releases, the repo-lint tests a small
 manifest tree and git repo, the rook-chart-check tests small chart archives and a git
-repo, the changed-files tests a git repo in which files are edited, deleted and moved, and
+repo, the changed-files tests a git repo in which files are edited, deleted and moved, the
+success-gate tests the `success` job of each workflow that has one, and
 the pre-push scan tests a git repo with a one-rule shared workflow. A last
 step runs that hook with the real pinned rules, so a pin bump that would break it fails
 here first.
@@ -863,7 +891,7 @@ How each old-namespace reference was resolved:
 | `ghcr.io/malpractis/raidscope` / `wlogs-parser` comment | [`kubernetes/apps/default/raidscope/app/helmrelease.yaml`](../kubernetes/apps/default/raidscope/app/helmrelease.yaml)     | Historical comment reworded to point here                                                                                                                            |
 | `instance: Malpractis`                                  | `kubernetes/apps/torrents/qbitmanage/app/externalsecret.yaml`                                                             | Notifiarr instance label renamed to `Materia` (cosmetic); app has since been removed (replaced by qui)                                                               |
 | GHCR host-rule username `malpractis`                    | [`.github/workflows/renovate.yaml`](../.github/workflows/renovate.yaml)                                                   | **Stays as-is** — this is the PAT-owning personal account (which still exists), not the org; the token authenticates against `ghcr.io` regardless of image namespace |
-| Filter for **both** namespaces                          | [`.github/workflows/image-pull.yaml`](../.github/workflows/image-pull.yaml)                                               | Narrowed to `ghcr.io/materia-ops/` only — see [image-pull](#image-pullyaml--verify-changed-images-on-prs) above                                                      |
+| Filter for **both** namespaces                          | [`.github/workflows/image-pull.yaml`](../.github/workflows/image-pull.yaml)                                               | Narrowed to `ghcr.io/materia-ops/` only — see [image-pull](#image-pullyaml--render-the-tree-and-verify-changed-images-on-prs) above                                  |
 
 > [!NOTE]
 > `github.com/Malpractis/...` links in old release notes, commit history, and this
