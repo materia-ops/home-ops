@@ -14,9 +14,12 @@ patches:
   - target:
       kind: Namespace
     patch: |
-      - op: add
-        path: /metadata/labels/resource.kubernetes.io~1admin-access
-        value: "true"
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: _
+        labels:
+          resource.kubernetes.io/admin-access: "true"
 
 resources:
   - ./arr-apps
