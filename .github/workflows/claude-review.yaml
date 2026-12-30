@@ -100,7 +100,6 @@ jobs:
             --pr "$PR_NUMBER" \
             --repo "$GITHUB_REPOSITORY" \
             --head "$HEAD_SHA" \
-            --app-id 3732308 \
             --app-id 6457363 \
             --wait 180 \
             --out "$GITHUB_WORKSPACE/.review-evidence/konflate.md"
