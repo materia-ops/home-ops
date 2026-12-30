@@ -230,9 +230,9 @@ automation in place:
   [talos/README.md](../talos/README.md)), a neighbour line in `bgp.conf` uploaded to the
   UDM by hand, a switch port trunked for VLANs 20/70/90, and
   `just talos apply-node <node> --insecure` (a new node is in maintenance mode). Merge the
-  node file before that last step: the merge re-runs the Pi-hole play, which adds the DNS
-  name `apply-node` needs and the node's entry in FTL's ACL. Ceph picks up
-  a Micron 7450 960 GB (`MTFDKBA960TFR`) through the `devicePathFilter`; any other disk
+  node file before that last step, then approve the Ansible run it queues and let it finish:
+  its Pi-hole play adds the DNS name `apply-node` needs and the node's entry in FTL's ACL.
+  Ceph picks up a Micron 7450 960 GB (`MTFDKBA960TFR`) through the `devicePathFilter`; any other disk
   needs the filter changed.
 - **Network** — 10 GbE core (aggregation switch, LACP everywhere) means east-west
   replication (Ceph, Spegel) isn't bottlenecked by node links.

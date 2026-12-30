@@ -161,8 +161,8 @@ certbot Cloudflare token from the `pikvm` 1Password item. It moves the local ssh
 sudoers and journald settings into drop-ins, so the stock files can follow their
 packages. It handles each reviewed `.pacnew` (the list is in
 `roles/pikvm/vars/main.yaml`) and reports any other. Secrets
-come from 1Password via the `op` CLI. CI syntax-checks the playbook on PRs; check mode
-and then the apply run after merge — see [cicd.md](./cicd.md).
+come from 1Password via the `op` CLI. CI syntax-checks the playbook on PRs; after the merge,
+check mode and then the apply run once the maintainer approves — see [cicd.md](./cicd.md).
 
 ## Conventions
 

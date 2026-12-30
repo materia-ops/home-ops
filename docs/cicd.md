@@ -127,20 +127,21 @@ the maintainer's included, until four checks have passed on its latest commit:
 Each has to come from GitHub Actions (App 15368), so a check of the same name from another
 App does not count. All four start on every PR that can merge cleanly, drafts and bot PRs
 included, and are done in about a minute. The org ruleset `default-branch-protection` goes on
-requiring a PR in every repo; this one only adds the checks. Neither has a bypass list.
+requiring a PR here; this one only adds the checks. Neither has a bypass list.
 
-What is left out, and why:
+The main things left out, and why:
 
-- **Checks behind a `paths:` filter**: Talos, Ansible Validate, Renovate Lint, Scripts Test,
-  Docs Lint. On a PR that touches none of their paths they never report, and GitHub waits for
-  a required check without end. To require one, give it the filter and `success` jobs of
+- **Checks behind a `paths:` filter**, such as Talos, Ansible Validate, Pin Drift, Renovate
+  Lint, Scripts Test and Zizmor. On a PR that touches none of their paths they never report,
+  and GitHub waits for a required check without end. To require one, give it the filter and `success` jobs of
   `repo-lint.yaml` first. Require only the `success` job: GitHub counts a skipped job as
   passed.
 - **Konflate**: it runs in the cluster, so a cluster that is down would block the PR that
   repairs it. Image Pull renders the same tree on GitHub's runners.
 - **Claude Review**: it depends on an outside API and skips drafts.
-- **"Require branches to be up to date"**: it would re-run the checks of every open PR after
-  each merge, and Renovate, which rebases only on a conflict, would leave its PRs behind.
+- **"Require branches to be up to date"**: every open PR would have to be updated, and checked
+  again, after each merge, and Renovate, which rebases only on a conflict, would leave its PRs
+  behind.
 
 A required check that stays on "Expected" did not start. The usual reasons:
 
@@ -468,10 +469,11 @@ and the tags and hosts they resolve to. Approving is the maintainer's click; no 
 and no agent session does it.
 
 Answer a waiting run rather than leaving it. A run nobody approves fails after 30 days, and
-until then the hosts lack the change. With several runs waiting, approve the newest and
-reject the rest: it covers everything since the last successful Apply, and an older run
-approved after it is refused. A rejected run counts as failed, so its changes go out with the
-next push run, or when that run is re-run and approved.
+until then the hosts lack the change. When a newer push run comes in behind it, reject or cancel
+the older one first, then approve the newer: it covers everything since the last successful
+push run, and an older one approved after it is refused. A dispatch covers only the tags and
+hosts it was given. A rejected run counts as failed, so its changes go out with the next push
+run, or when that run is re-run and approved.
 
 Host keys are pinned in [`infrastructure/known_hosts`](../infrastructure/known_hosts)
 with `StrictHostKeyChecking=yes`, keyed by inventory name through `HostKeyAlias`, so a
@@ -482,7 +484,7 @@ file is updated:
 1. On the host's console (not over the network), read the new key:
    `cat /etc/ssh/ssh_host_ed25519_key.pub` and `ssh-keygen -lf` it for the fingerprint.
 2. Replace that host's line in `infrastructure/known_hosts` (`<inventory-name> ssh-ed25519 <key>`)
-   and open a PR. Merging it re-runs every play.
+   and open a PR. Merging it queues a run of every play, which waits for approval.
 
 A key mismatch on a host that was _not_ rebuilt is an incident, not a chore. Don't
 update the file to make CI green until the cause is understood.
