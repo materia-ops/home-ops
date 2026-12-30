@@ -64,9 +64,10 @@ def pages(path, params=None, headers=None):
     while True:
         page = call(path, params, headers=headers)
         yield from page["items"]
-        if not page["page"].get("has_more"):
+        more = page.get("page") or {}
+        if not more.get("has_more"):
             return
-        params["cursor"] = page["page"]["next_cursor"]
+        params["cursor"] = more["next_cursor"]
 
 
 def media_folder(path):
