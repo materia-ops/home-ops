@@ -114,15 +114,19 @@ Defence in depth, roughly outermost-in:
   retrying the new version; it does not roll back. Fix the cause forward, then
   `flux reconcile hr <app> -n <ns> --reset --force` to retry at once. Never roll back
   over a completed migration.
-- **A node is dead and stays off** → apps without a `ceph-block` PVC move by themselves
-  after about six minutes. The others wait in `ContainerCreating` for as long as the node
-  is not fenced, because Kubernetes cannot tell a dead node from an unreachable one. Cut
-  the node's power, then run `just kube fence-node <node>`. It refuses while the node still
-  reports or answers, or while another node is down, and then sets the
-  `node.kubernetes.io/out-of-service` taint. Once the node has started again, run
-  `just kube unfence-node <node>`; until then Ceph does not start on it either. Never fence
-  a node that is only unreachable: nothing else here stops it from writing to the same
-  volumes. Not rehearsed.
+- **A node is dead and stays off** → its apps move by themselves after about six minutes,
+  apart from two groups. An app with a `ceph-block` PVC waits for as long as the node is
+  not fenced, because Kubernetes cannot tell a dead node from an unreachable one: a
+  Deployment's new pod stays in `ContainerCreating`, a StatefulSet's old pod in
+  `Terminating`. Do not force-delete that pod. Cut the node's power, then run
+  `just kube fence-node <node>`. It refuses while the node still reports or answers, or
+  while another node is down, and then sets the `node.kubernetes.io/out-of-service` taint.
+  Once the node has started again, run `just kube unfence-node <node>`; until then Ceph
+  does not start on it either. Never fence a node that is only unreachable: do not rely on
+  Ceph to keep two machines off one volume. The second group is the Postgres databases,
+  which live on a node's own disk. Authentik's has replicas on the other nodes; those of
+  tracearr and Silo stay down until the node returns or they are restored, fenced or not.
+  Neither command has been rehearsed.
 - **App boots on an empty volume after node disruption** (looks wiped, and
   `CephVolumeNotMounted` fires) → usually a
   stale ceph-csi staging path making kubelet skip NodeStage; data is intact. Scale to

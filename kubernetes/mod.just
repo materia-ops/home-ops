@@ -25,25 +25,29 @@ delete-ks ns ks:
 [doc('Free the apps of a dead node, once its power is off')]
 [script]
 fence-node node:
-    nodes="$(kubectl get nodes -o json)"
-    field() { jq -r --arg node "{{ node }}" ".items[] | select(.metadata.name == \$node) | $1" <<< "$nodes"; }
-    boot="$(field .status.nodeInfo.bootID)"
-    [[ -n "$boot" ]] || { just log error "No such node" node "{{ node }}"; exit 1; }
-    ready="$(field '.status.conditions[] | select(.type == "Ready").status')"
-    [[ "$ready" == Unknown ]] \
-        || { just log error "The node still reports to the cluster, so it is running" node "{{ node }}" ready "$ready"; exit 1; }
-    down="$(jq -r --arg node "{{ node }}" '.items[] | select(.metadata.name != $node and all(.status.conditions[]; .type != "Ready" or .status != "True")).metadata.name' <<< "$nodes")"
-    [[ -z "$down" ]] || { just log error "Another node is down too, get that one back first" node "${down//$'\n'/,}"; exit 1; }
-    address="$(field '.status.addresses[] | select(.type == "InternalIP").address')"
-    for port in 10250 50000; do
-        if timeout 3 bash -c "</dev/tcp/$address/$port" 2> /dev/null; then
-            just log error "The node still answers on the network, so it is running" node "{{ node }}" address "$address:$port"
+    check() {
+        nodes="$(kubectl get nodes -o json)"
+        field() { jq -r --arg node "{{ node }}" ".items[] | select(.metadata.name == \$node) | $1" <<< "$nodes"; }
+        boot="$(field .status.nodeInfo.bootID)"
+        [[ -n "$boot" ]] || { just log error "No such node" node "{{ node }}"; exit 1; }
+        ready="$(field '.status.conditions[] | select(.type == "Ready").status')"
+        [[ "$ready" == Unknown ]] \
+            || { just log error "The node still reports to the cluster, so it is running" node "{{ node }}" ready "$ready"; exit 1; }
+        down="$(jq -r --arg node "{{ node }}" '.items[] | select(.metadata.name != $node and all(.status.conditions[]; .type != "Ready" or .status != "True")).metadata.name' <<< "$nodes")"
+        [[ -z "$down" ]] || { just log error "Another node is down too, get that one back first" node "${down//$'\n'/,}"; exit 1; }
+        address="$(field '.status.addresses[] | select(.type == "InternalIP").address')"
+        if ping -c 1 -W 2 "$address" &> /dev/null \
+            || timeout 3 bash -c "</dev/tcp/$address/10250" 2> /dev/null \
+            || timeout 3 bash -c "</dev/tcp/$address/50000" 2> /dev/null; then
+            just log error "The node still answers on the network, so it is running" node "{{ node }}" address "$address"
             exit 1
         fi
-    done
+    }
+    check
     echo "If {{ node }} still has power, two machines will write to the same volumes and ruin them."
     read -r -p "Once its power is off, type its name to free its apps: " answer || true
     [[ "$answer" == "{{ node }}" ]] || { just log error "Not confirmed, nothing changed"; exit 1; }
+    check
     kubectl taint nodes "{{ node }}" \
         "node.kubernetes.io/out-of-service=$boot:NoExecute" "node.kubernetes.io/out-of-service=$boot:NoSchedule"
     just log info "Its apps now start elsewhere. Run unfence-node once it has started again" node "{{ node }}"
@@ -81,7 +85,7 @@ sync resource:
 [script]
 unfence-node node:
     info="$(kubectl get node "{{ node }}" -o json)"
-    fenced="$(jq -r '[.spec.taints[]? | select(.key == "node.kubernetes.io/out-of-service").value][0] // empty' <<< "$info")"
+    fenced="$(jq -r '[.spec.taints[]? | select(.key == "node.kubernetes.io/out-of-service") | .value // "none"][0] // empty' <<< "$info")"
     [[ -n "$fenced" ]] || { just log error "The node is not fenced" node "{{ node }}"; exit 1; }
     [[ "$fenced" =~ ^[0-9a-f-]{36}$ ]] \
         || { just log error "Fenced by hand, so this cannot tell whether the node restarted. Check that, then remove the taint by hand" node "{{ node }}" value "$fenced"; exit 1; }
