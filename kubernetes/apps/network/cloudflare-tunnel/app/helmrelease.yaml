@@ -98,7 +98,6 @@ spec:
               - hostname: "*.materia.wtf"
                 originRequest:
                   http2Origin: true
-                  keepAliveTimeout: 3600s
                   originServerName: external.materia.wtf
                   tcpKeepAlive: 7200s
                 service: https://envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443
