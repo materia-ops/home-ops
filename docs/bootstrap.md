@@ -194,8 +194,8 @@ cluster therefore removes relay and the web UI until helm-controller next reconc
 releases. Stateful apps
 with the `kopiur/backup` component have their PVC populated by a kopiur `Restore` as it is
 provisioned, so **application data restores automatically from the Kopia repository on the
-NAS** during a rebuild. Databases are not covered by this. Postgres (authentik, tracearr)
-starts empty unless `components/cnpg/restore` is merged before the run (see
+NAS** during a rebuild. Databases are not covered by this. Postgres (authentik, silo,
+tracearr) starts empty unless `components/cnpg/restore` is merged before the run (see
 [disaster-recovery.md](./disaster-recovery.md#stage-0--workstation-and-prerequisites)), and
 the AzerothCore MySQL dumps are loaded by hand: see
 [disaster-recovery.md](./disaster-recovery.md#stage-4--application-data-restore).

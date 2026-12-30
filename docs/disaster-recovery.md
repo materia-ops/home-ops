@@ -48,9 +48,9 @@ Everything runs from a workstation checkout of this repo:
   and the Garage buckets for Postgres.
 - **Postgres starts from its archive:** before Stage 2, merge a PR that adds
   `components/cnpg/restore` as the **last** entry of `components:` in
-  `kubernetes/apps/security/authentik/ks.yaml` and
-  `kubernetes/apps/media/tracearr/ks.yaml`. Without it Flux creates both databases empty
-  and Authentik comes up with no users. Remove the component again once both clusters
+  `kubernetes/apps/security/authentik/ks.yaml`, `kubernetes/apps/media/silo/ks.yaml` and
+  `kubernetes/apps/media/tracearr/ks.yaml`. Without it Flux creates the databases empty
+  and Authentik comes up with no users. Remove the component again once all three clusters
   report healthy. If the archive is not reachable (Garage is lost, or slow to come up),
   CloudNativePG marks the cluster unrecoverable but keeps retrying: once the archive is
   back, the recovery should resume and the phase clear by themselves. Give it that chance
@@ -219,16 +219,16 @@ has already used the repository, kopiur also asks for an annotation: the
 
 ### Postgres (CloudNativePG)
 
-The CNPG clusters built from `components/cnpg/app` (authentik, tracearr) do not use kopiur.
+The CNPG clusters built from `components/cnpg/app` (authentik, silo, tracearr) do not use kopiur.
 barman-cloud archives WAL and takes a daily base backup into
 a per-app Garage bucket on the NAS (`garage.internal:3900`, `postgres-<app>-backup`), and the
 restore procedure lives in [`components/cnpg/restore`](../kubernetes/components/cnpg/restore/kustomization.yaml).
 Two things that procedure does not say:
 
-- List `components/cnpg/restore` **last** in `components:`, after `cnpg/single-instance`
-  and `cnpg/timescaledb`. Placed before `cnpg/timescaledb`, the cluster renders with both
-  `initdb` and `recovery` and CloudNativePG rejects it, after steps 2 and 3 have already
-  deleted the cluster and its PVCs.
+- List `components/cnpg/restore` **last** in `components:`, after `cnpg/single-instance`,
+  `cnpg/timescaledb` and Silo's `../database`. Placed before either of the last two, the
+  cluster renders with both `initdb` and `recovery` and CloudNativePG rejects it, after
+  steps 2 and 3 have already deleted the cluster and its PVCs.
 - After merging the change in its step 5, make sure Flux has it before you resume. A resume
   with the old spec creates an empty cluster:
 
@@ -247,10 +247,17 @@ contents; names stay readable, with a `.bin` suffix). The crypt password and sal
 `cnpg` 1Password item; **without them the B2 copy cannot be read**.
 B2 keeps hidden (deleted or superseded) objects for 30 days.
 
-`postgres-silo` is the exception: it is a standalone cluster, not built from
-`components/cnpg/app`, with no barman archive and no B2 copy. After a rebuild its database
-starts empty. After losing the disk of the node it runs on, it does not start at all until
-its Cluster is deleted and Flux creates it again, empty.
+**For a new cluster**, create its Garage bucket before the first deploy:
+
+```sh
+garage bucket create postgres-<app>-backup
+garage bucket allow --read --write --owner postgres-<app>-backup --key matalos-cnpg-rw
+garage bucket allow --read postgres-<app>-backup --key matalos-cnpg-ro
+```
+
+The component's backup Secret is called `postgres-backup-secret`. A second cluster in the
+same namespace must set `DB_BACKUP_CREDENTIALS` to a name of its own, as Silo does, or two
+Flux Kustomizations own the same Secret.
 
 **If Garage survived**, restore as normal: the B2 copy is not involved.
 
@@ -263,12 +270,11 @@ archive back on the LAN first:
    `--max-delete` B2 objects:
    `flux suspend hr postgres-<app>-b2-sync -n <ns>`, then
    `kubectl patch cronjob postgres-<app>-b2-sync -n <ns> -p '{"spec":{"suspend":true}}'`.
-2. Rebuild Garage, create `postgres-<app>-backup` with an owner key for barman (if the keys
-   are new, update the `cnpg` 1Password item: `s3-key-id` / `s3-secret-key` for the owner
-   key and `garage-ro-key-id` / `garage-ro-secret-key` for the read-only one; importing
-   the old keys into the new Garage avoids both) and the
-   read-only `matalos-cnpg-ro` grant (see the comment in
-   [`components/cnpg/app/objectstore.yaml`](../kubernetes/components/cnpg/app/objectstore.yaml)).
+2. Rebuild Garage. Import the two old keys, `matalos-cnpg-rw` and `matalos-cnpg-ro`, from
+   the `cnpg` 1Password item: `s3-key-id` / `s3-secret-key` for the first and
+   `garage-ro-key-id` / `garage-ro-secret-key` for the second. If you make new keys under
+   those names instead, update these fields. Then create each `postgres-<app>-backup`
+   bucket and its grants with the three commands above.
 3. Copy the archive back with rclone. The remotes are defined by environment variables, the
    same ones the CronJob uses, with keys resolved just-in-time by `op run` from an env file:
 
@@ -330,7 +336,8 @@ kind: Namespace
 metadata:
     name: restore-test
 ---
-# plus an ExternalSecret postgres-backup-secret: copy components/cnpg/app/externalsecret-backup.yaml
+# plus an ExternalSecret: copy components/cnpg/app/externalsecret-backup.yaml. In it and in
+# s3Credentials below, write postgres-backup-secret for ${DB_BACKUP_CREDENTIALS:-...}
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:

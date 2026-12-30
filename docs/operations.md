@@ -57,13 +57,12 @@ Defence in depth, roughly outermost-in:
   component into the `materia` Kopia repository on the NAS on its own schedule; snapshot on
   demand with `just kube snapshot-kopiur` and restore with `just kube kopiur-restore`. For
   MySQL (AzerothCore) that PVC holds the scheduled dumps, not the live database. Postgres
-  takes a separate path: the clusters built from the `cnpg` component (authentik,
-  tracearr) archive to Garage (S3) on the NAS with an hourly encrypted mirror to
+  takes a separate path: the clusters (authentik, silo, tracearr), all built from the `cnpg`
+  component, archive to Garage (S3) on the NAS with an hourly encrypted mirror to
   Backblaze B2 — see
-  [disaster-recovery.md](./disaster-recovery.md#postgres-cloudnativepg). Silo's Postgres
-  (`postgres-silo`) is outside that component and has no archive.
+  [disaster-recovery.md](./disaster-recovery.md#postgres-cloudnativepg).
 - **Not backed up** — VictoriaMetrics, VictoriaLogs, Alertmanager, Grafana and Gatus in
-  `o11y`, Silo's Postgres, tracearr's Dragonfly, raidscope's reports, the GeoIP mirror and
+  `o11y`, tracearr's Dragonfly, raidscope's reports, the GeoIP mirror and
   the AzerothCore client data. Their volumes start empty after a rebuild, and the client data has to be
   extracted again by hand.
 - **DNS resilience** — two Pi-holes on separate Pis; Ansible rolls DNS changes
@@ -126,11 +125,10 @@ Defence in depth, roughly outermost-in:
 - **A node's local disk was lost or reset** → everything on `openebs-hostpath` on that
   node is gone, and the PVCs still point at it. Besides the kopiur caches above: an
   authentik Postgres instance (delete its PVC and pod; CloudNativePG clones a new replica
-  from the others), and, if they ran there, the only instance of tracearr's Postgres
-  (restore it with
-  [`components/cnpg/restore`](../kubernetes/components/cnpg/restore/kustomization.yaml))
-  and of Silo's (it has no archive: delete the `postgres-silo` Cluster and its PVC, then
-  `flux reconcile ks silo -n media` creates an empty one). To reset one node of a running
+  from the others), and, if they ran there, the only instance of tracearr's or
+  Silo's Postgres (restore it as in
+  [disaster-recovery.md](./disaster-recovery.md#postgres-cloudnativepg), which has two
+  steps that the component's own procedure leaves out). To reset one node of a running
   cluster use `just talos reset-node <node> --graceful=true --reboot`, which drains it
   and leaves etcd first: the recipe's default is the total-loss form and does neither.
   Neither the replica re-clone nor the graceful reset has been rehearsed here.
