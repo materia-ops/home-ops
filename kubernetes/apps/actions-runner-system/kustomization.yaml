@@ -7,7 +7,7 @@ namespace: actions-runner-system
 components:
   - ../../components/namespace
 
-# Not the whole alerts component: its github-status half puts the github-bot
+# Not the whole alerts component: its github-status half puts a GitHub App
 # private key in a Secret.
 resources:
   - ../../components/alerts/alertmanager
