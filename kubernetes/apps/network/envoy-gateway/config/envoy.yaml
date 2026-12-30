@@ -15,6 +15,10 @@ spec:
       # powercycles) so ingress never fully drops.
       envoyPDB:
         minAvailable: 1
+        patch:
+          value:
+            spec:
+              unhealthyPodEvictionPolicy: AlwaysAllow
       envoyDeployment:
         replicas: 2
         container:

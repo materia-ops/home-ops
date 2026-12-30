@@ -9,3 +9,4 @@ spec:
     matchLabels:
       app.kubernetes.io/instance: plugin-barman-cloud
       app.kubernetes.io/name: plugin-barman-cloud
+  unhealthyPodEvictionPolicy: AlwaysAllow

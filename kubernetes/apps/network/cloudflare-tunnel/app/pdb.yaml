@@ -9,3 +9,4 @@ spec:
     matchLabels:
       app.kubernetes.io/name: cloudflare-tunnel
       app.kubernetes.io/instance: cloudflare-tunnel
+  unhealthyPodEvictionPolicy: AlwaysAllow
