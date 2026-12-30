@@ -516,7 +516,7 @@ environment and, with bubblewrap installed, hides other processes from them. Cla
 file reads are kept out of `/proc`. The runner also keeps each step's outputs, the logins
 among them, in files under `RUNNER_TEMP`, so a step deletes those before Claude starts.
 
-When a run fails, a last step prints the error code from Claude's output file, which the
+When a run fails, a later step prints the error code from Claude's output file, which the
 log otherwise leaves out. It prints the result message too only when the model never ran;
 after that the message can carry text shaped by the PR.
 
