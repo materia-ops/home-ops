@@ -15,6 +15,7 @@ on:
       - .github/workflows/secret-scan.yaml
       - .lefthook.toml
       - .mise/config.toml
+      - kubernetes/apps/media/request-tracker/app/resources/tracker.py
 
 permissions:
   contents: read
