@@ -256,8 +256,9 @@ Of those rules the trusted digests, the `kubernetes/` charts and images, the mis
 the Renovate presets wait for all their checks. The others set `ignoreTests: true`: Renovate
 turns on GitHub auto-merge as it opens such a PR, and GitHub merges it once the four
 [required checks](#required-checks-on-main) have passed, about a minute later, whatever the
-other checks say. A mise tool waits because the checks that install it, Talos and Scripts
-Test, are not among the four. The rules that do not wait cover the
+other checks say. The mise tools wait because the jobs that try some of them, Talos and
+Scripts Test, are not among the four. Some, such as kubectl and helm, no check runs.
+The rules that do not wait cover the
 raidscope and wow-panel images, so a new release of either rolls out with no merge by
 hand (a major of either waits for a person). A minor bump from a 0.x version of a mise tool
 or a GitHub Action merges by itself too, on purpose, although the upstream preset titles
