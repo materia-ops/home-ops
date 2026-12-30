@@ -22,6 +22,32 @@ debug-node node:
 delete-ks ns ks:
     just kube render-local-ks "{{ ns }}" "{{ ks }}" | kubectl delete -f -
 
+[doc('Free the apps of a dead node, once its power is off')]
+[script]
+fence-node node:
+    nodes="$(kubectl get nodes -o json)"
+    field() { jq -r --arg node "{{ node }}" ".items[] | select(.metadata.name == \$node) | $1" <<< "$nodes"; }
+    boot="$(field .status.nodeInfo.bootID)"
+    [[ -n "$boot" ]] || { just log error "No such node" node "{{ node }}"; exit 1; }
+    ready="$(field '.status.conditions[] | select(.type == "Ready").status')"
+    [[ "$ready" == Unknown ]] \
+        || { just log error "The node still reports to the cluster, so it is running" node "{{ node }}" ready "$ready"; exit 1; }
+    down="$(jq -r --arg node "{{ node }}" '.items[] | select(.metadata.name != $node and all(.status.conditions[]; .type != "Ready" or .status != "True")).metadata.name' <<< "$nodes")"
+    [[ -z "$down" ]] || { just log error "Another node is down too, get that one back first" node "${down//$'\n'/,}"; exit 1; }
+    address="$(field '.status.addresses[] | select(.type == "InternalIP").address')"
+    for port in 10250 50000; do
+        if timeout 3 bash -c "</dev/tcp/$address/$port" 2> /dev/null; then
+            just log error "The node still answers on the network, so it is running" node "{{ node }}" address "$address:$port"
+            exit 1
+        fi
+    done
+    echo "If {{ node }} still has power, two machines will write to the same volumes and ruin them."
+    read -r -p "Once its power is off, type its name to free its apps: " answer || true
+    [[ "$answer" == "{{ node }}" ]] || { just log error "Not confirmed, nothing changed"; exit 1; }
+    kubectl taint nodes "{{ node }}" \
+        "node.kubernetes.io/out-of-service=$boot:NoExecute" "node.kubernetes.io/out-of-service=$boot:NoSchedule"
+    just log info "Its apps now start elsewhere. Run unfence-node once it has started again" node "{{ node }}"
+
 [doc('Open a shell on a node')]
 [script]
 node-shell node:
@@ -50,6 +76,19 @@ sync resource:
             "reconcile.fluxcd.io/requestedAt=$now" \
             "reconcile.fluxcd.io/forceAt=$now"
     done
+
+[doc('Let a fenced node take apps again, once it has restarted')]
+[script]
+unfence-node node:
+    info="$(kubectl get node "{{ node }}" -o json)"
+    fenced="$(jq -r '[.spec.taints[]? | select(.key == "node.kubernetes.io/out-of-service").value][0] // empty' <<< "$info")"
+    [[ -n "$fenced" ]] || { just log error "The node is not fenced" node "{{ node }}"; exit 1; }
+    ready="$(jq -r '.status.conditions[] | select(.type == "Ready").status' <<< "$info")"
+    [[ "$ready" == True ]] || { just log error "The node is not back yet" node "{{ node }}" ready "$ready"; exit 1; }
+    [[ "$fenced" != "$(jq -r .status.nodeInfo.bootID <<< "$info")" ]] \
+        || { just log error "The node has not restarted since it was fenced. Switch it off and on first" node "{{ node }}"; exit 1; }
+    kubectl taint nodes "{{ node }}" node.kubernetes.io/out-of-service-
+    just log info "The node takes apps again. Wait until Ceph says HEALTH_OK" node "{{ node }}"
 
 [doc('View a secret')]
 view-secret ns secret:
