@@ -226,8 +226,8 @@ endpoints:
       ignore-redirect: true
     conditions:
       - "[STATUS] == 302"
-  # A connect means the Cilium pihole-api policy no longer blocks ordinary pods.
-  - &pihole-api-guard
+  # A connect means the Cilium deny for that address no longer blocks ordinary pods.
+  - &cilium-deny-guard
     name: pihole-0-api-guard
     group: security
     url: tcp://192.168.1.2:80
@@ -236,15 +236,39 @@ endpoints:
       timeout: 5s
     conditions:
       - "[CONNECTED] == false"
-  - <<: *pihole-api-guard
+  - <<: *cilium-deny-guard
     name: pihole-1-api-guard
     url: tcp://192.168.20.2:80
-  - <<: *pihole-api-guard
+  - <<: *cilium-deny-guard
     name: pihole-0-api-tls-guard
     url: tcp://192.168.1.2:443
-  - <<: *pihole-api-guard
+  - <<: *cilium-deny-guard
     name: pihole-1-api-tls-guard
     url: tcp://192.168.20.2:443
+  - <<: *cilium-deny-guard
+    name: garage-admin-guard
+    url: tcp://192.168.20.30:3903
+  - <<: *cilium-deny-guard
+    name: nas-ipmi-guard
+    url: tcp://192.168.1.21:443
+  - <<: *cilium-deny-guard
+    name: nas-web-guard
+    url: tcp://192.168.20.22:443
+  - <<: *cilium-deny-guard
+    name: pikvm-ssh-guard
+    url: tcp://192.168.1.22:22
+  - <<: *cilium-deny-guard
+    name: pikvm-web-guard
+    url: tcp://192.168.1.22:443
+  - <<: *cilium-deny-guard
+    name: pve-0-web-guard
+    url: tcp://192.168.20.9:8006
+  - <<: *cilium-deny-guard
+    name: router-web-guard
+    url: tcp://192.168.1.1:443
+  - <<: *cilium-deny-guard
+    name: talos-api-guard
+    url: tcp://192.168.20.10:50000
   # A blueprint is re-applied only when its file hash changes, so one in `error` (a bad
   # file, or a transient failure after a success) stays there until fixed or re-applied.
   - name: authentik-blueprints
