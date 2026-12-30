@@ -358,6 +358,48 @@ spec:
               storage: 90Gi
           storageClassName: ceph-block
     additionalVictoriaMetricsMap:
+      arr-rules:
+        create: true
+        groups:
+          - name: arr
+            type: vlogs
+            interval: 30m
+            rules:
+              - alert: ArrIndexerLockedOut
+                annotations:
+                  summary: >-
+                    Prowlarr is refusing searches on {{ $labels.indexer }} for 4 hours or more.
+                  description: >-
+                    Prowlarr is refusing searches on {{ $labels.indexer }} for 4 hours or more, after repeated failures or a used-up daily limit.
+                    Until then new releases there are missed. Check that the site is up, then test it in Prowlarr → Indexers.
+                expr: |-
+                  _time:13h kubernetes.pod_namespace:=media kubernetes.container_name:in(radarr,radarr-4k,radarr-anime,sonarr,sonarr-anime) "API Request Limit reached for" | extract_regexp "reached for (?P<indexer>.+?) \\((API|Prowlarr)\\).* Disabled for (?P<lockout>[0-9.:]+)" | filter lockout:~"^([0-9]+[.]|0[4-9]:|[12][0-9]:)" | stats by (indexer) count() as refusals | filter refusals:>0
+                labels:
+                  depends_on: internet
+                  severity: warning
+              - alert: ArrNotificationsFailing
+                annotations:
+                  summary: >-
+                    {{ $labels.app }} could not deliver {{ $value }} notifications to {{ $labels.target }} in the last 13h.
+                  description: >-
+                    {{ $labels.app }} could not deliver {{ $value }} notifications to {{ $labels.target }} in the last 13h.
+                    Search its logs for "Unable to send": a 401 is a rejected API key; a 413 from Silo is a rename too large for its webhook, which its nightly library scan picks up.
+                expr: |-
+                  _time:13h kubernetes.pod_namespace:=media kubernetes.container_name:in(prowlarr,radarr,radarr-4k,radarr-anime,sonarr,sonarr-anime) "Unable to send" "notification to" | extract_regexp "notification to:? (?P<target>.*\\S)" | rename kubernetes.container_name as app | stats by (app, target) count() as failures | filter failures:>1
+                labels:
+                  depends_on: internet
+                  severity: warning
+              - alert: ArrSearchWithoutIndexers
+                annotations:
+                  summary: >-
+                    {{ $labels.app }} searched for {{ $labels.title }} with no indexer to ask.
+                  description: >-
+                    {{ $labels.app }} searched for {{ $labels.title }} with no indexer to ask.
+                    Either the title has no tag that matches an indexer (sonarr-anime needs anime or cartoon), or every matching indexer is locked out: see System → Status in {{ $labels.app }}.
+                expr: |-
+                  _time:6h kubernetes.pod_namespace:=media kubernetes.container_name:in(radarr,radarr-4k,radarr-anime,sonarr,sonarr-anime) "0 active indexers" | extract_regexp "Searching indexers for \\[(?P<title>.+?)( : |\\])" | rename kubernetes.container_name as app | stats by (app, title) count() as searches | filter searches:>0
+                labels:
+                  severity: warning
       dockerhub-rules:
         create: true
         groups:
