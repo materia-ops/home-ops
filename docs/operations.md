@@ -28,7 +28,9 @@ than kube-prometheus-stack:
 directory (the standard app pattern), so observability arrives with the deployment
 rather than being retrofitted. Alerting is push-based (Pushover) with two independent
 sources — metric alerts via vmalert and GitOps failures via Flux notifications — so a
-broken deploy pages even when the metrics path is what broke. Neither source can report
+broken deploy pages even when the metrics path is what broke. vmalert also alerts on the
+state of Flux objects (not Ready for 30 minutes, suspended for a day), because a Flux event
+resolves after five minutes while the fault remains. Neither source can report
 its own death, so a hosted heartbeat check watches from outside: it alarms when the
 `Watchdog` alert stops arriving. That is what a dead cluster, vmalert or Alertmanager
 looks like, and a home internet outage looks the same from there. It does not watch
@@ -81,8 +83,11 @@ Defence in depth, roughly outermost-in:
   The Gatus `pihole-*-api-*guard` checks (ports 80 and 443, run from `o11y`) alert if
   an ordinary pod can connect.
 - **Node-level** — hardware watchdog (5 min) reboots a hung node; the descheduler
-  rebalances after disruptions; scheduler topology-spread defaults keep replicas off a
-  single node.
+  rebalances after disruptions. The scheduler's default topology spread only prefers
+  separate nodes, so two replicas can still share one. CoreDNS, the gateways and
+  `cloudflared` carry a hard spread instead, counted per revision
+  (`matchLabelKeys: pod-template-hash`): without that, a rollout hangs while a node is
+  cordoned or down.
 - **Out-of-band access** — PiKVM for console access when a node won't boot; Talos can
   always be re-driven from this repo (`just talos apply-node`). The PiKVM updates itself
   nightly at 05:30 Melbourne, after UniFi's ~03:00 switch firmware window and the Pis'
@@ -252,5 +257,6 @@ For routine changes the PR checks are the checklist. For **significant** changes
 **Rollback triggers** — an upgrade that stays failed, data-integrity doubt, or a
 red `external` or `services` gatus endpoint that won't recover: revert the Git commit
 (Flux converges back), or for migrated databases roll forward per the runbook above. A
-red `internal` endpoint means the hostname has a public DNS record: treat it as an
-exposure, not an outage.
+red `internal` endpoint is not an outage: either the hostname has a public DNS record, or
+the lookup at `1.1.1.1` failed. Treat it as an exposure when `GatusEndpointExposed` fires;
+`GatusExposureCheckBlind` means that the check has had no usable answer for 30 minutes.

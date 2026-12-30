@@ -113,8 +113,8 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
    replies from a backend on the same node are dropped (cilium/cilium#47913).
 7. Behind Authentik forward-auth (the route must be on `envoy-internal`): add the proxy
    provider, application and group binding to the matching `apps-proxy-*` blueprint and
-   the provider to `18-outpost.yaml`; for an admin app also add an `<app>-sso-guard`
-   check to the gatus `config.yaml`. In a **new namespace**, add the namespace to both
+   the provider to `18-outpost.yaml`; also add an `<app>-sso-guard` check to the gatus
+   `config.yaml`. In a **new namespace**, add the namespace to both
    grants in `security/authentik/app/referencegrant.yaml` as well — otherwise the app
    fails **closed** (a 500 on every request, or a login that cannot complete); Repo Lint
    rejects a PR that forgets this.
