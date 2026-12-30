@@ -72,12 +72,13 @@ CI secrets follow the same 1Password-first model as the cluster. Workflows load
 credentials with `OP_CI_SERVICE_ACCOUNT_TOKEN`, which belongs to the 1Password service
 account `gh-actions-ci-ro` (read-only, `ci` vault). Anything that needs to write to
 GitHub mints a short-lived **github-bot App token** from the key in `ci`. "github-bot" is
-the name of that 1Password item (a second item of the same name, in a vault the cluster
-reads, feeds konflate and the Flux commit statuses); the GitHub App itself is
-`materia-minion`, so its PRs and comments are authored by `materia-minion[bot]`. That
-token must carry `workflows: write`: here so Renovate can bump the pinned actions inside
-`.github/workflows/`, and in the companion repos for release automation. The Ansible job
-uses its own, [Environment-scoped](#credentials-and-host-keys) token.
+the name of that 1Password item; the GitHub App itself is `materia-minion`, so its PRs and
+comments are authored by `materia-minion[bot]`. That token must carry `workflows: write`:
+here so Renovate can bump the pinned actions inside `.github/workflows/`, and in the
+companion repos for release automation. konflate and the Flux commit statuses do not use
+that App. They post as `materia-status` (item `github-status`), which is installed on this
+repo only and can write checks, commit statuses and pull requests, but no files. The
+Ansible job uses its own, [Environment-scoped](#credentials-and-host-keys) token.
 
 **No workflow that runs a branch's code can read the `ci` vault.** (The Ansible job's
 token is the one exception to the wider rule: a branch dispatch can use it, but only
@@ -474,8 +475,8 @@ Anyone can comment on a public PR, so the reviewer tells konflate's comment and 
 earlier comments from look-alikes by who posted them, not by how they look. A workflow
 step fetches konflate's by the ID of the GitHub App that posted it as itself, not for a
 person ([`konflate_comment.py`](../.github/scripts/konflate_comment.py)), and waits up to
-three minutes for the head commit's render. It accepts two Apps, `materia-minion` (3732308) and
-`materia-status` (6457363). Its own are the ones the job's token authored
+three minutes for the head commit's render. That App is `materia-status` (6457363). The
+reviewer's own comments are the ones the job's token authored
 (`viewerDidAuthor`), which no login can imitate, that start with `**Verdict**`, which no
 other workflow commenting under that token does. That holds for the verdict and the rule
 that skips an already-reviewed change as well as for the Mechanical line.
@@ -504,8 +505,9 @@ under `ci-main`. It loads only `ANTHROPIC_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN`
 tree, so CLAUDE.md, `.claude/` settings and the evidence script are never the PR's. The
 PR head is checked out under `_pr/` as data for the model to read. A same-repo guard
 keeps forks out. The prompt treats PR bodies and changelogs as untrusted data.
-Residual risk: a prompt injection in a PR could leak a Claude login. The API key belongs
-to a Console workspace with a spend limit, which caps what a leaked key can cost.
+Residual risk: a prompt injection in a PR could leak a Claude login. The API key draws on
+prepaid credits with auto-reload off, so a leaked key can spend only the credits on the
+account until it is revoked.
 
 Before the model runs, an **upgrade-evidence** step collects the release notes
 deterministically instead of leaving the research to the model.
