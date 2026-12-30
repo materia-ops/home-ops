@@ -252,12 +252,13 @@ fails when the verdict is "Changes required before merge", and Renovate leaves a
 failed check open for a person. Every other verdict passes, "Unverified" included. To hold
 a bump yourself, close its PR or push a commit to its branch.
 
-Of those rules the trusted digests, the `kubernetes/` charts and images, the mise tools and
-the Renovate presets wait for all their checks. The others set `ignoreTests: true`: Renovate
-turns on GitHub auto-merge as it opens such a PR, and GitHub merges it once the four
-[required checks](#required-checks-on-main) have passed, about a minute later, whatever the
-other checks say. The mise tools wait because the jobs that try some of them, Talos and
-Scripts Test, are not among the four. Some, such as kubectl and helm, no check runs.
+Of those rules the trusted digests, the `kubernetes/` charts and images, the mise tools,
+the Renovate presets and the shared workflow pins wait for all their checks. The others
+set `ignoreTests: true`: Renovate turns on GitHub auto-merge as it opens such a PR, and
+GitHub merges it once the four [required checks](#required-checks-on-main) have passed,
+about a minute later, whatever the other checks say. The mise tools wait because the jobs
+that try some of them, Talos and Scripts Test, are not among the four. Some, such as
+kubectl and helm, no check runs.
 The rules that do not wait cover the
 raidscope and wow-panel images, so a new release of either rolls out with no merge by
 hand (a major of either waits for a person). A minor bump from a 0.x version of a mise tool
@@ -265,9 +266,11 @@ or a GitHub Action merges by itself too, on purpose, although the upstream prese
 those as breaking (`!`).
 
 The pins of the shared `materia-ops/.github` workflows (the secret scan and the label-sync
-watchdog) never auto-merge: a bump runs org-shared code on `main`, so a person merges it.
-They also carry no release age, because Renovate finds no release date for a pin that
-follows `main`, and the 3-day age would hold them as pending forever.
+watchdog) auto-merge once all their checks are green, because the maintainer already merged
+each commit they move to. The bump's PR runs the new secret scan but not the new watchdog,
+which first runs on its next daily schedule. The pins carry no release age, because Renovate
+finds no release date for a pin that follows `main`, and the 3-day age would hold them as
+pending forever.
 
 The two Ansible Galaxy collections in `infrastructure/requirements.yaml` are looked up
 as GitHub releases, not on Galaxy: a Galaxy outage in December 2026 stopped every
