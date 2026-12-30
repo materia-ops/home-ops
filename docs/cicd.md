@@ -972,10 +972,10 @@ Per-repo notes:
   fresh trial run. ccache seeding cuts warm builds; `versions.json` is the single realm
   gate.
 - **wow-panel / raidscope** — the release-please pattern above. Both release builds check
-  out the **tag ref** (a past wow-panel bug built from `github.sha` and shipped an empty
+  out the **release tag** (a past wow-panel bug built from `github.sha` and shipped an empty
   release), push by digest, and tag only after the scan and smoke test pass. A manual
-  rebuild of wow-panel is a workflow dispatch from its tag ref; raidscope's is a dispatch
-  on `main` that names the tag, which the workflow validates and checks out.
+  rebuild of either is a workflow dispatch on `main` that names the tag, which the workflow
+  validates and checks out.
 
 ## GHCR namespace migration (malpractis → materia-ops)
 
