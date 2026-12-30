@@ -138,7 +138,7 @@ Defence in depth, roughly outermost-in:
   Neither command has been rehearsed.
 - **`PodSecurityRefused`** (an app or a job does not start, and there is no pod to look at) →
   `kubectl get events -A --field-selector reason=FailedCreate` names the pod and the setting
-  that `baseline` refuses. Change that setting. If the pod really needs the host, take
+  that `baseline` refuses. Change that setting. If the pod really needs it, take
   `pod-security` out of the namespace's `kustomization.yaml` in a PR. No event means that a
   person, a CI runner or an operator created the pod directly. A `kubectl debug` with the
   default profile does that; if nobody ran one, treat it as an attack until you know.
