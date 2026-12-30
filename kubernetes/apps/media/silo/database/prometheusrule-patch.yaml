@@ -1,0 +1,6 @@
+---
+- op: test
+  path: /spec/groups/1/rules/0/alert
+  value: CNPGPoolerDown
+- op: remove
+  path: /spec/groups/1/rules/0

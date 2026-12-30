@@ -14,10 +14,10 @@ spec:
     endpointURL: http://garage.internal:3900
     s3Credentials:
       accessKeyId:
-        name: postgres-backup-secret
+        name: ${DB_BACKUP_CREDENTIALS:-postgres-backup-secret}
         key: ACCESS_KEY_ID
       secretAccessKey:
-        name: postgres-backup-secret
+        name: ${DB_BACKUP_CREDENTIALS:-postgres-backup-secret}
         key: SECRET_ACCESS_KEY
     wal:
       compression: gzip

@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app postgres-${APP}-b2-sync
+spec:
+  values:
+    controllers:
+      *app :
+        containers:
+          *app :
+            env:
+              RCLONE_CONFIG_B2CRYPT_DIRECTORY_NAME_ENCRYPTION: "true"
+              RCLONE_CONFIG_B2CRYPT_FILENAME_ENCRYPTION: standard

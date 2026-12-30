@@ -6,14 +6,19 @@ metadata:
   name: &app silo
 spec:
   components:
+    - ../../../../components/cnpg/app
+    - ../../../../components/cnpg/single-instance
     - ../../../../components/gpu
     - ../../../../components/kopiur/backup
     - ../../../../components/zeroscaler
+    - ../database
   dependsOn:
     - name: cnpg-operator
       namespace: database
     - name: intel-gpu-resource-driver
       namespace: kube-system
+    - name: plugin-barman-cloud
+      namespace: database
     - name: rook-ceph-cluster
       namespace: rook-ceph
   interval: 30m
@@ -21,6 +26,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      DB_BACKUP_CREDENTIALS: postgres-silo-backup-secret
+      DB_SIZE: 20Gi
       KOPIUR_CAPACITY: 50Gi
       KOPIUR_NODE: matalos-c3
   prune: true
