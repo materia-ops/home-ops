@@ -300,8 +300,8 @@ act only while Authentik's preview flag "Custom permissions" is on (System > Set
 Unless the session signed in less than 10 minutes ago, they then refuse creating or editing an
 API token, copying its key, removing a device and editing a linked account through the API. They
 always hide recovery codes from it. Deleting a token, and linking or disconnecting an outside
-account, stay possible. Superusers are exempt. The flag is stored in the database, so a rebuild from an empty one needs
-it switched on again.
+account, stay possible. Superusers are exempt. The flag is stored in the database, so a rebuild
+from an empty one needs it switched on again.
 
 ## Databases
 
