@@ -385,7 +385,7 @@ spec:
                     {{ $labels.app }} could not deliver {{ $value }} notifications to {{ $labels.target }} in the last 13h.
                     Search its logs for "Unable to send": a 401 is a rejected API key; a 413 from Silo is a rename too large for its webhook, which its nightly library scan picks up.
                 expr: |-
-                  _time:13h kubernetes.pod_namespace:=media kubernetes.container_name:in(prowlarr,radarr,radarr-4k,radarr-anime,sonarr,sonarr-anime) "Unable to send" | extract_regexp "notification to:? (?P<target>.*\\S)" | rename kubernetes.container_name as app | stats by (app, target) count() as failures | filter failures:>1
+                  _time:13h kubernetes.pod_namespace:=media kubernetes.container_name:in(prowlarr,radarr,radarr-4k,radarr-anime,sonarr,sonarr-anime) "Unable to send" "notification to" | extract_regexp "notification to:? (?P<target>.*\\S)" | rename kubernetes.container_name as app | stats by (app, target) count() as failures | filter failures:>1
                 labels:
                   depends_on: internet
                   severity: warning
