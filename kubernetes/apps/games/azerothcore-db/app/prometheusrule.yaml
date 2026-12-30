@@ -8,6 +8,27 @@ spec:
   groups:
     - name: azerothcore-db.rules
       rules:
+        - alert: AzerothCoreDbBackupStale
+          expr: |-
+            time() - (
+              kube_cronjob_status_last_successful_time{namespace="games", cronjob="azerothcore-db-backups-main"}
+                or on(namespace, cronjob) kube_cronjob_created{namespace="games", cronjob="azerothcore-db-backups-main"}
+            ) > 93600
+              or time() - (
+                kube_cronjob_status_last_successful_time{namespace="games", cronjob="azerothcore-db-backups-world"}
+                  or on(namespace, cronjob) kube_cronjob_created{namespace="games", cronjob="azerothcore-db-backups-world"}
+              ) > 691200
+              or absent(kube_cronjob_created{namespace="games", cronjob="azerothcore-db-backups-main"})
+              or absent(kube_cronjob_created{namespace="games", cronjob="azerothcore-db-backups-world"})
+              or kube_cronjob_spec_suspend{namespace="games", cronjob=~"azerothcore-db-backups-(main|world)"} == 1
+          for: 1h
+          annotations:
+            summary: >-
+              {{ $labels.cronjob }} has no recent successful database dump, or
+              is suspended or gone
+          labels:
+            severity: critical
+
         - alert: AzerothCoreDbDown
           expr: |-
             mysql_up{namespace="games"} == 0
