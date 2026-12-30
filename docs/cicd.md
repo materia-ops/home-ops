@@ -138,6 +138,9 @@ Private `ghcr.io/materia-ops/*` images are filtered out: the check runs anonymou
 during the [GHCR namespace migration](#ghcr-namespace-migration-malpractis--materia-ops);
 that prefix was dropped once nothing referenced it.)
 
+The last job, `Image Pull - Success`, reports on every PR and passes and fails on the same
+terms as `Repo Lint - Success`, so it is the check to require here. It is not required yet.
+
 ### `renovate.yaml` — dependency automation
 
 Self-hosted Renovate run, triggered by:
@@ -743,14 +746,15 @@ needs `helm`.
 ### `scripts-test.yaml` — script tests
 
 Runs `python3 -m unittest discover -s .github/scripts/tests` on PRs touching
-`.github/scripts/**`, `repo-lint.yaml`, `rook-chart-check.yaml`, the lefthook config, the
-pinned tool versions or the secret-scan pin. The upgrade-evidence fixtures are real PRs (#1728, #1734, #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
+`.github/scripts/**`, `image-pull.yaml`, `repo-lint.yaml`, `rook-chart-check.yaml`, the
+lefthook config, the pinned tool versions or the secret-scan pin. The upgrade-evidence fixtures are real PRs (#1728, #1734, #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
 offline. Re-record a fixture with the command in the test module's docstring after a
 deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH tree in
 a temp directory, the api-version-drift tests a small index and manifest tree, the
 pin-drift tests a small repo tree with stubbed releases, the repo-lint tests a small
 manifest tree and git repo, the rook-chart-check tests small chart archives and a git
-repo, the changed-files tests a git repo in which files are edited, deleted and moved, and
+repo, the changed-files tests a git repo in which files are edited, deleted and moved, the
+success-gate tests the `success` job of each workflow that has one, and
 the pre-push scan tests a git repo with a one-rule shared workflow. A last
 step runs that hook with the real pinned rules, so a pin bump that would break it fails
 here first.

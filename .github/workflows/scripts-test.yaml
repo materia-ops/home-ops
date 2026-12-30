@@ -8,6 +8,7 @@ on:
       - main
     paths:
       - .github/scripts/**
+      - .github/workflows/image-pull.yaml
       - .github/workflows/repo-lint.yaml
       - .github/workflows/rook-chart-check.yaml
       - .github/workflows/scripts-test.yaml
