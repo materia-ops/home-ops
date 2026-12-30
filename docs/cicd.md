@@ -86,10 +86,9 @@ use of that token only after a reviewer approves the run, see
 [below](#credentials-and-host-keys).)
 `OP_CI_SERVICE_ACCOUNT_TOKEN`
 exists only as a secret on each repo's `ci-main` GitHub Environment, and its
-deployment rule admits `main` alone. In materia-core and wow-panel it also admits their
-release tags. Org and repo secrets reach any branch push or same-repo PR. Environment
-secrets reach only a job that names the Environment, and only when the run's ref matches
-its rule. Without this, a branch could add a workflow that reads the github-bot key and
+deployment rule admits `main` alone. Org and repo secrets reach any branch push or
+same-repo PR. Environment secrets reach only a job that names the Environment, and only
+when the run's ref matches its rule. Without this, a branch could add a workflow that reads the github-bot key and
 self-merge. A typical route would be a Renovate PR carrying a compromised upstream
 action. So:
 
