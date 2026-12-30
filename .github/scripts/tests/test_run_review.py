@@ -36,7 +36,7 @@ class ReviewCase(unittest.TestCase):
             self.calls.append((command, input, env))
             answer = next(answers)
             lines = answer if isinstance(answer, list) else [answer]
-            stdout.write('{"type": "system"}\nnot json\n' + "".join(json.dumps(line) + "\n" for line in lines))
+            stdout.write('{"type": "system"}\nnot json\n' + "".join(json.dumps(line, ensure_ascii=False) + "\n" for line in lines))
             good = lines and lines[-1].get("is_error") is False
             return subprocess.CompletedProcess(command, 0 if good else 1, stderr="::error::boom\n")
 
@@ -65,6 +65,11 @@ class ReviewCase(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(self.logins(), [["ANTHROPIC_API_KEY"], ["CLAUDE_CODE_OAUTH_TOKEN"]])
             self.assertIn("::warning title=Claude Review::the API credits could not be used", log)
+
+    def test_a_unicode_line_break_in_the_message_does_not_split_it(self):
+        code, _ = self.run_main({**GOOD, "result": "one\u2028two\u2029three\x85four"})
+        self.assertEqual(code, 0)
+        self.assertEqual(len(self.calls), 1)
 
     def test_uses_the_subscription_without_an_api_key(self):
         code, log = self.run_main(GOOD, API_KEY="")

@@ -51,7 +51,8 @@ upgrade-k8s version:
 [confirm('Upgrade node ' + node + ' [y|N] ?')]
 [doc('Upgrade Talos version on a node')]
 upgrade-node node *args:
-    talosctl -n "{{ node }}" upgrade -i "$(just talos machine-image "{{ node }}")" -m powercycle --timeout=10m {{ args }}
+    image="$(just talos machine-image "{{ node }}")"
+    talosctl -n "{{ node }}" upgrade -i "${image}" -m powercycle --timeout=10m {{ args }}
 
 [doc('Validate every node config, rendered with a generated secrets bundle instead of 1Password')]
 validate:

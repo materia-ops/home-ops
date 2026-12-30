@@ -27,7 +27,7 @@ OWN = ("PROMPT", "API_KEY", "SUBSCRIPTION_TOKEN", "ANTHROPIC_API_KEY", "CLAUDE_C
 
 def read_run(path):
     result, model_ran = None, False
-    for line in pathlib.Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
+    for line in pathlib.Path(path).read_text(encoding="utf-8", errors="replace").split("\n"):
         try:
             message = json.loads(line)
         except ValueError:
