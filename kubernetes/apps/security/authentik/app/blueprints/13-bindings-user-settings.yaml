@@ -4,6 +4,383 @@ version: 1
 metadata:
   name: Materia - Flow Bindings - User Settings
 entries:
+  - id: policy_fresh_proof_needed
+    model: authentik_policies_expression.expressionpolicy
+    identifiers:
+      name: materia-fresh-proof-needed
+    attrs:
+      expression: |
+        from datetime import timedelta
+        from django.utils.timezone import now
+        from authentik.events.signals import get_login_event
+
+        login = get_login_event(http_request)
+        if login and now() - login.created < timedelta(minutes=10):
+            return False
+        plan = context["flow_plan"]
+        if plan.context.get("auth_method_args", {}).get("mfa_devices"):
+            return False
+        plan.context.setdefault("pending_user", request.user)
+        return True
+
+  - id: policy_fresh_proof_valid
+    model: authentik_policies_expression.expressionpolicy
+    identifiers:
+      name: materia-fresh-proof-valid
+    attrs:
+      expression: |
+        from datetime import timedelta
+        from django.utils.timezone import now
+
+        plan = context["flow_plan"]
+        until = plan.context.setdefault("fresh_proof_until", now() + timedelta(minutes=10))
+        if now() < until:
+            return True
+        ak_message("This page was open for too long. Please start again.")
+        return False
+
+  - id: stage_fresh_proof_mfa
+    model: authentik_stages_authenticator_validate.authenticatorvalidatestage
+    identifiers:
+      name: materia-fresh-proof-mfa
+    attrs:
+      device_classes:
+        - totp
+        - webauthn
+      not_configured_action: skip
+      last_auth_threshold: "seconds=0"
+      webauthn_user_verification: required
+
+  - id: stage_fresh_proof_password
+    model: authentik_stages_password.passwordstage
+    identifiers:
+      name: materia-fresh-proof-password
+    attrs:
+      backends:
+        - authentik.core.auth.InbuiltBackend
+      failed_attempts_before_cancel: 5
+      allow_show_password: true
+
+  - id: binding_static_setup_proof_mfa
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "default-authenticator-static-setup"]]
+      stage: !KeyOf stage_fresh_proof_mfa
+    attrs:
+      order: -20
+      policy_engine_mode: all
+
+  - id: policy_binding_static_setup_proof_mfa
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_static_setup_proof_mfa
+      policy: !KeyOf policy_fresh_proof_needed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
+  - id: binding_static_setup_proof_password
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "default-authenticator-static-setup"]]
+      stage: !KeyOf stage_fresh_proof_password
+    attrs:
+      order: -10
+      policy_engine_mode: all
+
+  - id: policy_binding_static_setup_proof_password
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_static_setup_proof_password
+      policy: !KeyOf policy_fresh_proof_needed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
+  - id: binding_static_setup
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "default-authenticator-static-setup"]]
+      stage:
+        !Find [
+          authentik_stages_authenticator_static.authenticatorstaticstage,
+          [name, "default-authenticator-static-setup"],
+        ]
+
+  - id: policy_binding_static_setup_proof_valid
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_static_setup
+      policy: !KeyOf policy_fresh_proof_valid
+    attrs:
+      order: 0
+      negate: false
+      failure_result: false
+
+  - id: binding_totp_setup_proof_mfa
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "default-authenticator-totp-setup"]]
+      stage: !KeyOf stage_fresh_proof_mfa
+    attrs:
+      order: -20
+      policy_engine_mode: all
+
+  - id: policy_binding_totp_setup_proof_mfa
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_totp_setup_proof_mfa
+      policy: !KeyOf policy_fresh_proof_needed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
+  - id: binding_totp_setup_proof_password
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "default-authenticator-totp-setup"]]
+      stage: !KeyOf stage_fresh_proof_password
+    attrs:
+      order: -10
+      policy_engine_mode: all
+
+  - id: policy_binding_totp_setup_proof_password
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_totp_setup_proof_password
+      policy: !KeyOf policy_fresh_proof_needed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
+  - id: binding_totp_setup
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "default-authenticator-totp-setup"]]
+      stage:
+        !Find [
+          authentik_stages_authenticator_totp.authenticatortotpstage,
+          [name, "default-authenticator-totp-setup"],
+        ]
+
+  - id: policy_binding_totp_setup_proof_valid
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_totp_setup
+      policy: !KeyOf policy_fresh_proof_valid
+    attrs:
+      order: 0
+      negate: false
+      failure_result: false
+
+  - id: binding_webauthn_setup_proof_mfa
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "default-authenticator-webauthn-setup"]]
+      stage: !KeyOf stage_fresh_proof_mfa
+    attrs:
+      order: -20
+      policy_engine_mode: all
+
+  - id: policy_binding_webauthn_setup_proof_mfa
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_webauthn_setup_proof_mfa
+      policy: !KeyOf policy_fresh_proof_needed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
+  - id: binding_webauthn_setup_proof_password
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "default-authenticator-webauthn-setup"]]
+      stage: !KeyOf stage_fresh_proof_password
+    attrs:
+      order: -10
+      policy_engine_mode: all
+
+  - id: policy_binding_webauthn_setup_proof_password
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_webauthn_setup_proof_password
+      policy: !KeyOf policy_fresh_proof_needed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
+  - id: binding_webauthn_setup
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "default-authenticator-webauthn-setup"]]
+      stage:
+        !Find [
+          authentik_stages_authenticator_webauthn.authenticatorwebauthnstage,
+          [name, "default-authenticator-webauthn-setup"],
+        ]
+
+  - id: policy_binding_webauthn_setup_proof_valid
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_webauthn_setup
+      policy: !KeyOf policy_fresh_proof_valid
+    attrs:
+      order: 0
+      negate: false
+      failure_result: false
+
+  - id: binding_default_password_change_proof_mfa
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "default-password-change"]]
+      stage: !KeyOf stage_fresh_proof_mfa
+    attrs:
+      order: -20
+      policy_engine_mode: all
+
+  - id: policy_binding_default_password_change_proof_mfa
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_default_password_change_proof_mfa
+      policy: !KeyOf policy_fresh_proof_needed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
+  - id: binding_default_password_change_proof_password
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "default-password-change"]]
+      stage: !KeyOf stage_fresh_proof_password
+    attrs:
+      order: -10
+      policy_engine_mode: all
+
+  - id: policy_binding_default_password_change_proof_password
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_default_password_change_proof_password
+      policy: !KeyOf policy_fresh_proof_needed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
+  - id: binding_default_password_change_prompt
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "default-password-change"]]
+      stage: !Find [authentik_stages_prompt.promptstage, [name, "default-password-change-prompt"]]
+
+  - id: policy_binding_default_password_change_proof_valid
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_default_password_change_prompt
+      policy: !KeyOf policy_fresh_proof_valid
+    attrs:
+      order: 0
+      negate: false
+      failure_result: false
+
+  - id: binding_password_change_proof_mfa
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-password-change"]]
+      stage: !KeyOf stage_fresh_proof_mfa
+    attrs:
+      order: 4
+      policy_engine_mode: all
+
+  - id: policy_binding_password_change_proof_mfa
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_password_change_proof_mfa
+      policy: !KeyOf policy_fresh_proof_needed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
+  - id: binding_password_change_proof_password
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-password-change"]]
+      stage: !KeyOf stage_fresh_proof_password
+    attrs:
+      order: 6
+      policy_engine_mode: all
+
+  - id: policy_binding_password_change_proof_password
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_password_change_proof_password
+      policy: !KeyOf policy_fresh_proof_needed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
+  - id: binding_password_change_prompt
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-password-change"]]
+      stage: !Find [authentik_stages_prompt.promptstage, [name, "materia-password-change-prompt"]]
+
+  - id: policy_binding_password_change_proof_valid
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_password_change_prompt
+      policy: !KeyOf policy_fresh_proof_valid
+    attrs:
+      order: 0
+      negate: false
+      failure_result: false
+
+  - id: binding_user_settings_proof_mfa
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-user-settings"]]
+      stage: !KeyOf stage_fresh_proof_mfa
+    attrs:
+      order: 24
+      policy_engine_mode: all
+
+  - id: policy_binding_user_settings_proof_mfa
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_user_settings_proof_mfa
+      policy: !KeyOf policy_fresh_proof_needed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
+  - id: binding_user_settings_proof_password
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-user-settings"]]
+      stage: !KeyOf stage_fresh_proof_password
+    attrs:
+      order: 26
+      policy_engine_mode: all
+
+  - id: policy_binding_user_settings_proof_password
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_user_settings_proof_password
+      policy: !KeyOf policy_fresh_proof_needed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
   - id: binding_user_settings_prompt
     model: authentik_flows.flowstagebinding
     identifiers:
@@ -36,6 +413,16 @@ entries:
       order: 30
       policy_engine_mode: all # all([]) = True → always run when no policies
 
+  - id: policy_binding_user_settings_totp_proof_valid
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_user_settings_totp
+      policy: !KeyOf policy_fresh_proof_valid
+    attrs:
+      order: 0
+      negate: false
+      failure_result: false
+
   - id: binding_user_settings_webauthn
     model: authentik_flows.flowstagebinding
     identifiers:
@@ -49,6 +436,16 @@ entries:
       order: 40
       policy_engine_mode: all # all([]) = True → always run when no policies
 
+  - id: policy_binding_user_settings_webauthn_proof_valid
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_user_settings_webauthn
+      policy: !KeyOf policy_fresh_proof_valid
+    attrs:
+      order: 0
+      negate: false
+      failure_result: false
+
   - id: binding_user_settings_static
     model: authentik_flows.flowstagebinding
     identifiers:
@@ -61,3 +458,13 @@ entries:
     attrs:
       order: 50
       policy_engine_mode: all # all([]) = True → always run when no policies
+
+  - id: policy_binding_user_settings_static_proof_valid
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_user_settings_static
+      policy: !KeyOf policy_fresh_proof_valid
+    attrs:
+      order: 0
+      negate: false
+      failure_result: false
