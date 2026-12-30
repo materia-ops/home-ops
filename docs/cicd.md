@@ -27,8 +27,8 @@ flowchart TD
 
 Nothing deploys to the cluster from CI: CI validates, and **Flux is the only deployer**.
 The exception sits outside the cluster: a merge that touches `infrastructure/` or
-`talos/nodes/` runs Ansible against the Pi-holes, the Proxmox host and the PiKVM,
-unattended ([`ansible.yaml`](#ansibleyaml--infrastructure-configuration)).
+`talos/nodes/` runs Ansible against the Pi-holes, the Proxmox host and the PiKVM, once the
+maintainer approves the run ([`ansible.yaml`](#ansibleyaml--infrastructure-configuration)).
 
 ## Runners
 
@@ -81,8 +81,9 @@ repo only and can write checks, commit statuses and pull requests, but no files.
 Ansible job uses its own, [Environment-scoped](#credentials-and-host-keys) token.
 
 **No workflow that runs a branch's code can read the `ci` vault.** (The Ansible job's
-token is the one exception to the wider rule: a branch dispatch can use it, but only
-after a reviewer approves the run, see [below](#credentials-and-host-keys).)
+token is the one exception to the wider rule: a branch dispatch can use it, but like every
+use of that token only after a reviewer approves the run, see
+[below](#credentials-and-host-keys).)
 `OP_CI_SERVICE_ACCOUNT_TOKEN`
 exists only as a secret on each repo's `ci-main` GitHub Environment, and its
 deployment rule admits `main` alone. In materia-core and wow-panel it also admits their
@@ -385,8 +386,10 @@ entirely. On push to `main` (and manual dispatch):
    usable diff (no earlier success, an unexpected compare result, the 300-file API cap,
    an API error) it runs everything. A dispatch takes its `tags` and `limit` inputs
    verbatim, and a blank value means everything.
-3. **Check + Apply** — one job on the self-hosted runner (LAN access to the hosts),
-   running in the job image, so a run pays for one runner cold start and no installs:
+3. **Check + Apply** — waits for the maintainer's
+   [approval](#credentials-and-host-keys), then runs as one job on the self-hosted runner
+   (LAN access to the hosts), in the job image, so a run pays for one runner cold start and
+   no installs:
    `ansible-playbook --check --diff` against the live hosts, then Apply if Check passed,
    on push to `main` (or manual dispatch on `main` with `check_only=false`). Check and
    Apply are steps of the same job, so **re-running a failed Apply re-runs Check too**.
@@ -444,8 +447,9 @@ key, the `dnscrypt` stamps, and the `pikvm` item's web UI password, TOTP seed an
 certbot Cloudflare token) and `pihole`, and it exists only as a secret on two GitHub
 Environments:
 
-- **`infrastructure`** — deployment branches: `main` only, no reviewers. Push-to-main
-  Check + Apply runs unattended.
+- **`infrastructure`** — deployment branches: `main` only, required reviewer. Every run on
+  `main` waits for the maintainer before Check + Apply starts: a push, and a dispatch with or
+  without `check_only`.
 - **`infrastructure-preview`** — any branch, required reviewer. A `check_only` dispatch
   from a branch (to dry-run a workflow or role change against the live hosts before
   merge) waits for approval. Read the branch diff before approving: the branch's own
@@ -456,6 +460,18 @@ Environments:
 
 The job picks the Environment from `github.ref`. A workflow on any other branch or PR
 that names the secret gets nothing without passing one of these gates.
+
+The approval sits before Check, not between Check and Apply, because Check already logs in
+with the root key and runs the tasks marked `check_mode: false`. Before approving a run on
+`main`, open its **Plan** job: for a push the log lists the files changed since the last Apply
+and the tags and hosts they resolve to. Approving is the maintainer's click; no automation
+and no agent session does it.
+
+Answer a waiting run rather than leaving it. A run nobody approves fails after 30 days, and
+until then the hosts lack the change. With several runs waiting, approve the newest and
+reject the rest: it covers everything since the last successful Apply, and an older run
+approved after it is refused. A rejected run counts as failed, so its changes go out with the
+next push run, or when that run is re-run and approved.
 
 Host keys are pinned in [`infrastructure/known_hosts`](../infrastructure/known_hosts)
 with `StrictHostKeyChecking=yes`, keyed by inventory name through `HostKeyAlias`, so a

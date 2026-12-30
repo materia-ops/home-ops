@@ -159,8 +159,9 @@ Defence in depth, roughly outermost-in:
   are done by setting the noted value the same way
   (`sudo pihole-FTL --config webserver.acl '<noted value>'`), and set the human password
   again in the UI. Dispatching the **Configure Infrastructure** workflow with
-  `tags=pihole`, `check_only=false` also restores the ACL, but its apply job runs on the
-  in-cluster runner, so with the cluster down it waits until the cluster is back.
+  `tags=pihole`, `check_only=false` also restores the ACL once you approve the run, but its
+  apply job runs on the in-cluster runner, so with the cluster down it waits until the
+  cluster is back.
 - **Renovate workflow red** (a Pushover page links the run) → read the failing step. `Run Renovate` red with an
   uncaught rejection at startup, or `Assert every repository finished` red with
   "wrote no log": the runner pin is broken — revert `RUNNER_VERSION` in
@@ -209,9 +210,9 @@ Defence in depth, roughly outermost-in:
   failed attempt, days before `GatusCertificateExpiringSoon`. The likeliest cause is a
   revoked Cloudflare token: put a new one in the `pikvm` 1Password item's
   `CLOUDFLARE_DNS_API_TOKEN` field and dispatch **Configure Infrastructure** with
-  `tags=pikvm`, `check_only=false`, which writes the token and renews. That renewal runs
-  outside the unit, so finish with `sudo systemctl start kvmd-certbot.service` on the
-  PiKVM to clear the failed state.
+  `tags=pikvm`, `check_only=false`, then approve the run; it writes the token and renews. That
+  renewal runs outside the unit, so finish with `sudo systemctl start kvmd-certbot.service` on
+  the PiKVM to clear the failed state.
 
 ## Scaling
 

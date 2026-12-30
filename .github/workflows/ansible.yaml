@@ -217,7 +217,7 @@ jobs:
     concurrency:
       group: ansible-hosts
       cancel-in-progress: false
-    # `infrastructure` admits only main; `infrastructure-preview` needs a reviewer.
+    # Both Environments wait for a reviewer; `infrastructure` also admits only main.
     environment: ${{ github.ref == 'refs/heads/main' && 'infrastructure' || 'infrastructure-preview' }}
     permissions:
       actions: read

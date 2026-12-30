@@ -79,8 +79,8 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
       "Changes required before merge".
     - **Validate (Image + Syntax Check)** (only when `infrastructure/**`,
       `talos/nodes/**` or the Ansible workflow file changed) checks the playbook without
-      credentials; the live `--check` dry-run runs post-merge, gating
-      the apply.
+      credentials; the live `--check` dry-run runs post-merge, once the run is approved,
+      and gates the apply.
 3. **Merge.** The GitHub webhook triggers Flux within seconds. If you're impatient or
    the webhook misfires: `just kube reconcile`.
 4. **Verify.** `flux get ks -A --status-selector ready=false` and
@@ -170,9 +170,10 @@ Some machine-config changes only take effect with an upgrade, not just an apply.
 ### Infrastructure (Ansible) changes
 
 Edit under `infrastructure/`, open a PR — CI syntax-checks the playbook (PRs never
-reach the self-hosted runners); on merge, check mode runs against the live hosts and
-then the apply, one Pi at a time. For an ad-hoc scoped run use the workflow's manual
-dispatch (`tags`, `limit`, `check_only`).
+reach the self-hosted runners). After the merge the run waits for the maintainer's approval
+([cicd.md](./cicd.md#credentials-and-host-keys)); then check mode runs against the live hosts
+and after it the apply, one Pi at a time. For an ad-hoc scoped run use the workflow's manual
+dispatch (`tags`, `limit`, `check_only`), which waits for the same approval.
 
 ### Companion-repo changes (azerothcore-image, wow-panel, raidscope)
 
