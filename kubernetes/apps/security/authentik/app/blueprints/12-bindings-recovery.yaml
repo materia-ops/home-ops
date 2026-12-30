@@ -17,6 +17,15 @@ entries:
       order: 10
       policy_engine_mode: all # all([]) = True → always run when no policies
 
+  - id: binding_recovery_email
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-password-recovery"]]
+      stage: !Find [authentik_stages_email.emailstage, [name, "materia-recovery-email"]]
+    attrs:
+      order: 20
+      policy_engine_mode: all # all([]) = True → always run when no policies
+
   - id: policy_recovery_superuser
     model: authentik_policies_expression.expressionpolicy
     identifiers:
@@ -39,7 +48,7 @@ entries:
       target: !Find [authentik_flows.flow, [slug, "materia-password-recovery"]]
       stage: !KeyOf stage_recovery_superuser_deny
     attrs:
-      order: 15
+      order: 25
       policy_engine_mode: all
 
   - id: policy_binding_recovery_superuser_deny
@@ -51,15 +60,6 @@ entries:
       order: 0
       negate: false
       failure_result: true
-
-  - id: binding_recovery_email
-    model: authentik_flows.flowstagebinding
-    identifiers:
-      target: !Find [authentik_flows.flow, [slug, "materia-password-recovery"]]
-      stage: !Find [authentik_stages_email.emailstage, [name, "materia-recovery-email"]]
-    attrs:
-      order: 20
-      policy_engine_mode: all # all([]) = True → always run when no policies
 
   - id: binding_recovery_prompt
     model: authentik_flows.flowstagebinding
