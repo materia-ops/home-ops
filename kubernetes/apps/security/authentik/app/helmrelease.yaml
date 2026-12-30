@@ -83,6 +83,11 @@ spec:
             stabilizationWindowSeconds: 300
           scaleDown:
             stabilizationWindowSeconds: 300
+      env:
+        - name: AUTHENTIK_EVENTS__CONTEXT_PROCESSORS__ASN
+          value: /geoip/GeoLite2-ASN.mmdb
+        - name: AUTHENTIK_EVENTS__CONTEXT_PROCESSORS__GEOIP
+          value: /geoip/GeoLite2-City.mmdb
       resources:
         requests:
           cpu: 300m
