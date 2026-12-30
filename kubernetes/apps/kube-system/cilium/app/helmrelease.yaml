@@ -52,6 +52,10 @@ spec:
                   - source.namespace
                   - source.pod_name
                   - verdict
+                excludeFilters:
+                  - tcp_flags:
+                      - ACK: true
+                        SYN: true
                 includeFilters:
                   - destination_pod:
                       - actions-runner-ansible/
