@@ -15,8 +15,8 @@ browse-pvc ns claim:
 [doc('Debug a node')]
 [script]
 debug-node node:
-    trap 'kubectl delete pod -n default -l app.kubernetes.io/managed-by=kubectl-debug --field-selector spec.nodeName={{ node }} --ignore-not-found --wait=false' EXIT
-    kubectl debug node/{{ node }} -n default -it --image=mirror.gcr.io/alpine:latest --profile=sysadmin
+    trap 'kubectl delete pod -n kube-system -l app.kubernetes.io/managed-by=kubectl-debug --field-selector spec.nodeName={{ node }} --ignore-not-found --wait=false' EXIT
+    kubectl debug node/{{ node }} -n kube-system -it --image=mirror.gcr.io/alpine:latest --profile=sysadmin
 
 [doc('Delete local Flux Kustomization')]
 delete-ks ns ks:
@@ -55,8 +55,8 @@ fence-node node:
 [doc('Open a shell on a node')]
 [script]
 node-shell node:
-    kubectl debug node/{{ node }} -n default -it --image="mirror.gcr.io/alpine:latest" --profile sysadmin
-    kubectl delete pod -n default -l app.kubernetes.io/managed-by=kubectl-debug
+    kubectl debug node/{{ node }} -n kube-system -it --image="mirror.gcr.io/alpine:latest" --profile sysadmin
+    kubectl delete pod -n kube-system -l app.kubernetes.io/managed-by=kubectl-debug
 
 [doc('Force Flux to reconcile')]
 reconcile:
