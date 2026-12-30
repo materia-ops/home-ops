@@ -136,6 +136,24 @@ endpoints:
     interval: 15m
     conditions:
       - "[STATUS] == 200"
+  - name: bazarr-anime-sso-guard
+    group: security
+    url: https://bazarr-anime.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: bazarr-sso-guard
+    group: security
+    url: https://bazarr.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
   - name: garage-sso-guard
     group: security
     url: https://garage.materia.wtf
@@ -148,6 +166,24 @@ endpoints:
   - name: kopia-sso-guard
     group: security
     url: https://kopia.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: notifiarr-sso-guard
+    group: security
+    url: https://notifiarr.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: prowlarr-sso-guard
+    group: security
+    url: https://prowlarr.materia.wtf
     interval: 5m
     client:
       dns-resolver: udp://192.168.1.2:53

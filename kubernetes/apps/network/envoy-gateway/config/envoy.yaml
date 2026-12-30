@@ -98,6 +98,7 @@ metadata:
   annotations:
     external-dns.kubernetes.io/target: &hostname internal.materia.wtf
     gatus.home-operations.com/endpoint: |-
+      conditions: ["[DNS_RCODE] == any(NOERROR, NXDOMAIN)", "len([BODY]) == 0"]
       group: internal
       guarded: true
       ui:
