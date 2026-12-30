@@ -101,7 +101,11 @@ spec:
           expr: |
             max(gatus_results_endpoint_success{group="connectivity"}) == 0
             or on()
-            max(unpoller_site_uptime_seconds{subsystem="www"}) == 0
+            (
+              max(unpoller_site_uptime_seconds{subsystem="www"}) == 0
+              and on()
+              max(unpoller_prometheus_cache_age_seconds) < 600
+            )
           for: 3m
           keep_firing_for: 20m
           annotations:
@@ -116,7 +120,11 @@ spec:
           expr: |
             max(gatus_results_endpoint_success{group="connectivity"}) == 0
             or on()
-            max(unpoller_site_uptime_seconds{subsystem="www"}) == 0
+            (
+              max(unpoller_site_uptime_seconds{subsystem="www"}) == 0
+              and on()
+              max(unpoller_prometheus_cache_age_seconds) < 600
+            )
           for: 2h
           annotations:
             summary: >-
