@@ -1,0 +1,12 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - path: ./cluster-patch.yaml
+  - path: ./pooler-patch.yaml
+  - path: ./prometheusrule-patch.yaml
+    target:
+      kind: PrometheusRule
+      name: postgres-\$\{APP\}-backup
+  - path: ./pushsecret-patch.yaml

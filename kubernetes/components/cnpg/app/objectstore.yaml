@@ -1,9 +1,5 @@
 ---
 # yaml-language-server: $schema=https://schemas.materia.wtf/barmancloud.cnpg.io/objectstore_v1.json
-# Before first deploy, create the Garage bucket:
-#   garage bucket create postgres-${APP}-backup
-#   garage bucket allow --read --write --owner postgres-${APP}-backup --key matalos-cnpg-rw
-#   garage bucket allow --read postgres-${APP}-backup --key matalos-cnpg-ro
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:
@@ -14,10 +10,10 @@ spec:
     endpointURL: http://garage.internal:3900
     s3Credentials:
       accessKeyId:
-        name: postgres-backup-secret
+        name: ${DB_BACKUP_CREDENTIALS:-postgres-backup-secret}
         key: ACCESS_KEY_ID
       secretAccessKey:
-        name: postgres-backup-secret
+        name: ${DB_BACKUP_CREDENTIALS:-postgres-backup-secret}
         key: SECRET_ACCESS_KEY
     wal:
       compression: gzip
