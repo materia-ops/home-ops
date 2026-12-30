@@ -489,9 +489,9 @@ spec:
                     {{ $labels.node }} can no longer write to {{ $labels.device }}: the filesystem went read-only or its Ceph connection is dead.
                   description: >-
                     Restarting the container does not help. For an rbd device, scale the app that uses it to 0, wait for the volume to detach, then scale it back.
-                    The alert clears an hour after the last kernel message, which does not mean the disk works again.
+                    The alert clears six hours after the last kernel message, which does not mean the disk works again.
                 expr: |-
-                  _time:1h {node=~".+"} facility:=kern ("Remounting filesystem read-only" or "Shutting down filesystem" or ~"rbd: rbd[0-9]+: .+ result -108") | extract_regexp "(?P<device>rbd[0-9]+|nvme[0-9a-z]+|sd[a-z]+[0-9]*|dm-[0-9]+)" | stats by (node, device) count() as lines | filter lines:>0
+                  _time:6h {node=~".+"} facility:=kern ("Remounting filesystem read-only" or "Shutting down filesystem" or ~"rbd: rbd[0-9]+: .+ result -108") | extract_regexp "(?P<device>rbd[0-9]+|nvme[0-9a-z]+|sd[a-z]+[0-9]*|dm-[0-9]+)" | stats by (node, device) count() as lines | filter lines:>0
                 labels:
                   severity: critical
       network-rules:
