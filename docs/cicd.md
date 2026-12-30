@@ -260,7 +260,8 @@ other checks say. A mise tool waits because the checks that install it, Talos an
 Test, are not among the four. The rules that do not wait cover the
 raidscope and wow-panel images, so a new release of either rolls out with no merge by
 hand (a major of either waits for a person). A minor bump from a 0.x version of a mise tool
-or a GitHub Action merges by itself too, on purpose, although the upstream preset titles those as breaking (`!`).
+or a GitHub Action merges by itself too, on purpose, although the upstream preset titles
+those as breaking (`!`).
 
 The pins of the shared `materia-ops/.github` workflows (the secret scan and the label-sync
 watchdog) never auto-merge: a bump runs org-shared code on `main`, so a person merges it.
