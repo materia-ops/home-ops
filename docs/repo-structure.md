@@ -46,7 +46,7 @@ The app's data PVC comes from `kopiur/backup`; never add a `pvc.yaml` to an app 
 it. An app whose parts must reconcile in order, or separately, declares several
 Kustomizations in the one `ks.yaml`, each with its own sibling directory
 (`rook-ceph/rook-ceph/{app,cluster}`,
-`network/envoy-gateway/{app,config,external-services}`); `dependsOn` and
+`network/envoy-gateway/{app,config,external-pve-0,external-services}`); `dependsOn` and
 `just kube render-local-ks` take the Kustomization name, not the directory name.
 
 The `ks.yaml` is where the interesting wiring happens (trimmed: `interval`, `prune`,

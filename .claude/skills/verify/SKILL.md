@@ -21,8 +21,8 @@ Prefix it with `mise x --` in a shell where mise is not activated.
 - For a file under `kubernetes/apps/<namespace>/<app>/`, `<ks>` is the
   Kustomization's `metadata.name` in the app's `ks.yaml`, not the
   directory name: `network/envoy-gateway/ks.yaml` declares
-  `envoy-gateway`, `envoy-config` and `envoy-external-services`, and
-  `o11y/blackbox-exporter` has only `blackbox-exporter-lan` and
+  `envoy-gateway`, `envoy-config`, `envoy-external-pve-0` and
+  `envoy-external-services`, and `o11y/blackbox-exporter` has only `blackbox-exporter-lan` and
   `blackbox-exporter-vpn`. Render each one whose `path` holds a changed
   file. For a changed `ks.yaml`, render every Kustomization it declares.
 - A namespace's own `kustomization.yaml`, and whatever it pulls in, is

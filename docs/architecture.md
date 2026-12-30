@@ -88,7 +88,8 @@ own Let's Encrypt cert (TrueNAS ACME renews at 10 days left). Gatus warns
 | UniFi UDM Pro              | Gateway / router, BGP peer, WAN (Aussie Broadband) | 10 GbE DAC to aggregation switch   |
 | UniFi USW Aggregation      | 10 GbE SFP+ core                                   | —                                  |
 | UniFi USW Pro Max 24 PoE   | Access switch (nodes, Pis, PoE)                    | 2 × 10 GbE DAC LACP to aggregation |
-| UniFi U7 Pro Max + U6 Mesh | Wi-Fi (U6 meshed off the U7)                       | 2.5 GbE                            |
+| UniFi USW Flex 2.5G 8 PoE  | Lounge switch (modem, U6 Mesh)                     | USW Pro Max 24 PoE                 |
+| UniFi U7 Pro Max + U6 Mesh | Wi-Fi (both wired)                                 | 2.5 GbE                            |
 
 The NAS/`pve-0` connects to the aggregation switch with 2 × 10 GbE LACP
 (SFP+ → RJ45 modules). `matalos-c1` and the NAS VM ride those links; `matalos-c2`/`c3`
