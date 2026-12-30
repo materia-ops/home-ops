@@ -265,6 +265,10 @@ is created.
   1Password, and `vals` resolves the `ref+op://` references in the bootstrap manifests,
   so no secret material is committed.
 
+Connect reads the `kubernetes` and `pihole` vaults only. The keys that control the cluster
+itself (the Talos secrets bundle, the `talosconfig` and the admin client certificate) are in
+the `cluster-root` vault, which only an admin's own 1Password login may read.
+
 Nothing secret lives in Git; `.gitignore` additionally guards local artifacts
 (`kubeconfig`, `talosconfig`, tunnel credentials, deploy keys).
 
