@@ -77,8 +77,8 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
     - **Talos - Validate** (only when `talos/**` or the tool pins changed) renders every
       node config.
     - **Claude Review** comments on the PR, with the upstream release notes on a
-      dependency bump. Its verdict fails the check only on a Renovate PR, when it is
-      "Changes required before merge".
+      dependency bump and the docs a change makes wrong on any other PR. Its verdict
+      fails the check only on a Renovate PR, when it is "Changes required before merge".
     - **Validate (Image + Syntax Check)** (only when `infrastructure/**`,
       `talos/nodes/**` or the Ansible workflow file changed) checks the playbook without
       credentials; the live `--check` dry-run runs post-merge, gating

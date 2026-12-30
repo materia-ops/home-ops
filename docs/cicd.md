@@ -457,11 +457,18 @@ The comment's format is fixed. The verdict is its first line and is one of three
 safe to merge, changes required before merge, or unverified with the missing evidence
 named. On a dependency PR the `**Mechanical**` line sits directly under it. The sections
 follow in a set order, each left out when empty: breaking changes, deprecations,
-problems, features worth adopting, what it checked, what it could not verify, sources.
+problems, docs affected, features worth adopting, what it checked, what it could not
+verify, sources.
 A PR that was only rebased gets no new comment, with two exceptions. An earlier verdict
 that asked for changes always gets a new one. An earlier verdict that was unverified or
 waited on something outside the diff, such as another PR merging, is checked again, and
 the reviewer comments if it has changed.
+
+**Docs affected** names, by file and heading, the passages that a change makes wrong or
+incomplete, at most four, and never for a version bump. The reviewer greps the Markdown
+files for the names and old values in the diff instead of reading the docs, so it can miss
+a passage that uses other words. It is report-only: an entry is not a problem and does not
+change the verdict.
 
 On a dependency PR the comment also carries a `**Mechanical**` line. It reads `yes`
 only for a digest or patch bump of one dependency that is not a Talos or Kubernetes

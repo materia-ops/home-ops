@@ -269,6 +269,19 @@ jobs:
             report it as unknown and needing verification rather than
             asserting either a failure or that it is fine.
 
+            ## Docs affected
+
+            For a change that is not a version bump, find what the docs say
+            that it makes wrong or incomplete. Do not read the docs through:
+            grep the `*.md` files under `_pr/`, and the root's CLAUDE.md,
+            once or twice for the names the diff adds, removes or changes
+            (app, file, setting, alert, recipe, CI job) and for the old value
+            of a changed setting, and read only the lines around a hit. An
+            entry quotes the words that stop being true, or names the list
+            that now misses an item. A passage that still holds is no entry,
+            nor is a subject the docs never covered. This part only informs:
+            it is never a problem and never changes the verdict.
+
             ## Mechanical
 
             On a Renovate pull request, one that carries a `type/*` label
@@ -341,6 +354,9 @@ jobs:
             **Problems**:
             - [problem]. Affects `path/to/file`. Fix: [brief description]
 
+            **Docs affected**:
+            - `path/to/doc.md`, [heading]: [the words that are now wrong, or what is missing]
+
             **New features worth adopting**:
             - [feature]: [benefit]. Would change `path/to/file`.
 
@@ -371,6 +387,8 @@ jobs:
             Problems holds only problems. What you confirmed goes under
             Checked. What you could not check goes under Not verified, where
             the reader looks for the limits of this review.
+
+            Docs affected has one short bullet for each doc, at most four.
 
             When a quote or code block belongs to a bullet, indent it under
             that bullet so the list stays one list.
