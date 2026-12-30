@@ -51,8 +51,10 @@ Defence in depth, roughly outermost-in:
 - **Rollout safety** — CI checks that every changed public image reference resolves before
   merge; Spegel P2P-mirrors images between nodes, so workloads reschedule even during a
   registry outage; Reloader restarts pods when their ConfigMaps/Secrets rotate.
-- **Storage** — Ceph replicates across the three NVMe OSDs (one per node); a node
-  failure keeps every `ceph-block` PVC available.
+- **Storage** — Ceph replicates across the three NVMe OSDs (one per node), so the data
+  of every `ceph-block` PVC survives a node failure. An app that was using one on the
+  dead node does not start elsewhere until the node is fenced (see
+  [the failure modes](#known-failure-modes-and-their-runbooks)).
 - **Backups** — kopiur snapshots the PVC of each app that opts into the `kopiur/backup`
   component into the `materia` Kopia repository on the NAS on its own schedule; snapshot on
   demand with `just kube snapshot-kopiur` and restore with `just kube kopiur-restore`. For
@@ -111,7 +113,21 @@ Defence in depth, roughly outermost-in:
   retrying the new version; it does not roll back. Fix the cause forward, then
   `flux reconcile hr <app> -n <ns> --reset --force` to retry at once. Never roll back
   over a completed migration.
-- **App boots on an empty volume after node disruption** (looks wiped) → usually a
+- **A node is dead and stays off** → its apps move by themselves after about six minutes,
+  apart from two groups. An app with a `ceph-block` PVC waits for as long as the node is
+  not fenced, because Kubernetes cannot tell a dead node from an unreachable one: a
+  Deployment's new pod stays in `ContainerCreating`, a StatefulSet's old pod in
+  `Terminating`. Do not force-delete that pod. Cut the node's power, then run
+  `just kube fence-node <node>`. It refuses while the node still reports or answers, or
+  while another node is down, and then sets the `node.kubernetes.io/out-of-service` taint.
+  Once the node has started again, run `just kube unfence-node <node>`; until then Ceph
+  does not start on it either. Never fence a node that is only unreachable: do not rely on
+  Ceph to keep two machines off one volume. The second group is the Postgres databases,
+  which live on a node's own disk. Authentik's has replicas on the other nodes; those of
+  tracearr and Silo stay down until the node returns or they are restored, fenced or not.
+  Neither command has been rehearsed.
+- **App boots on an empty volume after node disruption** (looks wiped, and
+  `CephVolumeNotMounted` fires) → usually a
   stale ceph-csi staging path making kubelet skip NodeStage; data is intact. Scale to
   zero, clean the stale staging dirs from a node debug pod, restart kubelet.
 - **PVC capacity bump** → bump `KOPIUR_CAPACITY` in the app's `ks.yaml`; the mover cache is
