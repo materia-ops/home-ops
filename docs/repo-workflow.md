@@ -59,7 +59,8 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
    fallback, because it cannot resolve Flux substitutions. The recipe is private, so
    `just kube` does not list it. For `talos/` the check is `just talos validate`.
    `python3 .github/scripts/repo_lint.py`, run from the repo root, must be clean for both,
-   and for a change to `bootstrap/helmfile/apps.yaml`.
+   and for a change to `bootstrap/helmfile/apps.yaml`. For the docs, and for anything they
+   name, it is `python3 .github/scripts/docs_lint.py`.
 2. **Open the PR.** Watch for:
     - **konflate** comments the rendered Flux diff — _read it_; it's the ground truth of
       what will change in the cluster, including effects of shared components you may
@@ -70,13 +71,15 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
       typo'd image reference — fix it before merge, not after.
     - **Repo Lint** fails on manifest mistakes that already caused an incident here
       ([cicd.md](./cicd.md#repo-lintyaml--mistakes-that-already-caused-an-incident)).
+    - **Docs Lint** fails when the PR leaves the docs naming a path, link, recipe, job or alert
+      that does not exist ([cicd.md](./cicd.md#docs-lintyaml--names-in-the-docs-that-do-not-exist)).
     - **Secret Scan** fails on anything credential-shaped in the tree or the branch's
       history; deleting the line later does not clear it.
     - **Talos - Validate** (only when `talos/**` or the tool pins changed) renders every
       node config.
     - **Claude Review** comments on the PR, with the upstream release notes on a
-      dependency bump. Its verdict fails the check only on a Renovate PR, when it is
-      "Changes required before merge".
+      dependency bump and the docs a change makes wrong on any other PR. Its verdict
+      fails the check only on a Renovate PR, when it is "Changes required before merge".
     - **Validate (Image + Syntax Check)** (only when `infrastructure/**`,
       `talos/nodes/**` or the Ansible workflow file changed) checks the playbook without
       credentials; the live `--check` dry-run runs post-merge, once the run is approved,
