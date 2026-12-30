@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://version-2026-11.goauthentik.io/blueprints/schema.json
+version: 1
+metadata:
+  name: Materia - Permission Checks
+entries:
+  - id: check_recent_sign_in
+    model: authentik_rbac.permissioncheck
+    identifiers:
+      name: materia-recent-sign-in
+    attrs:
+      endpoints:
+        - authenticators/static:destroy
+        - authenticators/totp:destroy
+        - authenticators/webauthn:destroy
+        - core/tokens:create
+        - core/tokens:view_key
+      expression: |
+        from datetime import timedelta
+        from django.utils.timezone import now
+        from authentik.events.signals import get_login_event
+
+        def has_permission(request):
+            login = get_login_event(request)
+            if login and now() - login.created < timedelta(minutes=10):
+                return True
+            raise PermissionDenied("Sign out and in again, then retry within 10 minutes.")
