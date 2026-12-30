@@ -252,16 +252,15 @@ fails when the verdict is "Changes required before merge", and Renovate leaves a
 failed check open for a person. Every other verdict passes, "Unverified" included. To hold
 a bump yourself, close its PR or push a commit to its branch.
 
-Of those rules only the trusted digests and the `kubernetes/` charts and images wait for
-all their checks. The others set `ignoreTests: true`: Renovate turns on GitHub auto-merge as
-it opens such a PR, and GitHub merges it once the four
+Of those rules the trusted digests, the `kubernetes/` charts and images, the mise tools and
+the Renovate presets wait for all their checks. The others set `ignoreTests: true`: Renovate
+turns on GitHub auto-merge as it opens such a PR, and GitHub merges it once the four
 [required checks](#required-checks-on-main) have passed, about a minute later, whatever the
-other checks say. For a mise tool that proves little, because the checks that install it,
-Talos and Scripts Test, are not among the four. These rules cover the
+other checks say. A mise tool waits because the checks that install it, Talos and Scripts
+Test, are not among the four. The rules that do not wait cover the
 raidscope and wow-panel images, so a new release of either rolls out with no merge by
-hand (a major of either waits for a person). They also cover minor bumps from a 0.x
-version of a mise tool or a GitHub Action,
-on purpose, although the upstream preset titles those as breaking (`!`).
+hand (a major of either waits for a person). A minor bump from a 0.x version of a mise tool
+or a GitHub Action merges by itself too, on purpose, although the upstream preset titles those as breaking (`!`).
 
 The pins of the shared `materia-ops/.github` workflows (the secret scan and the label-sync
 watchdog) never auto-merge: a bump runs org-shared code on `main`, so a person merges it.
