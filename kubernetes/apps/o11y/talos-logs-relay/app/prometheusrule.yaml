@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: talos-logs-relay-rules
+spec:
+  groups:
+    - name: talos-logs-relay.rules
+      rules:
+        - alert: TalosLogsNotShipping
+          annotations:
+            summary: >-
+              Relay {{ $labels.pod }} cannot deliver its node's kernel log to VictoriaLogs, so NodeDiskReadOnly is blind there.
+          expr: |-
+            max by (pod) (
+              increase(fluentbit_output_errors_total{job="talos-logs-relay",name="victorialogs"}[30m]) > 0
+              or
+              increase(fluentbit_output_dropped_records_total{job="talos-logs-relay",name="victorialogs"}[30m]) > 0
+              or
+              last_over_time(fluentbit_storage_fs_chunks{job="talos-logs-relay"}[5m]) > 10
+            )
+          for: 15m
+          labels:
+            severity: warning

@@ -1,0 +1,97 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app talos-logs-relay
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: talos-logs-relay
+  interval: 1h
+  postRenderers:
+    - kustomize:
+        patches:
+          - patch: |-
+              apiVersion: apps/v1
+              kind: DaemonSet
+              metadata:
+                name: talos-logs-relay
+              spec:
+                template:
+                  spec:
+                    dnsPolicy: ClusterFirstWithHostNet
+                    hostNetwork: true
+            target:
+              kind: DaemonSet
+              name: talos-logs-relay
+  values:
+    automountServiceAccountToken: false
+    config:
+      pipeline:
+        filters:
+          - name: lua
+            match: talos
+            call: strip_newline
+            script: /fluent-bit/scripts/strip_newline.lua
+          - name: modify
+            match: talos
+            hard_rename: talos-level level
+            set: node ${NODE_NAME}
+        inputs:
+          - name: tcp
+            alias: talos
+            buffer_size: 256
+            chunk_size: 64
+            listen: 127.0.0.1
+            port: 6050
+            storage.type: filesystem
+            tag: talos
+        outputs:
+          - name: http
+            alias: victorialogs
+            match: talos
+            format: json_lines
+            host: victoria-logs.o11y.svc.cluster.local
+            json_date_key: false
+            port: 9428
+            retry_limit: no_limits
+            storage.total_limit_size: 256M
+            uri: /insert/jsonline?_msg_field=msg&_stream_fields=node,facility&_time_field=talos-time
+      service:
+        flush: 5
+        scheduler.cap: 30
+        storage.backlog.mem_limit: 16M
+        storage.max_chunks_up: 16
+    env:
+      - name: NODE_NAME
+        valueFrom:
+          fieldRef:
+            fieldPath: spec.nodeName
+    fullnameOverride: *app
+    hostVolumes: []
+    luaScripts:
+      strip_newline.lua: |
+        function strip_newline(tag, ts, record)
+          local m = record["msg"]
+          if type(m) == "string" and m:sub(-1) == "\n" then
+            record["msg"] = m:sub(1, -2)
+            return 2, ts, record
+          end
+          return 0, ts, record
+        end
+    rbac:
+      create: false
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+    serviceAccount:
+      create: false
+    serviceMonitor:
+      enabled: true
+    storage:
+      enabled: true
+      hostPath: /var/lib/talos-logs-relay
