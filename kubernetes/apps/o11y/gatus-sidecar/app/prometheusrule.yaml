@@ -21,12 +21,29 @@ spec:
         - alert: GatusEndpointExposed
           expr: |
             gatus_results_endpoint_success{group="internal"} == 0
+            and on(key)
+            increase(gatus_results_code_total{group="internal",code=~"NOERROR|NXDOMAIN"}[3m]) > 0
           for: 5m
           annotations:
             summary: >-
               The {{ $labels.name }} endpoint has a public DNS record and is exposed
           labels:
             severity: critical
+
+        - alert: GatusExposureCheckBlind
+          expr: |
+            count(
+              gatus_results_endpoint_success{group="internal"} == 0
+              unless on(key)
+              increase(gatus_results_code_total{group="internal",code=~"NOERROR|NXDOMAIN"}[3m]) > 0
+            )
+          for: 30m
+          annotations:
+            summary: >-
+              Gatus gets no usable answer from 1.1.1.1 for {{ $value }} internal hostnames, so a public DNS record for them would go unnoticed
+          labels:
+            depends_on: internet
+            severity: warning
 
         - alert: GatusCiPipelineBroken
           expr: |
