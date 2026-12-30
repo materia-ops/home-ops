@@ -8,4 +8,3 @@ resources:
   - ./external-pi-0.yaml
   - ./external-pi-1.yaml
   - ./external-pikvm.yaml
-  - ./external-pve-0.yaml
