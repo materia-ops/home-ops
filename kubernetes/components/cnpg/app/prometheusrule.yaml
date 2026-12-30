@@ -18,3 +18,73 @@ spec:
           for: 1h
           labels:
             severity: critical
+        - alert: CNPGWALArchiveFailing
+          expr: |-
+            max(cnpg_pg_stat_archiver_last_failed_time{pod=~"postgres-${APP}-[0-9]+"})
+              > max(cnpg_pg_stat_archiver_last_archived_time{pod=~"postgres-${APP}-[0-9]+"})
+              or max(cnpg_collector_pg_wal_archive_status{pod=~"postgres-${APP}-[0-9]+", value="ready"}) > 5
+          annotations:
+            summary: >-
+              postgres-${APP} is not archiving WAL, so its recovery point is falling behind
+          for: 15m
+          labels:
+            severity: critical
+    - name: postgres-${APP}-health.rules
+      rules:
+        - alert: CNPGPoolerDown
+          expr: |-
+            absent(kube_deployment_status_replicas_available{deployment="postgres-${APP}-pooler"} > 0)
+          annotations:
+            summary: >-
+              postgres-${APP}-pooler has no available pod, so ${APP} cannot reach its database
+          for: 5m
+          labels:
+            severity: critical
+        - alert: CNPGPrimaryDown
+          expr: |-
+            absent(cnpg_pg_replication_in_recovery{pod=~"postgres-${APP}-[0-9]+"} == 0)
+          annotations:
+            summary: >-
+              postgres-${APP} has no running primary
+          for: 10m
+          labels:
+            severity: critical
+        - alert: CNPGReplicaDiverged
+          expr: |-
+            max(cnpg_collector_replicas_diverged{pod=~"postgres-${APP}-[0-9]+"}) > 0
+          annotations:
+            summary: >-
+              A replica of postgres-${APP} has diverged from the primary and must be rebuilt
+          for: 15m
+          labels:
+            severity: warning
+        - alert: CNPGReplicaNotStreaming
+          expr: |-
+            cnpg_pg_replication_slots_active{pod=~"postgres-${APP}-[0-9]+", slot_name=~"_cnpg_.+"} == 0
+              and on(namespace, pod) cnpg_pg_replication_in_recovery{pod=~"postgres-${APP}-[0-9]+"} == 0
+              or cnpg_pg_replication_lag{pod=~"postgres-${APP}-[0-9]+"} > 300
+          annotations:
+            summary: >-
+              A replica of postgres-${APP} is not streaming, or is over 5 minutes behind the primary
+          for: 15m
+          labels:
+            severity: warning
+        - alert: CNPGSyncReplicasMissing
+          expr: |-
+            cnpg_collector_sync_replicas{pod=~"postgres-${APP}-[0-9]+", value="observed"}
+              < ignoring(value) (cnpg_collector_sync_replicas{pod=~"postgres-${APP}-[0-9]+", value="expected"} > 0)
+          annotations:
+            summary: >-
+              postgres-${APP} has fewer synchronous replicas than configured, so writes may be blocked
+          for: 5m
+          labels:
+            severity: critical
+        - alert: CNPGXIDAgeHigh
+          expr: |-
+            max(cnpg_pg_database_xid_age{pod=~"postgres-${APP}-[0-9]+"}) > 300000000
+          annotations:
+            summary: >-
+              postgres-${APP} is over 300 million transactions from its last freeze; autovacuum is not keeping up
+          for: 1h
+          labels:
+            severity: warning
