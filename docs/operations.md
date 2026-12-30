@@ -91,11 +91,11 @@ Defence in depth, roughly outermost-in:
   access points (`management-ssh`),
   the NAS management controller (`nas-ipmi`) and the Talos API (`talos-api`). A deny beats
   any allow, so an app that needs one of these has to be exempted there; without that it
-  times out, and Hubble shows a `POLICY_DENY` drop. Eight Gatus checks, from
+  times out, and Hubble shows a `POLICY_DENY` drop. Nine Gatus checks, from
   `garage-admin-guard` to `talos-api-guard` in the app's `config.yaml`, alert if an ordinary
-  pod can connect to a sample of these addresses: SSH is tested on the PiKVM only and the
-  Talos API on one node. Nothing watches `management-gateway`, because Gatus is exempt from
-  it. Not covered by the denies: host-network pods and the VPN network that some pods join
+  pod can connect to a sample of these addresses: SSH is tested on the PiKVM and one switch,
+  and the Talos API on one node. Nothing watches `management-gateway`, because Gatus is exempt
+  from it. Not covered by the denies: host-network pods and the VPN network that some pods join
   through their own interface. The Proxmox page stays reachable through `envoy-internal`,
   behind an Authentik sign-in.
 - **Node-level** — hardware watchdog (5 min) reboots a hung node; the descheduler
