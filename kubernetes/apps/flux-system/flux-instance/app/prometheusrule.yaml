@@ -29,3 +29,35 @@ spec:
           labels:
             depends_on: internet
             severity: critical
+
+    - name: flux-resources.rules
+      rules:
+        - alert: FluxResourceNotReady
+          expr: |-
+            max by (customresource_kind, exported_namespace, name) (
+              gotk_resource_info{customresource_kind!~"Alert|Provider", ready!="True", suspended!="true"}
+            ) == 1
+          for: 30m
+          annotations:
+            summary: >-
+              {{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }}
+              has not been Ready for 30 minutes, so changes in Git do not reach it. A long list is
+              usually one fault and everything that depends on it
+          labels:
+            depends_on: internet
+            kind: "{{ $labels.customresource_kind }}"
+            namespace: "{{ $labels.exported_namespace }}"
+            severity: warning
+
+        - alert: FluxResourceSuspended
+          expr: |-
+            max by (customresource_kind, exported_namespace, name) (
+              gotk_resource_info{suspended="true"}
+            ) == 1
+          for: 24h
+          annotations:
+            summary: >-
+              {{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }}
+              has been suspended for a day; Flux applies nothing to it until it is resumed
+          labels:
+            severity: warning

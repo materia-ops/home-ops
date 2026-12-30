@@ -50,6 +50,14 @@ spec:
               - severity = "critical"
             target_matchers:
               - severity = "warning"
+          - equal:
+              - kind
+              - name
+              - namespace
+            source_matchers:
+              - alertname = "FluxResourceNotReady"
+            target_matchers:
+              - reportingcontroller =~ ".+"
           # This repo's rules opt in to the InternetDown mute with a depends_on: internet label;
           # chart rules can't carry one, so they're matched by name, scoped to the affected apps.
           - source_matchers: &internet-down

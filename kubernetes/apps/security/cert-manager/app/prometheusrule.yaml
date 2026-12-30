@@ -40,6 +40,18 @@ spec:
           labels:
             severity: critical
 
+        - alert: CertManagerCertRenewalOverdue
+          expr: |-
+            max by (exported_namespace, namespace, name) (time() - (certmanager_certificate_renewal_timestamp_seconds > 0)) > (6 * 3600)
+          for: 5m
+          annotations:
+            summary: >-
+              The cert {{ $labels.name }} was due for renewal {{ $value | humanizeDuration }} ago and has not renewed;
+              check its CertificateRequests and Orders
+          labels:
+            depends_on: internet
+            severity: critical
+
         - alert: CertManagerHittingRateLimits
           expr: |-
             sum by (host) (rate(certmanager_http_acme_client_request_count{status="429"}[5m])) > 0
