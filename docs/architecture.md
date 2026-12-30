@@ -137,6 +137,10 @@ advertise IPv6 to it. Notable VIPs:
 | `192.168.10.110` / `.111` | Emby / Plex                                                         |
 | `192.168.10.120`          | AzerothCore realm (`Materia`)                                       |
 
+`CiliumBgpAllRoutesLost` pages when no node has announced a route for 10 minutes, and
+`CiliumBgpSessionDown` warns when one node has lost its session. Checks inside the cluster
+cannot see either fault, because Cilium translates a VIP on the node.
+
 ### Ingress and DNS data flow
 
 Four [Gateway API](https://gateway-api.sigs.k8s.io/) gateways (Envoy Gateway) split
@@ -278,7 +282,10 @@ Authentik (in `security/`) provides SSO: OIDC for apps that speak it, and an
 Envoy-integrated forward-auth layer (the
 [`authentik-forward-auth` component](../kubernetes/components/authentik-forward-auth))
 for apps that don't. Providers, applications, and flows are managed declaratively via
-Authentik blueprints.
+Authentik blueprints. Password recovery starts with the same captcha as sign-in and refuses
+superusers after the mailed link, and the settings form does not offer the e-mail address:
+an administrator changes it. The Authentik worker has no Kubernetes access, so a standalone
+outpost would need its own manifests.
 
 ## Databases
 

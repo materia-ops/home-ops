@@ -1,0 +1,17 @@
+---
+# Reviewed exceptions for docs_lint.py, names the docs use on purpose though the repository lacks them.
+allow:
+  - name: .renovate/
+    reason: renovate.yaml triggers on it, and the docs say that it does not exist
+  - name: .review-evidence/
+    reason: the Claude Review job creates it at run time
+  - name: .review-evidence/upgrade-impact.md
+    reason: the Claude Review job writes it at run time
+  - name: DefaultEnvoyProxyImage
+    reason: a constant in Envoy Gateway's source
+  - name: kubernetes/apps/torrents/qbitmanage/app/externalsecret.yaml
+    reason: the GHCR migration table keeps removed apps as history
+  - name: nodes/workers/
+    reason: talos/README.md describes what the first worker node needs
+  - name: nodes/workers/<node>.yaml.j2
+    reason: talos/README.md describes what the first worker node needs

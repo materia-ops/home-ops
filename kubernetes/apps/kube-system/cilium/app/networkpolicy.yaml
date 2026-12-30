@@ -1,5 +1,150 @@
 ---
 # yaml-language-server: $schema=https://schemas.materia.wtf/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: management-gateway
+specs:
+  - description: Deny the gateway that passes the NAS and PiKVM pages through to pods outside o11y
+    endpointSelector:
+      matchExpressions:
+        - { key: io.kubernetes.pod.namespace, operator: NotIn, values: ["o11y"] }
+    enableDefaultDeny: &noDefaultDeny
+      egress: false
+      ingress: false
+    egressDeny: &managementGateway
+      - toEndpoints:
+          - matchLabels:
+              gateway.envoyproxy.io/owning-gateway-name: envoy-internal-tls
+              io.kubernetes.pod.namespace: network
+        toPorts:
+          - ports:
+              - port: "10443"
+                protocol: TCP
+  - description: Deny the gateway that passes the NAS and PiKVM pages through to o11y pods other than Gatus
+    endpointSelector:
+      matchLabels:
+        io.kubernetes.pod.namespace: o11y
+      matchExpressions:
+        - { key: app.kubernetes.io/name, operator: NotIn, values: ["gatus-sidecar"] }
+    enableDefaultDeny: *noDefaultDeny
+    egressDeny: *managementGateway
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: management-ssh
+spec:
+  description: Deny SSH on the router, the Pis, the PiKVM, the Proxmox host and the NAS to pods outside actions-runner-ansible
+  endpointSelector:
+    matchExpressions:
+      - { key: io.kubernetes.pod.namespace, operator: NotIn, values: ["actions-runner-ansible"] }
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egressDeny:
+    - toCIDR:
+        - 192.168.1.1/32
+        - 192.168.1.2/32
+        - 192.168.1.22/32
+        - 192.168.10.1/32
+        - 192.168.20.1/32
+        - 192.168.20.2/32
+        - 192.168.20.9/32
+        - 192.168.20.22/32
+        - 192.168.20.30/32
+        - 192.168.70.1/32
+        - 192.168.90.1/32
+      toPorts:
+        - ports:
+            - port: "22"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: management-web
+specs:
+  - description: Deny the admin pages of the router, the PiKVM, the NAS, the Proxmox host and Garage to pods outside network and o11y
+    endpointSelector:
+      matchExpressions:
+        - { key: io.kubernetes.pod.namespace, operator: NotIn, values: ["network", "o11y"] }
+    enableDefaultDeny: &noDefaultDeny
+      egress: false
+      ingress: false
+    egressDeny: &managementWeb
+      - toCIDR:
+          - 192.168.1.1/32
+          - 192.168.1.22/32
+          - 192.168.10.1/32
+          - 192.168.20.1/32
+          - 192.168.20.22/32
+          - 192.168.20.30/32
+          - 192.168.70.1/32
+          - 192.168.90.1/32
+        toPorts:
+          - ports:
+              - port: "80"
+                protocol: TCP
+              - port: "443"
+                protocol: TCP
+      - toCIDR:
+          - 192.168.20.9/32
+        toPorts:
+          - ports:
+              - port: "8006"
+                protocol: TCP
+      - toCIDR:
+          - 192.168.20.22/32
+          - 192.168.20.30/32
+        toPorts:
+          - ports:
+              - port: "3903"
+                protocol: TCP
+  - description: Deny the admin pages to network pods other than the internal gateways and external-dns-unifi
+    endpointSelector:
+      matchLabels:
+        io.kubernetes.pod.namespace: network
+      matchExpressions:
+        - { key: app.kubernetes.io/instance, operator: NotIn, values: ["external-dns-unifi"] }
+        - {
+            key: gateway.envoyproxy.io/owning-gateway-name,
+            operator: NotIn,
+            values: ["envoy-internal", "envoy-internal-tls"],
+          }
+    enableDefaultDeny: *noDefaultDeny
+    egressDeny: *managementWeb
+  - description: Deny the admin pages to o11y pods other than the UniFi exporters and vmagent
+    endpointSelector:
+      matchLabels:
+        io.kubernetes.pod.namespace: o11y
+      matchExpressions:
+        - {
+            key: app.kubernetes.io/name,
+            operator: NotIn,
+            values: ["unifi-storage-exporter", "unpoller", "vmagent"],
+          }
+    enableDefaultDeny: *noDefaultDeny
+    egressDeny: *managementWeb
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: nas-ipmi
+spec:
+  description: Deny the NAS management controller to every pod
+  endpointSelector: {}
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egressDeny:
+    - toCIDR:
+        - 192.168.1.21/32
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
 # Only the Pi-hole API consumers may reach the Pis' web UI/API (DNS untouched).
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
@@ -38,3 +183,27 @@ specs:
           }
     enableDefaultDeny: *noDefaultDeny
     egressDeny: *piholeApi
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: talos-api
+spec:
+  description: Deny the Talos API on the nodes to pods outside system-upgrade
+  endpointSelector:
+    matchExpressions:
+      - { key: io.kubernetes.pod.namespace, operator: NotIn, values: ["system-upgrade"] }
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  egressDeny:
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "50000"
+              protocol: TCP
+            - port: "50001"
+              protocol: TCP

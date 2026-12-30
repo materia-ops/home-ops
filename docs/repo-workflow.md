@@ -7,9 +7,10 @@ you expect. Pipelines themselves are documented in [cicd.md](./cicd.md).
 
 1. **Git is the cluster.** Never make a persistent change with `kubectl` — drift
    detection reverts it on the next reconcile. `kubectl` is for reading and debugging.
-2. **Everything goes through a PR to `main`.** The PR checks (konflate diff, Image
-   Pull, Repo Lint, Secret Scan) are the safety net; pushing straight to `main` skips
-   them.
+2. **Everything goes through a PR to `main`.** The PR checks are the safety net, and `main`
+   takes no direct push. Image Pull, Repo Lint, Rook Chart Check and Secret Scan have to pass
+   before GitHub allows the merge ([required checks](./cicd.md#required-checks-on-main));
+   the konflate diff is for you to read.
 3. **Conventional Commits, always** — `feat(scope):`, `fix(scope):`, `chore(scope):`.
    Companion repos cut releases from these; this repo's tags and history depend on them.
 4. **Secrets never touch Git.** New secret material goes into 1Password (one item per
@@ -58,7 +59,8 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
    fallback, because it cannot resolve Flux substitutions. The recipe is private, so
    `just kube` does not list it. For `talos/` the check is `just talos validate`.
    `python3 .github/scripts/repo_lint.py`, run from the repo root, must be clean for both,
-   and for a change to `bootstrap/helmfile/apps.yaml`.
+   and for a change to `bootstrap/helmfile/apps.yaml`. For the docs, and for anything they
+   name, it is `python3 .github/scripts/docs_lint.py`.
 2. **Open the PR.** Watch for:
     - **konflate** comments the rendered Flux diff — _read it_; it's the ground truth of
       what will change in the cluster, including effects of shared components you may
@@ -69,17 +71,19 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
       typo'd image reference — fix it before merge, not after.
     - **Repo Lint** fails on manifest mistakes that already caused an incident here
       ([cicd.md](./cicd.md#repo-lintyaml--mistakes-that-already-caused-an-incident)).
+    - **Docs Lint** fails when the PR leaves the docs naming a path, link, recipe, job or alert
+      that does not exist ([cicd.md](./cicd.md#docs-lintyaml--names-in-the-docs-that-do-not-exist)).
     - **Secret Scan** fails on anything credential-shaped in the tree or the branch's
       history; deleting the line later does not clear it.
     - **Talos - Validate** (only when `talos/**` or the tool pins changed) renders every
       node config.
     - **Claude Review** comments on the PR, with the upstream release notes on a
-      dependency bump. Its verdict fails the check only on a Renovate PR, when it is
-      "Changes required before merge".
+      dependency bump and the docs a change makes wrong on any other PR. Its verdict
+      fails the check only on a Renovate PR, when it is "Changes required before merge".
     - **Validate (Image + Syntax Check)** (only when `infrastructure/**`,
       `talos/nodes/**` or the Ansible workflow file changed) checks the playbook without
-      credentials; the live `--check` dry-run runs post-merge, gating
-      the apply.
+      credentials; the live `--check` dry-run runs post-merge, once the run is approved,
+      and gates the apply.
 3. **Merge.** The GitHub webhook triggers Flux within seconds. If you're impatient or
    the webhook misfires: `just kube reconcile`.
 4. **Verify.** `flux get ks -A --status-selector ready=false` and
@@ -96,9 +100,9 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
 2. Add the app to the namespace `kustomization.yaml` (alphabetical slot), or to the
    group's `kustomization.yaml` when it joins one (e.g. `media/arr-apps/`). A new
    namespace gets its own directory and `kustomization.yaml` (copy a neighbour):
-   `namespace:`, the `namespace` and `alerts` components, `kopiur/secret` if any app in
-   it is backed up, and the `resource.kubernetes.io/admin-access` label patch if one
-   uses `gpu`.
+   `namespace:`, the `namespace` and `alerts` components, `pod-security` after `namespace`
+   unless its pods need something that it refuses, `kopiur/secret` if any app in it is
+   backed up, and the `resource.kubernetes.io/admin-access` label patch if one uses `gpu`.
 3. Opt into components in `ks.yaml`: `kopiur/backup` if it has state (`KOPIUR_CAPACITY`
    defaults to 5Gi and `KOPIUR_NODE` to `matalos-c1`; `KOPIUR_SCHEDULE` defaults to
    `H * * * *`, which kopiur staggers on its own), `authentik-forward-auth` if it needs
@@ -120,6 +124,28 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
    grants in `security/authentik/app/referencegrant.yaml` as well — otherwise the app
    fails **closed** (a 500 on every request, or a login that cannot complete); Repo Lint
    rejects a PR that forgets this.
+
+### Removing an app
+
+Flux never deletes a `kopiur/backup` volume, a `cnpg/app` database or Grafana, so an app
+that is removed or renamed leaves its data behind.
+
+1. Merge the PR that removes the app.
+2. Once `kubectl -n <namespace> get ks <app>` finds nothing, delete what is left. This
+   cannot be undone, and deleting the `Cluster` deletes the database volumes with it:
+
+    ```sh
+    kubectl -n <namespace> delete pvc <app>
+    kubectl -n <namespace> delete clusters.postgresql.cnpg.io postgres-<app>
+    ```
+
+Do not leave a `Cluster` behind for long. It keeps running, but its backup store, schedule
+and alerts went with the app, so nothing is backed up and its write-ahead log grows. The
+kopiur snapshots and the Postgres archive stay after the deletion. An app added again under
+the same name starts on the volume that was left, not on the newest snapshot.
+
+Never drop only the `kopiur/backup` or `cnpg/app` line of an app that keeps running: the
+data stays, but its backups stop, possibly without an alert.
 
 ### Handling Renovate PRs
 
@@ -164,14 +190,16 @@ just talos upgrade-k8s <version>      # Kubernetes version bump
 ```
 
 Version bumps also arrive as Renovate PRs and are orchestrated in-cluster by tuppr.
-Some machine-config changes only take effect with an upgrade, not just an apply.
+Some machine-config changes only take effect with an upgrade, not just an apply. After a
+Kubernetes minor, raise `enforce-version` in the `pod-security` component.
 
 ### Infrastructure (Ansible) changes
 
 Edit under `infrastructure/`, open a PR — CI syntax-checks the playbook (PRs never
-reach the self-hosted runners); on merge, check mode runs against the live hosts and
-then the apply, one Pi at a time. For an ad-hoc scoped run use the workflow's manual
-dispatch (`tags`, `limit`, `check_only`).
+reach the self-hosted runners). After the merge the run waits for the maintainer's approval
+([cicd.md](./cicd.md#credentials-and-host-keys)); then check mode runs against the live hosts
+and after it the apply, one Pi at a time. For an ad-hoc scoped run use the workflow's manual
+dispatch (`tags`, `limit`, `check_only`), which waits for the same approval.
 
 ### Companion-repo changes (azerothcore-image, wow-panel, raidscope)
 
@@ -199,6 +227,9 @@ kubectl -n <ns> get events --sort-by=.metadata.creationTimestamp
 kubectl -n <ns> logs deploy/<app> -f
 just kube debug-node <node>    # privileged shell on a node when it's host-level
 ```
+
+In a namespace with the `pod-security` component, `kubectl debug` on a pod needs
+`--profile=baseline` or `--profile=restricted`: the default profile is refused.
 
 If an upgrade failed or was interrupted after the app migrated its database, **roll
 forward**: `flux reconcile hr <app> -n <ns> --reset --force` — never roll back over a

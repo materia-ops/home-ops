@@ -1,0 +1,10 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/observability.giantswarm.io/silence_v1alpha2.json
+apiVersion: observability.giantswarm.io/v1alpha2
+kind: Silence
+metadata:
+  name: restore-drill
+spec:
+  matchers:
+    - name: namespace
+      value: restore-drill
