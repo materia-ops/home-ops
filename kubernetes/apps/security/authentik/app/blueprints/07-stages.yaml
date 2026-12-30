@@ -353,12 +353,6 @@ entries:
       placeholder: Full Name
       order: 0
 
-  - id: prompt_field_settings_email
-    model: authentik_stages_prompt.prompt
-    state: absent
-    identifiers:
-      name: settings_email
-
   - id: stage_user_settings_prompt
     model: authentik_stages_prompt.promptstage
     identifiers:
