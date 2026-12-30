@@ -4,6 +4,25 @@ version: 1
 metadata:
   name: Materia - Flow Bindings - Recovery
 entries:
+  - id: binding_recovery_captcha
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-password-recovery"]]
+      stage: !Find [authentik_stages_captcha.captchastage, [name, "materia-authentication-captcha"]]
+    attrs:
+      order: 5
+      policy_engine_mode: all
+
+  - id: policy_binding_recovery_captcha_remote
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_recovery_captcha
+      policy: !Find [authentik_policies_expression.expressionpolicy, [name, "materia-lan-check"]]
+    attrs:
+      order: 0
+      negate: true
+      failure_result: true
+
   - id: binding_recovery_identification
     model: authentik_flows.flowstagebinding
     identifiers:

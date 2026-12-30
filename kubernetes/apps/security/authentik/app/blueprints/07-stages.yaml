@@ -356,15 +356,9 @@ entries:
 
   - id: prompt_field_settings_email
     model: authentik_stages_prompt.prompt
+    state: absent
     identifiers:
       name: settings_email
-    attrs:
-      field_key: email
-      label: Email
-      type: email
-      required: false
-      placeholder: email@example.com
-      order: 10
 
   - id: stage_user_settings_prompt
     model: authentik_stages_prompt.promptstage
@@ -373,7 +367,6 @@ entries:
     attrs:
       fields:
         - !KeyOf prompt_field_settings_name
-        - !KeyOf prompt_field_settings_email
 
   - id: stage_user_settings_write
     model: authentik_stages_user_write.userwritestage
