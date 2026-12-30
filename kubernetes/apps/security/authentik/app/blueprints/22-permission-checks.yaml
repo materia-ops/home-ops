@@ -14,7 +14,18 @@ entries:
         - authenticators/totp:destroy
         - authenticators/webauthn:destroy
         - core/tokens:create
+        - core/tokens:partial_update
+        - core/tokens:set_key
+        - core/tokens:update
         - core/tokens:view_key
+        - sources/user_connections/all:partial_update
+        - sources/user_connections/all:update
+        - sources/user_connections/oauth:create
+        - sources/user_connections/oauth:partial_update
+        - sources/user_connections/oauth:update
+        - sources/user_connections/plex:create
+        - sources/user_connections/plex:partial_update
+        - sources/user_connections/plex:update
       expression: |
         from datetime import timedelta
         from django.utils.timezone import now
@@ -25,3 +36,17 @@ entries:
             if login and now() - login.created < timedelta(minutes=10):
                 return True
             raise PermissionDenied("Sign out and in again, then retry within 10 minutes.")
+
+  - id: check_recovery_codes_hidden
+    model: authentik_rbac.permissioncheck
+    identifiers:
+      name: materia-recovery-codes-hidden
+    attrs:
+      endpoints:
+        - authenticators/static:list
+        - authenticators/static:partial_update
+        - authenticators/static:retrieve
+        - authenticators/static:update
+      expression: |
+        def hidden_fields(request, obj):
+            return {"token_set"}
