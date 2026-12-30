@@ -218,8 +218,8 @@ is in [operations.md](operations.md#known-failure-modes-and-their-runbooks).
 
 Auto-merge policy (see [`.renovaterc.json5`](../.renovaterc.json5)): mise tools
 (minor/patch, 3-day cooldown), GitHub Actions (minor/patch/digest, 3-day cooldown; one
-minute for `actions/*` and `renovatebot/*`), trusted
-`home-operations` digests, the charts and images under `kubernetes/` (minor/patch), the
+minute for `actions/*` and `renovatebot/*`, none for the shared `materia-ops/.github`
+workflows), trusted `home-operations` digests, the charts and images under `kubernetes/` (minor/patch), the
 raidscope/wow-panel images (semver from release-please), Grafana dashboards, and
 Renovate preset bumps (minor/patch) — all via PR automerge (the org ruleset forbids
 direct branch pushes). Everything else waits for review. The config file is the full
