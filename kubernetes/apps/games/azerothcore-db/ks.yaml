@@ -40,8 +40,8 @@ spec:
     substitute:
       APP: *app
       KOPIUR_CAPACITY: 20Gi
-      # after both dumps (03:00 nightly, Sun 04:00 world) have finished
-      KOPIUR_SCHEDULE: "30 6 * * *"
+      # after each dump (03:00 nightly, Sun 04:00 world) has finished
+      KOPIUR_SCHEDULE: "30 3,4 * * *"
   prune: true
   sourceRef:
     kind: GitRepository
