@@ -1,0 +1,50 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.38.0/validatingadmissionpolicybinding-admissionregistration-v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: restore-drill
+spec:
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: restore-drill
+  policyName: restore-drill
+  validationActions:
+    - Audit
+    - Deny
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.38.0/validatingadmissionpolicy-admissionregistration-v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: restore-drill
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - kopiur.home-operations.com
+        apiVersions:
+          - "*"
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - "*"
+  validations:
+    - expression: object.kind == "Restore"
+      message: Only a kopiur Restore may exist in restore-drill, so nothing here can write to the backup repository
+      reason: Forbidden
+    - expression: >-
+        object.kind != "Restore" ||
+        has(object.spec.target.populator)
+      message: A Restore in restore-drill must use target.populator, so it cannot write into an existing volume or pod
+      reason: Forbidden
+    - expression: >-
+        object.kind != "Restore" ||
+        (has(object.spec.policy) &&
+        has(object.spec.policy.onMissingSnapshot) &&
+        object.spec.policy.onMissingSnapshot == "Fail")
+      message: A Restore in restore-drill must set policy.onMissingSnapshot to Fail, so an empty restore cannot pass
+      reason: Forbidden
