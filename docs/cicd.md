@@ -694,6 +694,9 @@ breaks. It fails the PR when:
   policy unset, without `activeDeadlineSeconds`;
 - anything but qui and the node can reach qBittorrent, or a route points at it;
 - Playerbots `ResetBotLevel` is on;
+- a YAML file under `kubernetes/` is reached from no kustomization, starting at the folder
+  the `FluxInstance` syncs, so Flux never applies it. Every component counts as used, because
+  some, such as `cnpg/restore`, are only for opting into. Other file types are not checked;
 - a release in the bootstrap helmfile has a HelmRelease that takes a value from `valuesFrom`,
   which the bootstrap does not read, and overrides nothing under the same top-level key;
 - one change both adds and removes Talos encryption key names, drops the key that is

@@ -20,6 +20,7 @@ when the tree or the base cannot be read. Needs PyYAML.
 import argparse
 import os
 import pathlib
+import posixpath
 import re
 import subprocess
 import sys
@@ -33,6 +34,11 @@ FORWARD_AUTH = "components/authentik-forward-auth"
 AUTHENTIK_SERVICE = "authentik-server"
 AUTHENTIK_NAMESPACE = "security"
 BOOTSTRAP_APPS = "bootstrap/helmfile/apps.yaml"
+CLUSTER = "kubernetes/flux/cluster"
+COMPONENTS = "kubernetes/components"
+KUSTOMIZATION_FILES = ("kustomization.yaml", "kustomization.yml")
+KUSTOMIZATION_PATH_KEYS = ("components", "configurations", "crds", "envs", "files", "generators", "path",
+                           "resources", "transformers")
 LOGIN_STAGE_MODEL = "authentik_stages_user_login.userloginstage"
 GRANT_FROM_MAX = 16
 GRANT_KINDS = (
@@ -455,6 +461,55 @@ def check_reset_bot_level(tree, base=None):
             yield f"{rel}:{number}", message
 
 
+def resolve(folder, path):
+    return posixpath.normpath(posixpath.join(folder, str(path)))
+
+
+def named_paths(tree, rel):
+    """Every path that the kustomization or the Flux Kustomizations in a file name."""
+    folder, name = posixpath.split(rel)
+    for doc in tree.parsed[rel]:
+        if name in KUSTOMIZATION_FILES:
+            for node in walk(doc):
+                for key in KUSTOMIZATION_PATH_KEYS:
+                    for path in [node.get(key), *items(node.get(key))]:
+                        if isinstance(path, str):
+                            yield resolve(folder, path.rpartition("=")[2])
+        elif doc.get("kind") == "Kustomization" and api_group(doc) == "kustomize.toolkit.fluxcd.io":
+            target = resolve("", dig(doc, "spec", "path") or ".")
+            yield target
+            for component in items(dig(doc, "spec", "components")):
+                yield resolve(target, component)
+
+
+def check_unlisted_manifests(tree, base=None):
+    """Flux skips a file that no kustomization lists, so an alert can be missing for months unseen.
+
+    Follows every path from the folder that the FluxInstance syncs. A component counts as used,
+    since some are only for opting into.
+    """
+    kustomizations = {posixpath.dirname(rel): rel for rel in tree.parsed
+                      if posixpath.basename(rel) in KUSTOMIZATION_FILES}
+    pending = [CLUSTER, *(folder for folder in kustomizations if folder.startswith(f"{COMPONENTS}/"))]
+    reached = set()
+    while pending:
+        path = pending.pop()
+        if path in reached:
+            continue
+        reached.add(path)
+        if path in tree.parsed:
+            pending.extend(named_paths(tree, path))
+        elif path in kustomizations:
+            pending.append(kustomizations[path])
+        else:
+            # without a kustomization Flux applies everything below the folder
+            pending.extend(f"{path}/{rel[len(path) + 1:].partition('/')[0]}"
+                           for rel in tree.parsed if rel.startswith(f"{path}/"))
+    for rel in tree.parsed:
+        if rel not in reached and (rel not in kustomizations.values() or any(named_paths(tree, rel))):
+            yield rel, "no kustomization that Flux reaches lists this file, so it is never applied"
+
+
 def value_key(path):
     """The top-level Helm value that a targetPath or a --set name is under."""
     return re.split(r"[.\[]", str(path or ""))[0]
@@ -573,6 +628,7 @@ CHECKS = (
     check_forbid_deadline,
     check_qbittorrent_access,
     check_reset_bot_level,
+    check_unlisted_manifests,
     check_bootstrap_values_from,
     check_talos_encryption_keys,
 )
