@@ -126,6 +126,13 @@ Defence in depth, roughly outermost-in:
   which live on a node's own disk. Authentik's has replicas on the other nodes; those of
   tracearr and Silo stay down until the node returns or they are restored, fenced or not.
   Neither command has been rehearsed.
+- **A superuser is locked out of Authentik** → self-service recovery refuses superusers on
+  purpose. With cluster admin access, run
+  `kubectl -n security exec deploy/authentik-worker -c worker -- ak create_recovery_key 60 <username>`
+  and open the printed path on `https://auth.materia.wtf`. The link signs that user in without
+  any flow, works once and expires after 60 minutes, so treat it like a password. Then enrol a
+  new passkey and remove the lost one, because sign-in asks for a passkey whenever one is
+  registered. Practised on 2026-12-30.
 - **App boots on an empty volume after node disruption** (looks wiped, and
   `CephVolumeNotMounted` fires) → usually a
   stale ceph-csi staging path making kubelet skip NodeStage; data is intact. Scale to

@@ -282,7 +282,10 @@ Authentik (in `security/`) provides SSO: OIDC for apps that speak it, and an
 Envoy-integrated forward-auth layer (the
 [`authentik-forward-auth` component](../kubernetes/components/authentik-forward-auth))
 for apps that don't. Providers, applications, and flows are managed declaratively via
-Authentik blueprints.
+Authentik blueprints. Password recovery starts with the same captcha as sign-in and refuses
+superusers after the mailed link, and the settings form does not offer the e-mail address:
+an administrator changes it. The Authentik worker has no Kubernetes access, so a standalone
+outpost would need its own manifests.
 
 ## Databases
 
