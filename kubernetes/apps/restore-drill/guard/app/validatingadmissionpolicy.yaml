@@ -32,6 +32,7 @@ spec:
           - UPDATE
         resources:
           - "*"
+        scope: Namespaced
   validations:
     - expression: object.kind == "Restore"
       message: Only a kopiur Restore may exist in restore-drill, so nothing here can write to the backup repository
