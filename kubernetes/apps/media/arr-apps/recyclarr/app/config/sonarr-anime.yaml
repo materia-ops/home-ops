@@ -47,3 +47,10 @@ sonarr:
         - trash_id: f60f4401ce880aad62e9d21c8bb6b91a # [Streaming Services] Dutch
         - trash_id: 848fd356c200568fc5a6248150e7e7ea # [Streaming Services] French
         - trash_id: ddab3095a5d2f436f369263840af34f9 # [Streaming Services] UK
+
+    custom_formats:
+      - trash_ids:
+          - 418f50b10f1907201b6cfdf881f467b7
+        assign_scores_to:
+          - name: "[Anime] Remux-1080p"
+            score: -206
