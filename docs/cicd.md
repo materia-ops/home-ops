@@ -200,9 +200,10 @@ Minor and patch bumps of these charts and images still wait for a person:
 - Silo, because a release may migrate its database and it cannot be downgraded;
 - the AzerothCore server image and the kopiur chart.
 
-Claude Review does not gate any of this. Its job passes whatever its verdict is, so a
-bump it marks "Changes required before merge" still merges if the checks are green. To
-hold one, close its PR or push a commit to its branch.
+Claude Review can hold one of these bumps, never approve it. On a Renovate PR its check
+fails when the verdict is "Changes required before merge", and Renovate leaves a PR with a
+failed check open for a person. Every other verdict passes, "Unverified" included. To hold
+a bump yourself, close its PR or push a commit to its branch.
 
 Of those rules only the trusted digests and the `kubernetes/` charts and images wait for
 their checks. The others set `ignoreTests: true`, and Renovate merges such a PR in the
@@ -456,20 +457,29 @@ safe to merge, changes required before merge, or unverified with the missing evi
 named. On a dependency PR the `**Mechanical**` line sits directly under it. The sections
 follow in a set order, each left out when empty: breaking changes, deprecations,
 problems, features worth adopting, what it checked, what it could not verify, sources.
-A PR that was only rebased gets no new comment. The exception is an earlier verdict that
-was unverified or waited on something outside the diff, such as another PR merging: the
-reviewer checks that again and comments if it has changed.
+A PR that was only rebased gets no new comment, with two exceptions. An earlier verdict
+that asked for changes always gets a new one. An earlier verdict that was unverified or
+waited on something outside the diff, such as another PR merging, is checked again, and
+the reviewer comments if it has changed.
 
 On a dependency PR the comment also carries a `**Mechanical**` line. It reads `yes`
-only for a digest or patch bump of one dependency that is not on the reviewer's own
-never-automerge list (the AzerothCore server image, MySQL, the kopiur chart, CNPG
-Postgres, the TimescaleDB operand, Talos and Kubernetes components), whose release notes
-were all read, and whose konflate comment for the PR head
+only for a digest or patch bump of one dependency that is not a Talos or Kubernetes
+component and that no `automerge: false` rule in `.renovaterc.json5` holds for a person,
+whose release notes were all read, and whose konflate comment for the PR head
 either reports no rendered changes, for a diff outside `kubernetes/`, or calls the change
-Routine and lists nothing but that dependency's images. That list is shorter than
-Renovate's above, so a Cilium or Rook patch can read `yes`. A failed condition reads `no` and
-names it; missing evidence reads `unknown`. The line is report-only too: nothing merges
-on it.
+Routine and lists nothing but that dependency's images. A failed condition reads `no` and
+names it; missing evidence reads `unknown`. The line is report-only: nothing merges on it.
+
+One verdict has an effect. On a PR that Renovate opened, the job's last step
+([`review_verdict.py`](../.github/scripts/review_verdict.py)) fails when the review it just
+posted says "Changes required before merge", which stops an automerge that waits for the
+checks. It reads the verdict from the `gh pr comment` command in Claude's own output, not
+from the PR, where someone else could have written one. A missing or malformed verdict
+passes, and so does every verdict on another author's PR. The verdict is still a model's
+answer to text that strangers wrote. An instruction hidden in a release note can hold a
+good bump until a person looks, or talk the review into "Safe to merge", which leaves the
+PR where it would be without this step. It cannot merge anything. The step sees one run
+only, which is why a rebased PR gets a new comment when the earlier one asked for changes.
 
 Two limits of the job shape those conditions. Its token cannot read the private
 first-party repositories, so for a `ghcr.io/materia-ops` image the reviewer takes the
