@@ -63,10 +63,10 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
     - **konflate** comments the rendered Flux diff — _read it_; it's the ground truth of
       what will change in the cluster, including effects of shared components you may
       not have touched directly.
-    - **Image Pull** checks that every changed public image reference resolves in its
-      registry; private `ghcr.io/materia-ops/*` images are skipped.
-      A failure here usually means a typo'd image reference — fix it before merge, not
-      after.
+    - **Image Pull** renders the whole tree with flate, then checks that every changed
+      public image reference resolves in its registry; private `ghcr.io/materia-ops/*`
+      images are skipped. A failure here usually means a manifest that does not render or a
+      typo'd image reference — fix it before merge, not after.
     - **Repo Lint** fails on manifest mistakes that already caused an incident here
       ([cicd.md](./cicd.md#repo-lintyaml--mistakes-that-already-caused-an-incident)).
     - **Secret Scan** fails on anything credential-shaped in the tree or the branch's

@@ -112,13 +112,21 @@ latest run ended that way; the runbook is in
 
 ## Workflows in this repo
 
-### `image-pull.yaml` — verify changed images on PRs
+### `image-pull.yaml` — render the tree and verify changed images on PRs
 
-On every PR touching `kubernetes/**`: [flate](https://github.com/home-operations/flate)
-diffs the rendered Flux state between the PR and main and extracts the _changed_ image
-references. A matrix job on GitHub-hosted runners then checks that each one resolves
-(`docker manifest inspect`, anonymous, with retries). A typo'd tag or digest fails the
-PR instead of the rollout.
+On every PR that changes, adds or deletes a file under `kubernetes/**`, or changes the
+workflow: `flate test` renders every Flux Kustomization and HelmRelease with
+[flate](https://github.com/home-operations/flate), and the check fails with one error for
+each that does not render. It runs on a GitHub-hosted runner with no secret, so unlike
+konflate it also works while the cluster is down. It says nothing about whether values are
+right, and it reports three warnings about cluster Secrets it cannot read, which are
+expected. It pulls every chart that the tree uses, so a registry that is down fails it too.
+
+Then flate diffs the rendered Flux state between the PR and main and extracts the
+_changed_ image references. That step passes on a render error, because a PR that repairs a
+broken `main` would otherwise fail on the state of `main`. A matrix job on GitHub-hosted
+runners then checks that each one resolves (`docker manifest inspect`, anonymous, with
+retries). A typo'd tag or digest fails the PR instead of the rollout.
 
 The job used to `talosctl image pull` each image onto the nodes from the self-hosted
 runner, to pre-warm them. That needed a Talos `os:admin` credential on a runner any
@@ -867,7 +875,7 @@ How each old-namespace reference was resolved:
 | `ghcr.io/malpractis/raidscope` / `wlogs-parser` comment | [`kubernetes/apps/default/raidscope/app/helmrelease.yaml`](../kubernetes/apps/default/raidscope/app/helmrelease.yaml)     | Historical comment reworded to point here                                                                                                                            |
 | `instance: Malpractis`                                  | `kubernetes/apps/torrents/qbitmanage/app/externalsecret.yaml`                                                             | Notifiarr instance label renamed to `Materia` (cosmetic); app has since been removed (replaced by qui)                                                               |
 | GHCR host-rule username `malpractis`                    | [`.github/workflows/renovate.yaml`](../.github/workflows/renovate.yaml)                                                   | **Stays as-is** — this is the PAT-owning personal account (which still exists), not the org; the token authenticates against `ghcr.io` regardless of image namespace |
-| Filter for **both** namespaces                          | [`.github/workflows/image-pull.yaml`](../.github/workflows/image-pull.yaml)                                               | Narrowed to `ghcr.io/materia-ops/` only — see [image-pull](#image-pullyaml--verify-changed-images-on-prs) above                                                      |
+| Filter for **both** namespaces                          | [`.github/workflows/image-pull.yaml`](../.github/workflows/image-pull.yaml)                                               | Narrowed to `ghcr.io/materia-ops/` only — see [image-pull](#image-pullyaml--render-the-tree-and-verify-changed-images-on-prs) above                                  |
 
 > [!NOTE]
 > `github.com/Malpractis/...` links in old release notes, commit history, and this
