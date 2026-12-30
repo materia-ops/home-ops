@@ -49,7 +49,7 @@ entries:
         - webauthn
       not_configured_action: skip
       last_auth_threshold: "seconds=0"
-      webauthn_user_verification: required
+      webauthn_user_verification: preferred
 
   - id: stage_fresh_proof_password
     model: authentik_stages_password.passwordstage
