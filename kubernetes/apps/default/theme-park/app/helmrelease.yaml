@@ -29,6 +29,17 @@ spec:
               tag: 1.24.1@sha256:2f068ff6de773fd97ea42163cc0493323be3bf60e4640730eb096a9b1a2460b6
             env:
               TZ: Australia/Melbourne
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8080
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 5
             resources:
               requests:
                 cpu: 5m
