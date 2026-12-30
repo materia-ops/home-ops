@@ -186,6 +186,7 @@ Minor and patch bumps of these charts and images still wait for a person:
 - qBittorrent, because trackers approve clients by version and going back below 5.3
   resets the WebUI settings. Its digest rebuilds still auto-merge;
 - Resolvarr, a young image that holds every arr API key;
+- Silo, because a release may migrate its database and it cannot be downgraded;
 - the AzerothCore server image and the kopiur chart.
 
 Claude Review does not gate any of this. Its job passes whatever its verdict is, so a
