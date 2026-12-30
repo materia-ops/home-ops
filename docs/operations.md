@@ -139,8 +139,9 @@ Defence in depth, roughly outermost-in:
 - **`PodSecurityRefused`** (an app or a job does not start, and there is no pod to look at) →
   `kubectl get events -A --field-selector reason=FailedCreate` names the pod and the setting
   that `baseline` refuses. Change that setting. If the pod really needs the host, take
-  `pod-security` out of the namespace's `kustomization.yaml` in a PR. A `kubectl debug` with
-  the default profile fires the alert too, and leaves no event.
+  `pod-security` out of the namespace's `kustomization.yaml` in a PR. No event means that a
+  person, a CI runner or an operator created the pod directly. A `kubectl debug` with the
+  default profile does that; if nobody ran one, treat it as an attack until you know.
 - **A superuser is locked out of Authentik** → self-service recovery refuses superusers on
   purpose. With cluster admin access, run
   `kubectl -n security exec deploy/authentik-worker -c worker -- ak create_recovery_key 60 <username>`
