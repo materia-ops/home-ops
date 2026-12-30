@@ -126,9 +126,9 @@ Defence in depth, roughly outermost-in:
   node is gone, and the PVCs still point at it. Besides the kopiur caches above: an
   authentik Postgres instance (delete its PVC and pod; CloudNativePG clones a new replica
   from the others), and, if they ran there, the only instance of tracearr's or
-  Silo's Postgres (restore it with
-  [`components/cnpg/restore`](../kubernetes/components/cnpg/restore/kustomization.yaml)).
-  To reset one node of a running
+  Silo's Postgres (restore it as in
+  [disaster-recovery.md](./disaster-recovery.md#postgres-cloudnativepg), which has two
+  steps that the component's own procedure leaves out). To reset one node of a running
   cluster use `just talos reset-node <node> --graceful=true --reboot`, which drains it
   and leaves etcd first: the recipe's default is the total-loss form and does neither.
   Neither the replica re-clone nor the graceful reset has been rehearsed here.

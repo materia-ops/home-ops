@@ -227,9 +227,8 @@ Two things that procedure does not say:
 
 - List `components/cnpg/restore` **last** in `components:`, after `cnpg/single-instance`,
   `cnpg/timescaledb` and Silo's `../database`. Placed before either of the last two, the
-  cluster renders with both
-  `initdb` and `recovery` and CloudNativePG rejects it, after steps 2 and 3 have already
-  deleted the cluster and its PVCs.
+  cluster renders with both `initdb` and `recovery` and CloudNativePG rejects it, after
+  steps 2 and 3 have already deleted the cluster and its PVCs.
 - After merging the change in its step 5, make sure Flux has it before you resume. A resume
   with the old spec creates an empty cluster:
 
@@ -248,7 +247,7 @@ contents; names stay readable, with a `.bin` suffix). The crypt password and sal
 `cnpg` 1Password item; **without them the B2 copy cannot be read**.
 B2 keeps hidden (deleted or superseded) objects for 30 days.
 
-A new cluster needs its Garage bucket before its first deploy:
+**For a new cluster**, create its Garage bucket before the first deploy:
 
 ```sh
 garage bucket create postgres-<app>-backup
@@ -271,11 +270,11 @@ archive back on the LAN first:
    `--max-delete` B2 objects:
    `flux suspend hr postgres-<app>-b2-sync -n <ns>`, then
    `kubectl patch cronjob postgres-<app>-b2-sync -n <ns> -p '{"spec":{"suspend":true}}'`.
-2. Rebuild Garage, create `postgres-<app>-backup` with an owner key for barman (if the keys
-   are new, update the `cnpg` 1Password item: `s3-key-id` / `s3-secret-key` for the owner
-   key and `garage-ro-key-id` / `garage-ro-secret-key` for the read-only one; importing
-   the old keys into the new Garage avoids both) and the
-   read-only `matalos-cnpg-ro` grant, with the commands above.
+2. Rebuild Garage. Import the two old keys, `matalos-cnpg-rw` and `matalos-cnpg-ro`, from
+   the `cnpg` 1Password item: `s3-key-id` / `s3-secret-key` for the first and
+   `garage-ro-key-id` / `garage-ro-secret-key` for the second. If you make new keys under
+   those names instead, update these fields. Then create each `postgres-<app>-backup`
+   bucket and its grants with the three commands above.
 3. Copy the archive back with rclone. The remotes are defined by environment variables, the
    same ones the CronJob uses, with keys resolved just-in-time by `op run` from an env file:
 
@@ -337,7 +336,8 @@ kind: Namespace
 metadata:
     name: restore-test
 ---
-# plus an ExternalSecret postgres-backup-secret: copy components/cnpg/app/externalsecret-backup.yaml
+# plus an ExternalSecret: copy components/cnpg/app/externalsecret-backup.yaml. In it and in
+# s3Credentials below, write postgres-backup-secret for ${DB_BACKUP_CREDENTIALS:-...}
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:
