@@ -289,16 +289,18 @@ an administrator changes it. Adding a passkey, an authenticator app or recovery 
 changing the password, asks for a passkey or an authenticator code first (or for the password,
 if the user has neither), unless the session signed in less than 10 minutes ago. Sign-in
 through Discord, Google, GitHub or Plex needs a passkey or an authenticator code; recovery
-codes work only after the password. A passkey must check its user by PIN, fingerprint or face,
-so a security key without a PIN is refused when it is added. The Authentik worker has no
-Kubernetes access, so a standalone outpost would need its own manifests.
+codes work only after the password. A passkey must check its user by PIN, fingerprint or face.
+A security key without a PIN needs one set first, which some browsers offer while it is added;
+otherwise it is refused. The Authentik worker has no Kubernetes access, so a standalone outpost
+would need its own manifests.
 
 The rules in
 [`22-permission-checks.yaml`](../kubernetes/apps/security/authentik/app/blueprints/22-permission-checks.yaml)
 act only while Authentik's preview flag "Custom permissions" is on (System > Settings > Flags).
-They then refuse token changes, device removal and edits to linked accounts through the API
-unless the session signed in less than 10 minutes ago, and hide recovery codes from it.
-Superusers are exempt. The flag is stored in the database, so a rebuild from an empty one needs
+Unless the session signed in less than 10 minutes ago, they then refuse creating or editing an
+API token, copying its key, removing a device and editing a linked account through the API. They
+always hide recovery codes from it. Deleting a token, and linking or disconnecting an outside
+account, stay possible. Superusers are exempt. The flag is stored in the database, so a rebuild from an empty one needs
 it switched on again.
 
 ## Databases

@@ -154,9 +154,8 @@ Defence in depth, roughly outermost-in:
   `kubectl -n security exec deploy/authentik-worker -c worker -- ak create_recovery_key 60 <username>`
   and open the printed path on `https://auth.materia.wtf`. The link signs that user in without
   any flow, works once and expires after 60 minutes, so treat it like a password. Enrol a new
-  passkey (not a security key without a PIN, which is refused) within 10 minutes of opening it,
-  because after that Authentik asks for the lost one
-  first (a second link starts the 10 minutes again). Then remove the lost one,
+  passkey (a security key needs a PIN) within 10 minutes of opening it, because after that
+  Authentik asks for the lost one first (a second link starts the 10 minutes again). Then remove the lost one,
   because sign-in asks for a passkey whenever one is registered. Practised on 2026-12-30,
   before the 10-minute limit.
 - **App boots on an empty volume after node disruption** (looks wiped, and
