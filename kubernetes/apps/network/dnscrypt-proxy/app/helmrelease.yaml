@@ -7,13 +7,6 @@ metadata:
   namespace: network
 spec:
   interval: 1h
-  # Stateless leaf service (no DB/schema/CRD/datapath state): safe to
-  # auto-rollback a failed upgrade. Opts into rollback because the global
-  # default is now fail-and-hold (flux/cluster/ks.yaml).
-  upgrade:
-    remediation:
-      retries: 3
-      remediateLastFailure: true
   chartRef:
     kind: OCIRepository
     name: dnscrypt-proxy
