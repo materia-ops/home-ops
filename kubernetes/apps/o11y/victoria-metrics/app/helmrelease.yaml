@@ -190,10 +190,6 @@ spec:
               and on(namespace,horizontalpodautoscaler,cluster) (kube_horizontalpodautoscaler_spec_max_replicas{job="kube-state-metrics",namespace=~".*"} > 1)
         NodeBondingDegraded:
           enabled: false
-        NodeMemoryHighUtilization:
-          spec:
-            expr: |-
-              100 - (node_memory_MemAvailable_bytes{job="node-exporter",instance!~"nas\\..*"} / node_memory_MemTotal_bytes{job="node-exporter",instance!~"nas\\..*"} * 100) > 90
         NodeSystemdServiceFailed:
           enabled: false
       sources:
