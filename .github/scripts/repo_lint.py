@@ -485,8 +485,9 @@ def named_paths(tree, rel):
 def check_unlisted_manifests(tree, base=None):
     """Flux skips a file that no kustomization lists, so an alert can be missing for months unseen.
 
-    Follows every path from the folder that the FluxInstance syncs. A component counts as used,
-    since some are only for opting into.
+    Follows every path from the folder that the FluxInstance syncs. Flux applies everything below
+    a folder that has no kustomization. A component counts as used, since some are only for
+    opting into.
     """
     kustomizations = {posixpath.dirname(rel): rel for rel in tree.parsed
                       if posixpath.basename(rel) in KUSTOMIZATION_FILES}
@@ -502,7 +503,6 @@ def check_unlisted_manifests(tree, base=None):
         elif path in kustomizations:
             pending.append(kustomizations[path])
         else:
-            # without a kustomization Flux applies everything below the folder
             pending.extend(f"{path}/{rel[len(path) + 1:].partition('/')[0]}"
                            for rel in tree.parsed if rel.startswith(f"{path}/"))
     for rel in tree.parsed:
