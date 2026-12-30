@@ -138,8 +138,8 @@ entries:
     model: authentik_flows.flowstagebinding
     identifiers:
       target: !Find [authentik_flows.flow, [slug, "materia-authentication"]]
-      # Hard requirement: a client without WebAuthn support cannot finish login. Acceptable
-      # for a small trusted user base; the password-recovery flow is the escape hatch.
+      # Hard requirement: a client without WebAuthn support cannot finish login. Recovery
+      # enrols a passkey too, so the way back in is `ak create_recovery_key`.
       stage:
         !Find [
           authentik_stages_authenticator_webauthn.authenticatorwebauthnstage,
