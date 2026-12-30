@@ -83,6 +83,16 @@ Defence in depth, roughly outermost-in:
   Pi-hole login.
   The Gatus `pihole-*-api-*guard` checks (ports 80 and 443, run from `o11y`) alert if
   an ordinary pod can connect.
+- **Management access from pods** — cluster-wide Cilium denies in
+  [`networkpolicy.yaml`](../kubernetes/apps/kube-system/cilium/app/networkpolicy.yaml) keep
+  pods away from the machines under the cluster: the admin pages of the router, PiKVM, NAS,
+  Proxmox host and Garage (`management-web`, and `management-gateway` for the two that a
+  gateway passes through untouched), SSH on those machines and the Pis (`management-ssh`),
+  the NAS management controller (`nas-ipmi`) and the Talos API (`talos-api`). A deny beats
+  any allow, so an app that needs one of these has to be exempted there; without that it
+  times out, and Hubble shows a `POLICY_DENY` drop. Not covered: host-network pods, the VPN
+  network that some pods join through their own interface, and the Proxmox login through
+  `envoy-internal`.
 - **Node-level** — hardware watchdog (5 min) reboots a hung node; the descheduler
   rebalances after disruptions. The scheduler's default topology spread only prefers
   separate nodes, so two replicas can still share one. CoreDNS, the gateways and
@@ -126,6 +136,11 @@ Defence in depth, roughly outermost-in:
   which live on a node's own disk. Authentik's has replicas on the other nodes; those of
   tracearr and Silo stay down until the node returns or they are restored, fenced or not.
   Neither command has been rehearsed.
+- **`PodSecurityRefused`** (an app or a job does not start, and there is no pod to look at) →
+  `kubectl get events -A --field-selector reason=FailedCreate` names the pod and the setting
+  that `baseline` refuses. Change that setting. If the pod really needs the host, take
+  `pod-security` out of the namespace's `kustomization.yaml` in a PR. A `kubectl debug` with
+  the default profile fires the alert too, and leaves no event.
 - **App boots on an empty volume after node disruption** (looks wiped, and
   `CephVolumeNotMounted` fires) → usually a
   stale ceph-csi staging path making kubelet skip NodeStage; data is intact. Scale to

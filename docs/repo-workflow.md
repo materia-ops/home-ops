@@ -200,6 +200,9 @@ kubectl -n <ns> logs deploy/<app> -f
 just kube debug-node <node>    # privileged shell on a node when it's host-level
 ```
 
+In a namespace with the `pod-security` component, `kubectl debug` on a pod needs
+`--profile=baseline` or `--profile=restricted`: the default profile is refused.
+
 If an upgrade failed or was interrupted after the app migrated its database, **roll
 forward**: `flux reconcile hr <app> -n <ns> --reset --force` — never roll back over a
 completed DB migration.
