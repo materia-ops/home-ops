@@ -40,17 +40,9 @@ spec:
                     cleanupOnFail: true
                     crds: CreateReplace
                   maxHistory: 2
-                  # NOTE: remediation is deliberately NOT set here. This global
-                  # patch overrides any per-HR value, so injecting a rollback
-                  # policy fleet-wide clobbered every app AND rolled failed
-                  # upgrades back — fatal for apps that migrate a DB schema
-                  # forward on boot (arr/seerr/emby/stash/authentik/*-db/victoria-*):
-                  # the old image then crash-loops on the new schema.
-                  # With remediation unset, Flux defaults to fail-and-hold
-                  # (retries 0, no rollback): a failed upgrade stops and alerts,
-                  # and you roll FORWARD. Apps where rollback is safe opt in
-                  # per-workload via spec.upgrade.remediation (see the stateless
-                  # leaf services that set it).
+                  # Set no upgrade.strategy or remediation here: this patch overrides every
+                  # release, and a rollback puts the old image on a schema the new one migrated.
+                  # A failed upgrade is retried every 5m instead (DefaultToRetryOnFailure).
               target:
                 group: helm.toolkit.fluxcd.io
                 kind: HelmRelease
