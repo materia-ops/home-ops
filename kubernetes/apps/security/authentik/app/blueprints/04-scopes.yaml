@@ -12,9 +12,9 @@ entries:
     attrs:
       expression: "return {}"
 
-  # Reduced proxy outpost scope: strips large attributes (avatars) from the JWT the
-  # embedded outpost forwards, ~18kB off every forward-auth header. All proxy providers
-  # use it in place of the default "authentik default OAuth Mapping: Proxy outpost".
+  # Reduced proxy outpost scope: empties large attributes (avatars) in the JWT the embedded
+  # outpost forwards, ~18kB off every forward-auth header. Authentik adds its own `ak_proxy`
+  # mapping back on every save and merges both, so a key left out here returns.
   - id: scope_proxy_outpost_reduced
     model: authentik_providers_oauth2.scopemapping
     identifiers:
@@ -26,9 +26,8 @@ entries:
         return {
             "ak_proxy": {
                 "user_attributes": {
-                    key: value
+                    key: "" if key in keys_to_exclude else value
                     for key, value in request.user.group_attributes(request).items()
-                    if key not in keys_to_exclude
                 },
                 "is_superuser": request.user.is_superuser,
             }
