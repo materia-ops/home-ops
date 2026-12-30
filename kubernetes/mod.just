@@ -83,6 +83,8 @@ unfence-node node:
     info="$(kubectl get node "{{ node }}" -o json)"
     fenced="$(jq -r '[.spec.taints[]? | select(.key == "node.kubernetes.io/out-of-service").value][0] // empty' <<< "$info")"
     [[ -n "$fenced" ]] || { just log error "The node is not fenced" node "{{ node }}"; exit 1; }
+    [[ "$fenced" =~ ^[0-9a-f-]{36}$ ]] \
+        || { just log error "Fenced by hand, so this cannot tell whether the node restarted. Check that, then remove the taint by hand" node "{{ node }}" value "$fenced"; exit 1; }
     ready="$(jq -r '.status.conditions[] | select(.type == "Ready").status' <<< "$info")"
     [[ "$ready" == True ]] || { just log error "The node is not back yet" node "{{ node }}" ready "$ready"; exit 1; }
     [[ "$fenced" != "$(jq -r .status.nodeInfo.bootID <<< "$info")" ]] \
