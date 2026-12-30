@@ -301,3 +301,25 @@ entries:
     attrs:
       order: 100
       policy_engine_mode: all # all([]) = True → always run when no policies
+
+  - id: flow_default_authentication
+    model: authentik_flows.flow
+    identifiers:
+      slug: default-authentication-flow
+
+  - id: policy_flow_closed
+    model: authentik_policies_expression.expressionpolicy
+    identifiers:
+      name: materia-flow-closed
+    attrs:
+      expression: return False
+
+  - id: policy_binding_default_authentication_closed
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf flow_default_authentication
+      policy: !KeyOf policy_flow_closed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: false

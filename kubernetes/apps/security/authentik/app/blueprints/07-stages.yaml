@@ -65,7 +65,6 @@ entries:
     attrs:
       backends:
         - authentik.core.auth.InbuiltBackend
-        - authentik.core.auth.TokenBackend
       failed_attempts_before_cancel: 5
       allow_show_password: true
 
