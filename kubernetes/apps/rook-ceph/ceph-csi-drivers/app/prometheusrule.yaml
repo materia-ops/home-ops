@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ceph-csi-drivers-rules
+spec:
+  groups:
+    - name: ceph-csi-drivers.rules
+      rules:
+        - alert: CephVolumeNotMounted
+          annotations:
+            summary: >-
+              {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} shows {{ $value | humanize1024 }}B on {{ $labels.node }}, far more than its volume holds.
+              Its app is probably running on an empty folder on the node's own disk. The data on the volume is safe: stop the app, do not set it up again.
+          expr: |-
+            max by (namespace, node, persistentvolumeclaim) (kubelet_volume_stats_capacity_bytes{job="kubelet"})
+              > on (namespace, persistentvolumeclaim) group_left ()
+            (1.5 * max by (namespace, persistentvolumeclaim) (kube_persistentvolumeclaim_resource_requests_storage_bytes))
+              and on (namespace, persistentvolumeclaim)
+            kube_persistentvolumeclaim_info{storageclass="ceph-block"}
+          for: 5m
+          labels:
+            severity: critical
