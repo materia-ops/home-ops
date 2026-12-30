@@ -216,6 +216,13 @@
       schedule: ["before 4am"],
     },
     {
+      description: "Claude Code for the review job: the stable release, once a week, and a person merges it, because the job runs on main's copy and so no PR check tries the new version",
+      matchPackageNames: ["@anthropic-ai/claude-code"],
+      followTag: "stable",
+      automerge: false,
+      schedule: ["before 6am on monday"],
+    },
+    {
       description: "Look the renovate-lint container image up as the runner's GitHub release: a GHCR tag carries no release timestamp, so the soak above would hold it forever",
       matchManagers: ["github-actions"],
       matchPackageNames: ["ghcr.io/renovatebot/renovate"],
@@ -476,6 +483,13 @@
       // minimumReleaseAge on the docker datasource would hold the pin forever.
       datasourceTemplate: "github-releases",
       depNameTemplate: "renovatebot/renovate",
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: [".github/workflows/claude-review.yaml"],
+      matchStrings: ["CLAUDE_CODE_VERSION: [\"'](?<currentValue>[0-9.]+)[\"']"],
+      datasourceTemplate: "npm",
+      depNameTemplate: "@anthropic-ai/claude-code",
     },
     {
       // The Talos version quoted in the runbooks' copy-paste rebuild commands.
