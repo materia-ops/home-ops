@@ -17,6 +17,41 @@ entries:
       order: 10
       policy_engine_mode: all # all([]) = True → always run when no policies
 
+  - id: policy_recovery_superuser
+    model: authentik_policies_expression.expressionpolicy
+    identifiers:
+      name: materia-recovery-superuser
+    attrs:
+      expression: |
+        user = request.context.get("pending_user")
+        return bool(user and user.pk and user.is_superuser)
+
+  - id: stage_recovery_superuser_deny
+    model: authentik_stages_deny.denystage
+    identifiers:
+      name: materia-recovery-superuser-deny
+    attrs:
+      deny_message: Self-service recovery is turned off for this account.
+
+  - id: binding_recovery_superuser_deny
+    model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, "materia-password-recovery"]]
+      stage: !KeyOf stage_recovery_superuser_deny
+    attrs:
+      order: 15
+      policy_engine_mode: all
+
+  - id: policy_binding_recovery_superuser_deny
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf binding_recovery_superuser_deny
+      policy: !KeyOf policy_recovery_superuser
+    attrs:
+      order: 0
+      negate: false
+      failure_result: true
+
   - id: binding_recovery_email
     model: authentik_flows.flowstagebinding
     identifiers:
