@@ -6,29 +6,21 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - docs/**
-      - README.md
-      - CONTRIBUTING.md
 
 permissions:
   contents: read
 
 jobs:
-  stale-links:
-    name: Docs Lint - Stale Links
+  names:
+    name: Docs Lint - Names and Links
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
 
-      # docs/cicd.md is excluded: its GHCR-migration section keeps
-      # github.com/Malpractis links as deliberate history.
-      - name: Reject stale github.com/Malpractis links
-        run: |
-          if git grep -n "github.com/Malpractis" -- docs README.md CONTRIBUTING.md ':!docs/cicd.md'; then
-            echo "Stale github.com/Malpractis links found (org moved to materia-ops)." >&2
-            exit 1
-          fi
+      - name: Compare the docs with the tree
+        run: python3 .github/scripts/docs_lint.py --base HEAD^1

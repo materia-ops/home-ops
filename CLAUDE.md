@@ -72,7 +72,9 @@ lands.
   preStop hooks (e.g. the game server's world save) must finish.
 - The `kopiur/backup` component OWNS the `${APP}` PVC. Never declare a
   second PVC for an app that opts into it. KOPIUR_CAPACITY sizes the PVC
-  and KOPIUR_CACHE_CAPACITY is deliberately independent of it.
+  and KOPIUR_CACHE_CAPACITY is deliberately independent of it. Flux never
+  deletes that PVC or a CNPG Cluster; the maintainer does
+  (`docs/repo-workflow.md`, Removing an app).
 - Resources annotated `kustomize.toolkit.fluxcd.io/substitute: disabled`
   skip `${VAR}` substitution — check before relying on variables in
   that app.
