@@ -1,0 +1,33 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: restore-drill-mysql
+spec:
+  groups:
+    - name: restore-drill-mysql.rules
+      rules:
+        - alert: RestoreDrillLeftover
+          expr: |-
+            time() - kube_persistentvolumeclaim_created{namespace="restore-drill"} > 10800
+          annotations:
+            summary: >-
+              {{ $labels.persistentvolumeclaim }} is more than 3h old: a restore drill did not clean up after itself
+          for: 15m
+          labels:
+            severity: warning
+        - alert: RestoreDrillStale
+          expr: |-
+            time() - kube_cronjob_status_last_successful_time{namespace="restore-drill", cronjob="restore-drill-mysql"} > 691200
+              or kube_cronjob_status_last_schedule_time{namespace="restore-drill", cronjob="restore-drill-mysql"} > kube_cronjob_status_last_successful_time{namespace="restore-drill", cronjob="restore-drill-mysql"}
+              or (time() - kube_cronjob_created{namespace="restore-drill", cronjob="restore-drill-mysql"} > 691200
+                unless on(namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="restore-drill", cronjob="restore-drill-mysql"})
+              or absent(kube_cronjob_created{namespace="restore-drill", cronjob="restore-drill-mysql"})
+              or kube_cronjob_spec_suspend{namespace="restore-drill", cronjob="restore-drill-mysql"} == 1
+          annotations:
+            summary: >-
+              The last realm database restore drill failed, none has succeeded in 8 days, or the CronJob is suspended or gone
+          for: 1h
+          labels:
+            severity: warning

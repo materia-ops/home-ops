@@ -128,7 +128,7 @@
       ignoreTests: true,
     },
     {
-      description: "Auto-merge trusted OCI digests once their checks are green. Renovate merges the PR itself on a later run: main requires no status checks, so GitHub auto-merge (platformAutomerge, on in the org preset) can merge it before any check has run",
+      description: "Auto-merge trusted OCI digests once their checks are green. Renovate merges the PR itself on a later run: main requires only some of the checks, so GitHub auto-merge (platformAutomerge, on in the org preset) would not wait for the others",
       matchDatasources: ["docker"],
       matchUpdateTypes: ["digest"],
       matchPackageNames: ["/home-operations/"],
@@ -138,7 +138,7 @@
       platformAutomerge: false,
     },
     {
-      description: "Auto-merge raidscope image at once, without waiting for its checks (own semver releases via release-please)",
+      description: "Auto-merge raidscope image once the checks that main requires are green, without waiting for the others (own semver releases via release-please)",
       matchDatasources: ["docker"],
       matchUpdateTypes: ["digest", "minor", "patch"],
       matchPackageNames: ["/raidscope/"],
@@ -147,7 +147,7 @@
       ignoreTests: true,
     },
     {
-      description: "Auto-merge wow-panel image at once, without waiting for its checks (own semver releases via release-please)",
+      description: "Auto-merge wow-panel image once the checks that main requires are green, without waiting for the others (own semver releases via release-please)",
       matchDatasources: ["docker"],
       matchUpdateTypes: ["digest", "minor", "patch"],
       matchPackageNames: ["/wow-panel/"],
