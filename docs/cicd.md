@@ -764,8 +764,9 @@ offline. Re-record a fixture with the command in the test module's docstring aft
 deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH tree in
 a temp directory, the api-version-drift tests a small index and manifest tree, the
 pin-drift tests a small repo tree with stubbed releases, the repo-lint tests a small
-manifest tree and git repo, the rook-chart-check tests small chart archives and a git
-repo, the changed-files tests a git repo in which files are edited, deleted and moved, the
+manifest tree and git repo, the docs-lint tests a small tree in memory and a git repo, the
+rook-chart-check tests small chart archives and a git repo, the changed-files tests a git
+repo in which files are edited, deleted and moved, the
 success-gate tests the `success` job of each workflow that has one, and
 the pre-push scan tests a git repo with a one-rule shared workflow. A last
 step runs that hook with the real pinned rules, so a pin bump that would break it fails
@@ -818,12 +819,40 @@ On PRs that touch `.renovaterc.json5` (or the workflow itself), runs
 executes. The two pins move together in the grouped runner-pin PR, so a new runner
 version validates the config before it merges.
 
-### `docs-lint.yaml` — stale links in the docs
+### `docs-lint.yaml` — names in the docs that do not exist
 
-On PRs that touch `docs/**`, `README.md` or `CONTRIBUTING.md`, rejects
-`github.com/Malpractis` links (the org moved to `materia-ops`). This file is exempt: its
-[GHCR migration](#ghcr-namespace-migration-malpractis--materia-ops) section keeps them
-as history.
+On every PR to `main`, runs [`.github/scripts/docs_lint.py`](../.github/scripts/docs_lint.py)
+over every tracked Markdown file, `CLAUDE.md` and the app READMEs included. It compares
+names with the tree; whether a sentence is true is for a reader. It reports:
+
+- a relative link to a file or a heading that does not exist;
+- a repository path in backticks that does not exist;
+- a `just` command whose recipe does not exist, or that passes a parameter as `name=value`,
+  which just takes as a plain word;
+- a name written like a CI job (`Repo Lint - Success`) that no job has;
+- an alert or a Kubernetes kind in backticks that no other file mentions;
+- an item missing from one of four lists: the workflow sections above, the components table
+  and the Ansible row in [repo-structure.md](./repo-structure.md), and the CRD releases in
+  [bootstrap.md](./bootstrap.md);
+- a `github.com/Malpractis` link (the org moved to `materia-ops`). This file is exempt: its
+  [GHCR migration](#ghcr-namespace-migration-malpractis--materia-ops) section keeps them as
+  history.
+
+It fails only on what the PR itself breaks. A finding that `main` has too is a warning, so
+old drift does not hold a Renovate automerge. Its one job, `Docs Lint - Names and Links`, is
+never skipped, so it reports on every PR. Nothing requires it.
+
+A name that is meant to be missing gets an entry in `.github/scripts/docs-lint-allow.yaml`,
+and an entry that matches nothing any more is a finding too:
+
+```yaml
+allow:
+    - name: .review-evidence/
+      reason: the Claude Review job creates it at run time
+```
+
+Run it locally with `python3 .github/scripts/docs_lint.py` from the repo root. Without
+`--base` it lists every finding, old ones included.
 
 ## konflate — PR gating and Flux visibility
 
