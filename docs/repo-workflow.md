@@ -100,9 +100,9 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
 2. Add the app to the namespace `kustomization.yaml` (alphabetical slot), or to the
    group's `kustomization.yaml` when it joins one (e.g. `media/arr-apps/`). A new
    namespace gets its own directory and `kustomization.yaml` (copy a neighbour):
-   `namespace:`, the `namespace` and `alerts` components, `kopiur/secret` if any app in
-   it is backed up, and the `resource.kubernetes.io/admin-access` label patch if one
-   uses `gpu`.
+   `namespace:`, the `namespace` and `alerts` components, `pod-security` after `namespace`
+   unless its pods need something that it refuses, `kopiur/secret` if any app in it is
+   backed up, and the `resource.kubernetes.io/admin-access` label patch if one uses `gpu`.
 3. Opt into components in `ks.yaml`: `kopiur/backup` if it has state (`KOPIUR_CAPACITY`
    defaults to 5Gi and `KOPIUR_NODE` to `matalos-c1`; `KOPIUR_SCHEDULE` defaults to
    `H * * * *`, which kopiur staggers on its own), `authentik-forward-auth` if it needs
@@ -190,7 +190,8 @@ just talos upgrade-k8s <version>      # Kubernetes version bump
 ```
 
 Version bumps also arrive as Renovate PRs and are orchestrated in-cluster by tuppr.
-Some machine-config changes only take effect with an upgrade, not just an apply.
+Some machine-config changes only take effect with an upgrade, not just an apply. After a
+Kubernetes minor, raise `enforce-version` in the `pod-security` component.
 
 ### Infrastructure (Ansible) changes
 
