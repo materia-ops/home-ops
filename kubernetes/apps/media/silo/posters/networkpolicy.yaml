@@ -10,7 +10,13 @@ spec:
       app.kubernetes.io/controller: silo-posters
       app.kubernetes.io/name: silo-posters
   ingress:
-    - {}
+    - fromEntities:
+        - cluster
+      toPorts:
+        - ports:
+            - port: "32768"
+              endPort: 60999
+              protocol: ANY
   egress:
     - toEndpoints:
         - matchLabels:
