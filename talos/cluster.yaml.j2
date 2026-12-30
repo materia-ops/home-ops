@@ -87,6 +87,11 @@ device: /dev/watchdog0
 timeout: 5m
 ---
 apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: talos-logs-relay
+url: tcp://127.0.0.1:6050/
+---
+apiVersion: v1alpha1
 kind: KernelModuleConfig
 name: nvme_tcp
 ---
