@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cilium-rules
+spec:
+  groups:
+    - name: cilium-bgp.rules
+      rules:
+        - alert: CiliumBgpAllRoutesLost
+          expr: |-
+            absent(cilium_bgp_control_plane_advertised_routes > 0)
+          for: 10m
+          annotations:
+            summary: >-
+              No node announces a LoadBalancer address to the router over BGP, so nothing behind one
+              can be reached from the LAN, although the pods still run. Check the BGP config on the
+              router first, then the Cilium agents
+          labels:
+            severity: critical
+
+        - alert: CiliumBgpSessionDown
+          expr: |-
+            (
+              cilium_bgp_control_plane_session_state == 0
+              or
+              (up{job="cilium-agent"} == 1 unless on(node) cilium_bgp_control_plane_session_state)
+            )
+            and on()
+            cilium_bgp_control_plane_advertised_routes > 0
+          for: 10m
+          annotations:
+            summary: >-
+              {{ $labels.node }} has no BGP session with the router, so LoadBalancer traffic only
+              enters through the other nodes. Check that neighbour on the router, then the Cilium
+              agent log on the node
+          labels:
+            severity: warning

@@ -140,7 +140,10 @@ spec:
       volumes:
         - name: geoip
           emptyDir: {}
+    serviceAccount:
+      create: false
     worker:
+      automountServiceAccountToken: false
       # One pod (chart default, no HPA; maxSurge 0 so rollouts never overlap), one thread: parallel
       # blueprint applies deadlock rebuilding the embedded outpost's permissions and can strand a
       # blueprint in `error`. Fixed in 2026.11.0 (goauthentik/authentik#26928); unpin after a staged test.
@@ -161,6 +164,7 @@ spec:
           memory: 256Mi
         limits:
           memory: 1Gi
+      serviceAccountName: default
       volumeMounts:
         - name: oidc-signing
           mountPath: /oidc-signing
