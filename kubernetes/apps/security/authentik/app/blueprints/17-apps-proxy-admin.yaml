@@ -228,7 +228,7 @@ entries:
       name: Proxmox gateway
       provider: !KeyOf provider_pve_0
       group: infra
-      meta_launch_url: blank://blank
+      meta_hide: true
       meta_description: Login in front of the Proxmox page
       meta_icon: application-icons/png/proxmox.png
       open_in_new_tab: true
