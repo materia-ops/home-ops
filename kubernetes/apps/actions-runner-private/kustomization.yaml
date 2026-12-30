@@ -6,6 +6,7 @@ namespace: actions-runner-private
 
 components:
   - ../../components/namespace
+  - ../../components/pod-security
 
 resources:
   - ../../components/alerts/alertmanager

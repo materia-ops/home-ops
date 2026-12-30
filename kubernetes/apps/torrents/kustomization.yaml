@@ -8,14 +8,17 @@ components:
   - ../../components/alerts
   - ../../components/kopiur/secret
   - ../../components/namespace
+  - ../../components/pod-security
 
 patches:
   - target:
       kind: Namespace
     patch: |
-      - op: add
-        path: /metadata/labels
-        value:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: _
+        labels:
           resource.kubernetes.io/admin-access: "true"
 
 resources:
