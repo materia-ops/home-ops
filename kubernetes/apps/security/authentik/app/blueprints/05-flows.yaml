@@ -25,7 +25,7 @@ entries:
       name: materia-enrollment-invitation
       title: "Welcome to Materia"
       designation: enrollment
-      authentication: none
+      authentication: require_unauthenticated
       policy_engine_mode: all
 
   - id: flow_invalidation
