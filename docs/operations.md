@@ -88,15 +88,17 @@ Defence in depth, roughly outermost-in:
   [`networkpolicy.yaml`](../kubernetes/apps/kube-system/cilium/app/networkpolicy.yaml) keep
   pods away from the machines under the cluster: the admin pages of the router, PiKVM, NAS,
   Proxmox host and Garage (`management-web`, and `management-gateway` for the two that a
-  gateway passes through untouched), SSH on those machines and the Pis (`management-ssh`),
+  gateway passes through untouched), SSH on those machines, the Pis, the switches and the
+  access points (`management-ssh`),
   the NAS management controller (`nas-ipmi`) and the Talos API (`talos-api`). A deny beats
   any allow, so an app that needs one of these has to be exempted there; without that it
-  times out, and Hubble shows a `POLICY_DENY` drop. Eight Gatus checks, from
+  times out, and Hubble shows a `POLICY_DENY` drop. Nine Gatus checks, from
   `garage-admin-guard` to `talos-api-guard` in the app's `config.yaml`, alert if an ordinary
-  pod can connect to a sample of these addresses: SSH is tested on the PiKVM only and the
-  Talos API on one node. Nothing watches `management-gateway`, because Gatus is exempt from
-  it. Not covered by the denies: host-network pods, the VPN network that some pods join
-  through their own interface, and the Proxmox login through `envoy-internal`.
+  pod can connect to a sample of these addresses: SSH is tested on the PiKVM and one switch,
+  and the Talos API on one node. Nothing watches `management-gateway`, because Gatus is exempt
+  from it. Not covered by the denies: host-network pods and the VPN network that some pods join
+  through their own interface. The Proxmox page stays reachable through `envoy-internal`,
+  behind an Authentik sign-in.
 - **Node-level** — hardware watchdog (5 min) reboots a hung node; the descheduler
   rebalances after disruptions. The scheduler's default topology spread only prefers
   separate nodes, so two replicas can still share one. CoreDNS, the gateways and

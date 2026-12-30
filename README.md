@@ -59,8 +59,8 @@ If it runs at home, it's defined here — Git is the cluster.
 
 Each node carries a dedicated Micron 7450 960 GB NVMe for Ceph and a Corsair MP600
 Mini 1 TB for local hostpath storage. Networking is UniFi end-to-end: UDM Pro
-(Aussie Broadband WAN) → USW Aggregation (10 GbE core) → USW Pro Max 24 PoE, with LACP
-bonds to the nodes and NAS, and U7 Pro Max / U6 Mesh for Wi-Fi. The UDM Pro peers with
+(Aussie Broadband WAN) → USW Aggregation (10 GbE core) → USW Pro Max 24 PoE → USW Flex 2.5G 8 PoE
+(lounge), with LACP bonds to the nodes and NAS, and U7 Pro Max / U6 Mesh for Wi-Fi. The UDM Pro peers with
 Cilium over BGP to route LoadBalancer VIPs.
 
 ## 🧱 Stack
