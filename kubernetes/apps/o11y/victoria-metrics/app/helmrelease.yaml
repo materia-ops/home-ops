@@ -9,6 +9,24 @@ spec:
     kind: OCIRepository
     name: victoria-metrics
   interval: 1h
+  postRenderers:
+    - kustomize:
+        patches:
+          - patch: |
+              apiVersion: operator.victoriametrics.com/v1beta1
+              kind: VMAlertmanager
+              metadata:
+                name: any
+              spec:
+                configRawYaml: |
+                  global:
+                    resolve_timeout: 15m
+                  receivers:
+                    - name: blackhole
+                  route:
+                    receiver: blackhole
+            target:
+              kind: VMAlertmanager
   values:
     fullnameOverride: victoria-metrics
     global:
