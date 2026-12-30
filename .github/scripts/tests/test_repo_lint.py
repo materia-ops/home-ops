@@ -547,6 +547,66 @@ class ResetBotLevelTest(LintCase):
         self.assertClean(rl.check_reset_bot_level)
 
 
+class BootstrapValuesFromTest(LintCase):
+    SECRET = "{kind: Secret, name: web, valuesKey: id, targetPath: web.config.clientID}"
+
+    def setUp(self):
+        super().setUp()
+        self.helmfile()
+
+    def helmfile(self, extra=""):
+        self.write(rl.BOOTSTRAP_APPS,
+                   "bases:\n  - defaults.yaml\nreleases:\n  - name: operator\n    namespace: flux-system\n"
+                   "    hooks:\n      - args:\n          - --namespace={{ .Release.Namespace }}\n" + extra)
+
+    def release(self, *sources, name="operator"):
+        self.write(f"kubernetes/apps/flux-system/{name}/app/helmrelease.yaml",
+                   f"kind: HelmRelease\nspec: {{valuesFrom: [{', '.join(sources)}], values: {{web: {{}}}}}}\n")
+
+    def test_a_value_the_bootstrap_cannot_see_fails(self):
+        self.release(self.SECRET)
+        self.assertFinds(rl.check_bootstrap_values_from, "operator/app/helmrelease.yaml", "web.config.clientID")
+
+    def test_an_override_of_another_value_fails(self):
+        self.helmfile("    values:\n      - serviceMonitor: {create: false}\n")
+        self.release(self.SECRET)
+        self.assertFinds(rl.check_bootstrap_values_from, "web.config.clientID")
+
+    def test_a_whole_values_file_fails(self):
+        self.helmfile("    values:\n      - web: {enabled: false}\n")
+        self.release("{kind: ConfigMap, name: values}")
+        self.assertFinds(rl.check_bootstrap_values_from, "the top level")
+
+    def test_a_missing_helmrelease_fails(self):
+        self.release(name="moved")
+        self.assertFinds(rl.check_bootstrap_values_from, "does not exist")
+
+    def test_a_helmfile_without_releases_fails(self):
+        self.release()
+        self.write(rl.BOOTSTRAP_APPS, "bases: [defaults.yaml]\n")
+        self.assertFinds(rl.check_bootstrap_values_from, "update this check")
+
+    def test_an_override_under_the_same_key_passes(self):
+        self.release(self.SECRET)
+        for override in ("    values:\n      - web: {enabled: false}\n",
+                         "    values:\n      - extra.yaml\n      - web: {enabled: false}\n",
+                         "    set:\n      - {name: web.enabled, value: false}\n"):
+            with self.subTest(override):
+                self.helmfile(override)
+                self.assertClean(rl.check_bootstrap_values_from)
+
+    def test_plain_values_and_other_releases_pass(self):
+        self.release()
+        self.release(self.SECRET, name="not-in-the-bootstrap")
+        self.assertClean(rl.check_bootstrap_values_from)
+
+    def test_a_missing_helmfile_is_a_problem(self):
+        self.release()
+        (self.root / rl.BOOTSTRAP_APPS).unlink()
+        with self.assertRaises(rl.Problem):
+            list(rl.check_bootstrap_values_from(rl.Tree(self.root)))
+
+
 class TalosKeysTest(LintCase):
     def git(self, *args):
         env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}

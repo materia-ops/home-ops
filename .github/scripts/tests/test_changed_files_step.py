@@ -18,6 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 WATCHED = {
     "repo-lint.yaml": (
         "kubernetes/apps/media/app/ks.yaml",
+        "bootstrap/helmfile/apps.yaml",
         "talos/machineconfig.yaml.j2",
         ".github/scripts/repo_lint.py",
         ".github/workflows/repo-lint.yaml",

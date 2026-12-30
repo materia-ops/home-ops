@@ -2,8 +2,9 @@
 """Fail on manifest mistakes that already caused an incident here.
 
 Every check_* function holds one assertion. Its docstring says what the mistake
-breaks. All but the last read kubernetes/; check_talos_encryption_keys compares
-talos/ with the version on the base branch.
+breaks. They read kubernetes/, except that check_bootstrap_values_from also reads
+the bootstrap helmfile, and check_talos_encryption_keys compares talos/ with the
+version on the base branch.
 
 The checks read source YAML, not rendered output: they see neither chart
 defaults nor values that Flux substitutes or loads with valuesFrom.
@@ -31,6 +32,7 @@ except ImportError:  # pragma: no cover - PyYAML ships on ubuntu-latest
 FORWARD_AUTH = "components/authentik-forward-auth"
 AUTHENTIK_SERVICE = "authentik-server"
 AUTHENTIK_NAMESPACE = "security"
+BOOTSTRAP_APPS = "bootstrap/helmfile/apps.yaml"
 LOGIN_STAGE_MODEL = "authentik_stages_user_login.userloginstage"
 GRANT_FROM_MAX = 16
 GRANT_KINDS = (
@@ -453,6 +455,39 @@ def check_reset_bot_level(tree, base=None):
             yield f"{rel}:{number}", message
 
 
+def value_key(path):
+    """The top-level Helm value that a targetPath or a --set name is under."""
+    return re.split(r"[.\[]", str(path or ""))[0]
+
+
+def check_bootstrap_values_from(tree, base=None):
+    """The bootstrap helmfile reads only spec.values, so a chart that needs more never starts there.
+
+    An entry passes when its release in the helmfile overrides a value under the same top-level
+    key, as flux-operator does by turning its web UI off.
+    """
+    try:
+        helmfile = yaml.load((tree.root / BOOTSTRAP_APPS).read_text(encoding="utf-8"), Loader=TolerantLoader)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        raise Problem(f"reading {BOOTSTRAP_APPS}: {exc}") from exc
+    releases = [mapping(release) for release in items(mapping(helmfile).get("releases"))]
+    if not releases:
+        yield BOOTSTRAP_APPS, "no releases found; update this check if they moved"
+    for release in releases:
+        name = release.get("name")
+        rel = f"kubernetes/apps/{release.get('namespace')}/{name}/app/helmrelease.yaml"
+        if rel not in tree.parsed:
+            yield BOOTSTRAP_APPS, f"release {name} takes its values from {rel}, which does not exist"
+        overridden = {value_key(mapping(entry).get("name")) for entry in items(release.get("set"))}
+        overridden.update(key for values in items(release.get("values")) for key in mapping(values))
+        for doc in tree.parsed.get(rel, []):
+            for source in map(mapping, items(dig(doc, "spec", "valuesFrom"))):
+                target = source.get("targetPath")
+                if value_key(target) not in overridden:
+                    yield rel, (f"the bootstrap installs {name} without the value that valuesFrom puts at "
+                                f"{target or 'the top level'}; make the chart start without it in {BOOTSTRAP_APPS}")
+
+
 def jinja_token(match):
     """A YAML-safe word that differs whenever the template expression does."""
     return "x" + "".join(match.group(1).split()).encode().hex()
@@ -538,6 +573,7 @@ CHECKS = (
     check_forbid_deadline,
     check_qbittorrent_access,
     check_reset_bot_level,
+    check_bootstrap_values_from,
     check_talos_encryption_keys,
 )
 

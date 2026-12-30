@@ -57,7 +57,8 @@ branch → commit (conventional) → PR → checks → merge → Flux deploys
    Flux Kustomization's name). It must render clean. `kustomize build` is only a rough
    fallback, because it cannot resolve Flux substitutions. The recipe is private, so
    `just kube` does not list it. For `talos/` the check is `just talos validate`.
-   `python3 .github/scripts/repo_lint.py`, run from the repo root, must be clean for both.
+   `python3 .github/scripts/repo_lint.py`, run from the repo root, must be clean for both,
+   and for a change to `bootstrap/helmfile/apps.yaml`.
 2. **Open the PR.** Watch for:
     - **konflate** comments the rendered Flux diff — _read it_; it's the ground truth of
       what will change in the cluster, including effects of shared components you may

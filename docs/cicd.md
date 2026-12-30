@@ -669,8 +669,9 @@ from the repo root.
 
 ### `repo-lint.yaml` — mistakes that already caused an incident
 
-Starts on every PR to `main`. When the PR changes `kubernetes/**`, `talos/**`, the script or
-the workflow, including by deleting a file or moving it out, it runs
+Starts on every PR to `main`. When the PR changes `kubernetes/**`, `talos/**`,
+`bootstrap/helmfile/apps.yaml`, the script or the workflow, including by deleting a file or
+moving it out, it runs
 [`.github/scripts/repo_lint.py`](../.github/scripts/repo_lint.py) over the whole tree; on
 any other PR the lint job is skipped. The last job, `Repo Lint - Success`, reports on every
 PR, so it is the check to require: it passes when the lint passed or was skipped, and fails
@@ -693,6 +694,8 @@ breaks. It fails the PR when:
   policy unset, without `activeDeadlineSeconds`;
 - anything but qui and the node can reach qBittorrent, or a route points at it;
 - Playerbots `ResetBotLevel` is on;
+- a release in the bootstrap helmfile has a HelmRelease that takes a value from `valuesFrom`,
+  which the bootstrap does not read, and overrides nothing under the same top-level key;
 - one change both adds and removes Talos encryption key names, drops the key that is
   listed first on `main`, points a name at another secret, or lists the plaintext
   `identity` provider first. Rotate a key over separate PRs: add the new key, rewrite
