@@ -30,7 +30,7 @@ Everything runs from a workstation checkout of this repo:
   1Password CLI (`op`) is not installed by mise either; the `nodes` and `base` stages of
   Stage 2 need it. `rclone` is needed only for copying the Postgres archive back from B2.
 - **Talos API identity:** a `talosconfig`, needed to reach the nodes at all. It lives
-  only in 1Password (`talosconfig-matalos`, `kubernetes` vault) and is loaded
+  only in 1Password (`talosconfig-matalos`, `cluster-root` vault) and is loaded
   just-in-time into `TALOSCONFIG` (tmpfs/temp file) — mise deliberately does not set it.
 - **Kubernetes API identity:** the kubeconfig is likewise obtained through 1Password
   for day-to-day access, and mise does not set `KUBECONFIG` either: `kubectl` uses
@@ -38,12 +38,12 @@ Everything runs from a workstation checkout of this repo:
   a gitignored repo-root `kubeconfig` and exports `KUBECONFIG` at it for its own
   stages, so the rebuild neither depends on an existing kubeconfig nor uses the old
   cluster's. That file is a plaintext admin credential: once the rebuild is done,
-  store it in 1Password and delete the file (the last stage logs a reminder).
-- **1Password:** an authenticated `op` session (or service account) that can read the
-  `kubernetes` vault — the Talos secrets bundle and every `ref+op://` reference are read
-  through it. Three seed Secrets (two for 1Password Connect, one holding the Cloudflare
-  tunnel ID) and the Talos machine configs are the only places a workstation hands
-  secrets to the cluster; everything else is an `ExternalSecret`.
+  store it in the `cluster-root` vault and delete the file (the last stage logs a reminder).
+- **1Password:** an authenticated `op` session through the desktop app that can read two
+  vaults: `cluster-root` for the Talos secrets bundle, and `kubernetes` for every
+  `ref+op://` reference. Three seed Secrets (two for 1Password Connect, one holding the
+  Cloudflare tunnel ID) and the Talos machine configs are the only places a workstation
+  hands secrets to the cluster; everything else is an `ExternalSecret`.
 - **NAS reachable:** the restore sources are on it: the Kopia repository for app volumes
   and the Garage buckets for Postgres.
 - **Postgres starts from its archive:** before Stage 2, merge a PR that adds

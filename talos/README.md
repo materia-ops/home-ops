@@ -31,11 +31,12 @@ define) before `talosctl` merges them. Later patches strategically merge into ea
 deep-merge, documents with the same kind/name deep-merge, new documents are appended.
 
 Secrets come from one place: the Talos secrets bundle, the YAML that `talosctl gen secrets`
-writes, kept as the 1Password Document `talos-secrets` in the `kubernetes` vault. `render-config`
-reads it once and passes it to the cluster and role layers as template data, so a template names
-a value by its path in the bundle (`{{ certs.k8s.crt }}`). The bundle holds certificates and keys
-base64-encoded. The legacy `v1alpha1` fields take that form as it is; the CA and service-account
-documents take PEM, so their values carry a `!!binary` tag and `talosctl` decodes them.
+writes, kept as the 1Password Document `talos-secrets` in the `cluster-root` vault, which nothing
+in the cluster and no service account may read. `render-config` reads it once and passes it to the
+cluster and role layers as template data, so a template names a value by its path in the bundle
+(`{{ certs.k8s.crt }}`). The bundle holds certificates and keys base64-encoded. The legacy
+`v1alpha1` fields take that form as it is; the CA and service-account documents take PEM, so
+their values carry a `!!binary` tag and `talosctl` decodes them.
 
 Build the bundle from a running control plane node, never from an older `talosctl gen secrets`
 file. Its `secrets.secretboxencryptionsecret` must be the current `key3` key, which only the live
@@ -45,14 +46,14 @@ The same command rebuilds it after a CA rotation:
 ```sh
 secrets="$(talosctl -n <node> get machineconfig v1alpha1 -o jsonpath='{.spec}' |
     talosctl gen secrets --from-controlplane-config /dev/stdin -o -)" &&
-    printf '%s\n' "${secrets}" | op document edit talos-secrets - --vault kubernetes
+    printf '%s\n' "${secrets}" | op document edit talos-secrets - --vault cluster-root
 ```
 
 The `&&` matters: a failed read must not overwrite the bundle.
 
 The first time there is no Document to edit: end the pipe with
 `op document create - --title talos-secrets --file-name secrets.yaml`, then move the Document into
-the `kubernetes` vault. A new cluster has no node to read from: pipe `talosctl gen secrets -o -`
+the `cluster-root` vault. A new cluster has no node to read from: pipe `talosctl gen secrets -o -`
 straight into that `op document create`.
 
 Two conventions keep the layers honest:

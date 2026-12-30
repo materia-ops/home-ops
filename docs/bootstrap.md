@@ -33,11 +33,11 @@ flowchart LR
 
 - **Toolchain:** `mise trust && mise install` (talosctl, kubectl, helmfile, kustomize,
   minijinja, vals, gum, just — all pinned in [`.mise/config.toml`](../.mise/config.toml)).
-- **1Password:** an authenticated `op` session (or service account) that can read the
-  `kubernetes` vault — the Talos secrets bundle and every `ref+op://` reference are read
-  through it.
+- **1Password:** an authenticated `op` session through the desktop app that can read two
+  vaults: `cluster-root` for the Talos secrets bundle, and `kubernetes` for every
+  `ref+op://` reference.
 - **Talos API identity:** a `talosconfig` exported in `TALOSCONFIG` (1Password item
-  `talosconfig-matalos`, `kubernetes` vault; mise does not set it).
+  `talosconfig-matalos`, `cluster-root` vault; mise does not set it).
   `just bootstrap cluster` takes its node list and first endpoint from it. Each node
   entry must be a node file name (`matalos-c1` …) that resolves from the workstation,
   because it is passed to `just talos apply-node`.

@@ -114,4 +114,4 @@ schematic-id node iso="false":
 
 [private]
 secrets:
-    op document get talos-secrets --vault kubernetes
+    op document get talos-secrets --vault cluster-root
