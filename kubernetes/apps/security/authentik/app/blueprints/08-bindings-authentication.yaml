@@ -171,6 +171,28 @@ entries:
       policy_engine_mode: all # all([]) = True → always run when no policies
 
   # --- materia-source-authentication ---
+  - id: flow_source_authentication
+    model: authentik_flows.flow
+    identifiers:
+      slug: materia-source-authentication
+
+  - id: policy_source_sign_in_only
+    model: authentik_policies_expression.expressionpolicy
+    identifiers:
+      name: materia-source-sign-in-only
+    attrs:
+      expression: return ak_is_sso_flow
+
+  - id: policy_binding_source_auth_sign_in_only
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf flow_source_authentication
+      policy: !KeyOf policy_source_sign_in_only
+    attrs:
+      order: 0
+      negate: false
+      failure_result: false
+
   - id: binding_source_auth_deny
     model: authentik_flows.flowstagebinding
     identifiers:
@@ -246,7 +268,6 @@ entries:
       name: materia-source-mfa-validation
     attrs:
       device_classes:
-        - static
         - totp
         - webauthn
       not_configured_action: deny
