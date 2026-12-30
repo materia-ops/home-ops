@@ -98,7 +98,14 @@ entries:
       name: materia-authenticator-webauthn-setup
     attrs:
       resident_key_requirement: preferred
-      user_verification: preferred
+      user_verification: required
+
+  - id: stage_default_webauthn_setup
+    model: authentik_stages_authenticator_webauthn.authenticatorwebauthnstage
+    identifiers:
+      name: default-authenticator-webauthn-setup
+    attrs:
+      user_verification: required
 
   # ── MFA — Static backup codes ─────────────────────────────────────────────────
   - id: stage_static_setup
