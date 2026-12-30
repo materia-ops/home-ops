@@ -25,6 +25,18 @@ spec:
               memory: 256Mi
             limits:
               memory: 2Gi
+        pod:
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/component: proxy
+                  app.kubernetes.io/name: envoy
+              matchLabelKeys:
+                - gateway.envoyproxy.io/owning-gateway-name
+                - pod-template-hash
       envoyService:
         allocateLoadBalancerNodePorts: false
         externalTrafficPolicy: Local
