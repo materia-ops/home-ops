@@ -40,8 +40,8 @@ spec:
     substitute:
       APP: *app
       KOPIUR_CAPACITY: 20Gi
-      # after each dump (03:00 nightly, Sun 04:00 world) has finished
-      KOPIUR_SCHEDULE: "30 3,4 * * *"
+      # after the 03:00 nightly dump and before the NAS syncs to B2 at 04:00
+      KOPIUR_SCHEDULE: "30 3 * * *"
   prune: true
   sourceRef:
     kind: GitRepository

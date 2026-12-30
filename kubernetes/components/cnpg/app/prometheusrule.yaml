@@ -37,7 +37,7 @@ spec:
           annotations:
             summary: >-
               postgres-${APP}-pooler has no available pod, so ${APP} cannot reach its database
-          for: 5m
+          for: 10m
           labels:
             severity: critical
         - alert: CNPGPrimaryDown
