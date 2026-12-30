@@ -56,7 +56,7 @@ fence-node node:
 [script]
 node-shell node:
     kubectl debug node/{{ node }} -n kube-system -it --image="mirror.gcr.io/alpine:latest" --profile sysadmin
-    kubectl delete pod -n kube-system -l app.kubernetes.io/managed-by=kubectl-debug
+    kubectl delete pod -n kube-system -l app.kubernetes.io/managed-by=kubectl-debug --field-selector spec.nodeName={{ node }} --ignore-not-found
 
 [doc('Force Flux to reconcile')]
 reconcile:
