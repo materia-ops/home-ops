@@ -506,8 +506,8 @@ tree, so CLAUDE.md, `.claude/` settings and the evidence script are never the PR
 PR head is checked out under `_pr/` as data for the model to read. A same-repo guard
 keeps forks out. The prompt treats PR bodies and changelogs as untrusted data.
 Residual risk: a prompt injection in a PR could leak a Claude login. The API key draws on
-prepaid credits with auto-reload off, so a leaked key can cost no more than the credits
-that are left.
+prepaid credits with auto-reload off, so a leaked key can spend only the credits on the
+account until it is revoked.
 
 Before the model runs, an **upgrade-evidence** step collects the release notes
 deterministically instead of leaving the research to the model.
