@@ -138,8 +138,8 @@ entries:
     model: authentik_flows.flowstagebinding
     identifiers:
       target: !Find [authentik_flows.flow, [slug, "materia-authentication"]]
-      # Hard requirement: a client without WebAuthn support cannot finish login. Acceptable
-      # for a small trusted user base; the password-recovery flow is the escape hatch.
+      # Hard requirement: a client without WebAuthn support cannot finish login. Recovery
+      # enrols a passkey too, so the way back in is `ak create_recovery_key`.
       stage:
         !Find [
           authentik_stages_authenticator_webauthn.authenticatorwebauthnstage,
@@ -171,6 +171,28 @@ entries:
       policy_engine_mode: all # all([]) = True → always run when no policies
 
   # --- materia-source-authentication ---
+  - id: flow_source_authentication
+    model: authentik_flows.flow
+    identifiers:
+      slug: materia-source-authentication
+
+  - id: policy_source_sign_in_only
+    model: authentik_policies_expression.expressionpolicy
+    identifiers:
+      name: materia-source-sign-in-only
+    attrs:
+      expression: return ak_is_sso_flow
+
+  - id: policy_binding_source_auth_sign_in_only
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf flow_source_authentication
+      policy: !KeyOf policy_source_sign_in_only
+    attrs:
+      order: 0
+      negate: false
+      failure_result: false
+
   - id: binding_source_auth_deny
     model: authentik_flows.flowstagebinding
     identifiers:
@@ -246,7 +268,6 @@ entries:
       name: materia-source-mfa-validation
     attrs:
       device_classes:
-        - static
         - totp
         - webauthn
       not_configured_action: deny
@@ -301,3 +322,25 @@ entries:
     attrs:
       order: 100
       policy_engine_mode: all # all([]) = True → always run when no policies
+
+  - id: flow_default_authentication
+    model: authentik_flows.flow
+    identifiers:
+      slug: default-authentication-flow
+
+  - id: policy_flow_closed
+    model: authentik_policies_expression.expressionpolicy
+    identifiers:
+      name: materia-flow-closed
+    attrs:
+      expression: return False
+
+  - id: policy_binding_default_authentication_closed
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf flow_default_authentication
+      policy: !KeyOf policy_flow_closed
+    attrs:
+      order: 0
+      negate: false
+      failure_result: false

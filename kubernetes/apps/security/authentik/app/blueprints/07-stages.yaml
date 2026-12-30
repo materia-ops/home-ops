@@ -65,7 +65,6 @@ entries:
     attrs:
       backends:
         - authentik.core.auth.InbuiltBackend
-        - authentik.core.auth.TokenBackend
       failed_attempts_before_cancel: 5
       allow_show_password: true
 
@@ -353,12 +352,6 @@ entries:
       required: false
       placeholder: Full Name
       order: 0
-
-  - id: prompt_field_settings_email
-    model: authentik_stages_prompt.prompt
-    state: absent
-    identifiers:
-      name: settings_email
 
   - id: stage_user_settings_prompt
     model: authentik_stages_prompt.promptstage
