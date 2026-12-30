@@ -6,7 +6,7 @@ costs. They read every tracked Markdown file and compare names only: whether a
 sentence is true is for a reader.
 
 Usage:
-  docs_lint.py [--root DIR] [--base REF] [--allow FILE]
+  docs_lint.py [--root DIR] [--base REF]
 
 With --base, a finding that REF's tree has too is printed as a warning and does
 not fail the run, so a change answers only for what it breaks itself. Without
@@ -32,7 +32,6 @@ try:
 except ImportError:  # pragma: no cover - PyYAML ships on ubuntu-latest
     yaml = None
 
-HERE = pathlib.Path(__file__).resolve().parent
 ALLOW = ".github/scripts/docs-lint-allow.yaml"
 WORKFLOWS = ".github/workflows/"
 CICD = "docs/cicd.md"
@@ -93,17 +92,22 @@ class Tree:
         for path, text in self.docs.items():
             yield path, FENCE_RE.sub(lambda match: "\n" * match.group().count("\n"), text)
 
-    def spans(self, *patterns):
-        """(place, text on one line) of every inline code span, or of the patterns' first group."""
+    def spans(self, bold=False):
+        """(place, text on one line) of every inline code span, and with bold of every bold one."""
         for path, text in self.prose():
-            for pattern in patterns or (CODE_RE,):
-                for match in pattern.finditer(text):
-                    yield place(path, text, match), " ".join(match.group(1).split())
+            matches = [*CODE_RE.finditer(text), *(BOLD_RE.finditer(without_code(text)) if bold else ())]
+            for match in matches:
+                yield place(path, text, match), " ".join(match.group(1).split())
 
     def workflows(self):
         """{file name: workflow} of every GitHub Actions workflow."""
         return {posixpath.basename(path): self.load(path) for path in sorted(self.files)
                 if path.startswith(WORKFLOWS) and path.endswith((".yaml", ".yml"))}
+
+
+def without_code(text):
+    """The text with each inline code span blanked, so that what is in one is no markup; same length."""
+    return CODE_RE.sub(lambda code: "x" * len(code.group()), text)
 
 
 def place(path, text, match):
@@ -125,7 +129,7 @@ def slugs(text):
 def check_links(tree):
     """A renamed heading or file leaves a link that opens the wrong place, or nothing."""
     for path, text in tree.prose():
-        for match in LINK_RE.finditer(CODE_RE.sub(lambda code: "x" * len(code.group()), text)):
+        for match in LINK_RE.finditer(without_code(text)):
             target, _, anchor = match.group(1).partition("#")
             if ":" in target:
                 continue
@@ -220,7 +224,7 @@ def check_job_names(tree):
     names = {str(job["name"]) for workflow in workflows for job in workflow.get("jobs", {}).values() if "name" in job}
     names |= {str(workflow.get("name")) for workflow in workflows}
     heads = {match.group(1) for match in map(JOB_RE.match, names) if match}
-    for where, name in tree.spans(CODE_RE, BOLD_RE):
+    for where, name in tree.spans(bold=True):
         name = name.partition(" / ")[0]
         match = JOB_RE.match(name)
         if match and match.group(1) in heads and name not in names:
@@ -314,16 +318,19 @@ def tree_at(root, ref):
         return Tree({entry.name: archive.extractfile(entry).read() for entry in archive if entry.isfile()})
 
 
-def load_allow(path):
+def load_allow(tree):
+    """{name: reason} of the tree's own exceptions, none when it has no such file."""
+    if ALLOW not in tree.files:
+        return {}
     try:
-        entries = (yaml.safe_load(path.read_text(encoding="utf-8")) or {})["allow"]
-        return {entry["name"]: entry["reason"] for entry in entries}
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, yaml.YAMLError) as exc:
-        raise Problem(f"{path.name} needs an allow list whose entries have a name and a reason: {exc!r}") from exc
+        return {entry["name"]: entry["reason"] for entry in tree.load(ALLOW)["allow"]}
+    except (KeyError, TypeError) as exc:
+        raise Problem(f"{ALLOW} needs an allow list whose entries have a name and a reason: {exc!r}") from exc
 
 
-def findings(tree, allow):
+def findings(tree):
     """{(path, message): place} without the allowed names; the line number is no part of the key."""
+    allow = load_allow(tree)
     found, unused = {}, set(allow)
     for check in CHECKS:
         for where, name, message in check(tree):
@@ -349,16 +356,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", default=".", type=pathlib.Path, help="repo root (default: cwd)")
     ap.add_argument("--base", help="ref whose findings do not count (default: all count)")
-    ap.add_argument("--allow", default=HERE / pathlib.Path(ALLOW).name, type=pathlib.Path)
     args = ap.parse_args(argv)
     if yaml is None:
         print("error: PyYAML is required", file=sys.stderr)
         return 2
     try:
-        allow = load_allow(args.allow)
         tree = working_tree(args.root)
-        found = findings(tree, allow)
-        old = findings(tree_at(args.root, args.base), allow) if args.base else {}
+        found = findings(tree)
+        old = findings(tree_at(args.root, args.base)) if args.base else {}
     except Problem as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

@@ -377,7 +377,7 @@ schedule overrides it.
 a working combination:
 
 - **`ansible-core` < 2.22.** Set when prometheus.prometheus 0.30.x declared
-  `requires_ansible: ">=2.14.0,<=2.21.99"` in its `meta/runtime.yml`.
+  `requires_ansible: ">=2.14.0,<=2.21.99"` in its runtime metadata.
 - **Python < 3.15** (the Dockerfile's `python` base image). ansible-core 2.21 crashes
   on import under 3.15, because `dataclasses._is_type` was removed.
 

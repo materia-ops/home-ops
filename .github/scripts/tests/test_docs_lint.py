@@ -104,15 +104,20 @@ class Checks(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.found(dl.check_job_names, f"**{name}**", files), [reported])
 
+    def test_a_glob_does_not_hide_the_bold_names_after_it(self):
+        files = {".github/workflows/ansible.yaml": "jobs: {validate: {name: Validate (Image + Syntax Check)}}\n"}
+        doc = "- **Talos** (only when `talos/**` changed)\n- **Validate (Syntax Check)** (only when\n  `infrastructure/**` changed)"
+        self.assertEqual(self.found(dl.check_job_names, doc, files), ["Validate (Syntax Check)"])
+
     def test_alerts(self):
         files = {"kubernetes/rule.yaml": "alert: CephVolumeNotMounted\n", ".github/scripts/tests/x.py": "CephVolumeGone"}
         self.assertEqual(self.found(dl.check_alerts, "`CephVolumeNotMounted` and CephVolumeGone, `Watchdog`", files), [])
         self.assertEqual(self.found(dl.check_alerts, "`CephVolumeGone` fires", files), ["CephVolumeGone"])
 
     def test_old_org(self):
-        link = f"https://{dl.OLD_ORG}/home-ops"
+        link = "https://github.com/Malpractis/home-ops"
         self.assertEqual(self.found(dl.check_old_org, link, path="docs/cicd.md"), [])
-        self.assertEqual(self.found(dl.check_old_org, link, path="talos/README.md"), [dl.OLD_ORG])
+        self.assertEqual(self.found(dl.check_old_org, link, path="talos/README.md"), ["github.com/Malpractis"])
 
     def test_complete_lists_pass(self):
         self.assertEqual(list(dl.check_lists(tree(LISTS))), [])
@@ -142,7 +147,7 @@ class CommandLine(unittest.TestCase):
         self.git("init", "-q", "-b", "main")
         for path, text in LISTS.items():
             self.write(path, text)
-        self.write("allow.yaml", "allow: []\n")
+        self.write(dl.ALLOW, "allow: []\n")
         self.commit()
 
     def git(self, *args):
@@ -160,7 +165,7 @@ class CommandLine(unittest.TestCase):
         out = io.StringIO()
         with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": actions}), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            code = dl.main(["--root", str(self.root), "--allow", str(self.root / "allow.yaml"), *args])
+            code = dl.main(["--root", str(self.root), *args])
         return code, out.getvalue().splitlines()
 
     def test_a_clean_repository_passes(self):
@@ -192,17 +197,26 @@ class CommandLine(unittest.TestCase):
 
     def test_exceptions(self):
         self.write("docs/old.md", "see `docs/none.md`\n")
-        self.write("allow.yaml", "allow:\n  - name: docs/none.md\n    reason: an example\n")
+        self.write(dl.ALLOW, "allow:\n  - name: docs/none.md\n    reason: an example\n")
         self.assertEqual(self.lint(), (0, []))
         self.write("docs/old.md", "nothing\n")
         self.assertEqual(self.lint(),
                          (1, [f"error: {dl.ALLOW}: [allow] docs/none.md is no exception any more; remove its entry"]))
 
+    def test_removing_an_exception_that_is_still_needed_fails(self):
+        self.write("docs/old.md", "see `docs/none.md`\n")
+        self.write(dl.ALLOW, "allow:\n  - name: docs/none.md\n    reason: an example\n")
+        self.commit()
+        self.assertEqual(self.lint("--base", "HEAD"), (0, []))
+        self.write(dl.ALLOW, "allow: []\n")
+        self.assertEqual(self.lint("--base", "HEAD"),
+                         (1, ["error: docs/old.md:1: [paths] docs/none.md is a path that does not exist"]))
+
     def test_what_cannot_be_read_exits_2(self):
         self.assertEqual(self.lint("--base", "no-such-ref")[0], 2)
-        self.write("allow.yaml", "allow:\n  - name: docs/none.md\n")
+        self.write(dl.ALLOW, "allow:\n  - name: docs/none.md\n")
         self.assertEqual(self.lint()[0], 2)
-        self.write("allow.yaml", "allow: []\n")
+        self.write(dl.ALLOW, "allow: []\n")
         self.write("infrastructure/playbook.yaml", "a: [\n")
         self.assertEqual(self.lint()[0], 2)
 

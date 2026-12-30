@@ -273,10 +273,12 @@ jobs:
 
             For a change that is not a version bump, find what the docs say
             that it makes wrong or incomplete. Do not read the docs through:
-            grep the `*.md` files under `_pr/`, and the root's CLAUDE.md,
-            once or twice for the names the diff adds, removes or changes
-            (app, file, setting, alert, recipe, CI job) and for the old value
-            of a changed setting, and read only the lines around a hit. An
+            grep the `*.md` files under `_pr/`, and the root's CLAUDE.md and
+            `.claude/skills/`, once or twice for the names the diff adds,
+            removes or changes (app, file, setting, alert, recipe, CI job) and
+            for the old value of a changed setting, and read only the lines
+            around a hit. The root's two are `main`'s copies: leave out a
+            passage there that the diff already changes. An
             entry quotes the words that stop being true, or names the list
             that now misses an item. A passage that still holds is no entry,
             nor is a subject the docs never covered. This part only informs:
