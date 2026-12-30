@@ -21,7 +21,7 @@ jobs:
       issues: write # the called job opens the alert issue in this repo
     # The trailing comment must stay the bare branch name: Renovate reads it
     # as the ref this SHA follows, and anything more disables the update.
-    uses: materia-ops/.github/.github/workflows/label-sync-watchdog.yaml@ea25a89c1a485672e61ad3520dd3afc41287b338 # main
+    uses: materia-ops/.github/.github/workflows/label-sync-watchdog.yaml@9314de07420c18c32b2c4f0df8a85e78e6005807 # main
     with:
       # Whole days only; the alert fires once the last success is older.
       max_age_days: 3
