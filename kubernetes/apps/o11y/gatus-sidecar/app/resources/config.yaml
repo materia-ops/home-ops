@@ -276,6 +276,9 @@ endpoints:
     name: router-web-guard
     url: tcp://192.168.1.1:443
   - <<: *cilium-deny-guard
+    name: switch-ssh-guard
+    url: tcp://192.168.1.4:22
+  - <<: *cilium-deny-guard
     name: talos-api-guard
     url: tcp://192.168.20.10:50000
   # A blueprint is re-applied only when its file hash changes, so one in `error` (a bad
