@@ -48,9 +48,10 @@ Defence in depth, roughly outermost-in:
   upgrade again every five minutes. It never rolls back (`DefaultToRetryOnFailure` in the
   flux-instance HelmRelease), so DB-migrating apps are not put back on an old image;
   recovery is roll-forward. The cluster converges on Git even after operator mistakes.
-- **Rollout safety** — CI checks that every changed public image reference resolves before
-  merge; Spegel P2P-mirrors images between nodes, so workloads reschedule even during a
-  registry outage; Reloader restarts pods when their ConfigMaps/Secrets rotate.
+- **Rollout safety** — CI checks before merge that every app renders and that every changed
+  public image reference resolves; Spegel P2P-mirrors images between nodes, so workloads
+  reschedule even during a registry outage; Reloader restarts pods when their
+  ConfigMaps/Secrets rotate.
 - **Storage** — Ceph replicates across the three NVMe OSDs (one per node), so the data
   of every `ceph-block` PVC survives a node failure. An app that was using one on the
   dead node does not start elsewhere until the node is fenced (see
@@ -268,8 +269,8 @@ For routine changes the PR checks are the checklist. For **significant** changes
 **Before merge**
 
 - [ ] konflate diff read and matches intent — no surprise deletions or unrelated churn
-- [ ] Image Pull check green (every changed public image resolves; for a
-      `ghcr.io/materia-ops/*` image, check the tag and digest yourself)
+- [ ] Image Pull check green (every app renders and every changed public image resolves;
+      for a `ghcr.io/materia-ops/*` image, check the tag and digest yourself)
 - [ ] Stateful app? Confirm a fresh snapshot exists (or trigger one with `just kube
       snapshot-kopiur`) before a risky upgrade
 - [ ] DB migration in the release? Plan is roll-forward; don't merge right before
