@@ -19,9 +19,10 @@ spec:
           concurrencyPolicy: Forbid
           startingDeadlineSeconds: 600
           activeDeadlineSeconds: 1800
-          backoffLimit: 2
+          backoffLimit: 0
           successfulJobsHistory: 1
           failedJobsHistory: 1
+          ttlSecondsAfterFinished: 7200
         pod:
           restartPolicy: Never
         containers:

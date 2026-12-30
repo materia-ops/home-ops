@@ -7,10 +7,11 @@ MOVIES_4K and SERIES. It only reads: nothing is changed in any app.
 
 Prints one JSON line per movie or season that is not in Silo yet, then one
 summary line. "hours" is the time in that stage and "late" says whether that is
-over the stage's limit in LIMITS. A request Seerr closed in the last two days is
-listed only if Silo lacks a file. No user names are printed. Files are matched
-by name, because Silo and Sonarr can number the same episode differently. The
-4K copies are not in Silo, so those requests end at the import.
+over the stage's limit in LIMITS. A season that is late in several stages gets a
+line for each, so that one fault never hides another. A request Seerr closed in
+the last two days is listed only if Silo lacks a file. No user names are printed.
+Files are matched by name, because Silo and Sonarr can number the same episode
+differently. The 4K copies are not in Silo, so those requests end at the import.
 
 Exits 1 when an app cannot be read or an answer has an unexpected shape.
 """
@@ -35,7 +36,7 @@ PENDING, APPROVED, DECLINED, FAILED, COMPLETED = 1, 2, 3, 4, 5
 BLOCKLISTED = 6
 RECENT = timedelta(days=2)
 GRAB_ENDED = {"downloadFolderImported", "downloadFailed", "downloadIgnored"}
-ATTEMPTS = 3
+ATTEMPTS = 5
 PAGE = 100
 SILO_PAGE = 200
 TIMEOUT = 60
@@ -54,20 +55,20 @@ class App:
             raise AppError(f"{name}_URL and {name}_API_KEY must be set")
         self.headers = {"Accept": "application/json", header: f"{scheme}{key}"}
 
-    def get(self, path, **params):
+    def get(self, path, attempts=ATTEMPTS, **params):
         query = f"?{urllib.parse.urlencode(params)}" if params else ""
         request = urllib.request.Request(f"{self.url}{path}{query}", headers=self.headers)
-        for attempt in range(1, ATTEMPTS + 1):
+        for attempt in range(1, attempts + 1):
             try:
                 with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
                     return json.load(response)
             except urllib.error.HTTPError as error:
-                if attempt == ATTEMPTS or (error.code < 500 and error.code != 429):
+                if attempt == attempts or (error.code < 500 and error.code != 429):
                     raise AppError(f"{self.name} answered {error.code} to {path}") from None
             except (OSError, ValueError, http.client.HTTPException) as error:
-                if attempt == ATTEMPTS:
+                if attempt == attempts:
                     raise AppError(f"{self.name} gave no usable answer to {path}: {type(error).__name__}") from None
-            time.sleep(5 * attempt)
+            time.sleep(15 * attempt)
 
 
 class Part:
@@ -146,12 +147,15 @@ def movie(request, arrs, queues, now):
         part = Part(GRABBED, grabbed, queues[arr.name].get(entry["id"], "not_in_queue"))
     elif not entry["monitored"]:
         part = Part(NOT_IN_ARR, approved, "not_monitored")
-    elif not entry["isAvailable"]:
-        part = Part(NOT_RELEASED, approved)
     else:
         dates = [instant(entry.get(field)) for field in ("digitalRelease", "physicalRelease")]
-        released = min((date for date in dates if date and date <= now), default=approved)
-        part = Part(NOT_GRABBED, max(approved, released))
+        released = min((date for date in dates if date and date <= now), default=None)
+        if not entry["isAvailable"]:
+            part = Part(NOT_RELEASED, approved)
+        elif not released:
+            part = Part(NOT_RELEASED, approved, "no_home_release_date")
+        else:
+            part = Part(NOT_GRABBED, max(approved, released))
     return entry["title"], arr.name, [part]
 
 
@@ -164,8 +168,10 @@ def season(request, number, arrs, queues, now):
         return "", "", [Part(NOT_IN_ARR, approved, reason)]
 
     def wanted(entry):
-        return entry["monitored"] and any(
-            one["seasonNumber"] == number and one["monitored"] for one in entry["seasons"])
+        for one in entry["seasons"]:
+            if one["seasonNumber"] == number:
+                return entry["monitored"] and one["monitored"], one.get("statistics", {}).get("episodeFileCount", 0)
+        return False, 0
 
     arr, entry = max(found, key=lambda pair: wanted(pair[1]))
     episodes = arr.get("/episode", seriesId=entry["id"], seasonNumber=number, includeEpisodeFile="true")
@@ -179,11 +185,11 @@ def season(request, number, arrs, queues, now):
             parts.append(file_part(episode["episodeFile"]))
         elif grabbed := open_grab(history[episode["id"]]):
             parts.append(Part(GRABBED, grabbed, queues[arr.name].get(episode["id"], "not_in_queue")))
-        elif not (entry["monitored"] and episode["monitored"]):
-            continue
         elif aired and aired <= now:
-            parts.append(Part(NOT_GRABBED, max(approved, aired)))
-        else:
+            monitored = entry["monitored"] and episode["monitored"]
+            parts.append(Part(NOT_GRABBED if monitored else NOT_IN_ARR, max(approved, aired),
+                              "" if monitored else "not_monitored"))
+        elif entry["monitored"] and episode["monitored"]:
             upcoming = True
     if upcoming:
         parts.append(Part(NOT_RELEASED, approved))
@@ -207,7 +213,7 @@ def queue(arr, field):
 def seerr_title(seerr, request):
     kind = request["type"]
     try:
-        details = seerr.get(f"/{kind}/{request['media']['tmdbId']}")
+        details = seerr.get(f"/{kind}/{request['media']['tmdbId']}", attempts=1)
     except AppError:
         return f"tmdb {request['media']['tmdbId']}"
     return details.get("title") or details.get("name") or f"tmdb {request['media']['tmdbId']}"
@@ -241,11 +247,7 @@ def settle(items, silo):
 
 
 def report(item, now):
-    """Return the item's log line: its earliest late stage, or else its earliest stage.
-
-    A late not_grabbed comes after the other late stages, so that an episode nobody
-    can find does not hide a fault in the rest of its season.
-    """
+    """Return a log line for each late stage of the item, or else one for its earliest stage."""
     groups = defaultdict(list)
     for part in item.parts:
         groups[part.stage].append(part)
@@ -253,11 +255,11 @@ def report(item, now):
     for stage, parts in groups.items():
         first = min(parts, key=lambda part: part.since)
         hours = max(0.0, (now - first.since).total_seconds() / 3600)
-        lines.append({"stage": stage, "hours": round(hours, 1), "late": hours > LIMITS.get(stage, float("inf")),
+        lines.append({"event": "request", "title": item.title, "kind": item.kind, "season": item.season, "app": item.app,
+                      "stage": stage, "hours": round(hours, 1), "late": hours > LIMITS.get(stage, float("inf")),
                       "reason": first.reason, "parts": len(parts)})
-    line = min(lines, key=lambda line: (
-        not line["late"], line["late"] and line["stage"] == NOT_GRABBED, STAGES.index(line["stage"])))
-    return {"event": "request", "title": item.title, "kind": item.kind, "season": item.season, "app": item.app, **line}
+    lines.sort(key=lambda line: STAGES.index(line["stage"]))
+    return [line for line in lines if line["late"]] or lines[:1]
 
 
 def main():
@@ -285,24 +287,26 @@ def main():
             broken += 1
             print(json.dumps({"event": "error", "detail": f"tmdb {request['media']['tmdbId']}: {error!r}"}))
             continue
-        if kind == "movie" and request["is4k"]:
+        if request["is4k"]:
             for part in parts:
                 part.stage = DONE if part.file else part.stage
                 part.file = None
         items.append(Item(kind, title or seerr_title(seerr, request), number, app, parts, closed))
     settle(items, silo)
-    counts, late = Counter(), 0
+    counts, listed, late = Counter(), 0, 0
     for item in sorted(items, key=lambda item: (item.title, item.season or 0)):
         if item.closed:
             item.parts = [part for part in item.parts if part.stage == NOT_IN_SILO]
         if not item.parts:
             continue
-        line = report(item, now)
-        counts[line["stage"]] += 1
-        late += line["late"]
-        if line["stage"] != DONE:
-            print(json.dumps(line, ensure_ascii=False))
-    print(json.dumps({"event": "summary", "items": sum(counts.values()), "late": late, "broken": broken,
+        lines = report(item, now)
+        listed += 1
+        late += lines[0]["late"]
+        for line in lines:
+            counts[line["stage"]] += 1
+            if line["stage"] != DONE:
+                print(json.dumps(line, ensure_ascii=False))
+    print(json.dumps({"event": "summary", "items": listed, "late": late, "broken": broken,
                       "stages": {stage: counts[stage] for stage in STAGES}, "seconds": round(time.monotonic() - started, 1)}))
     if broken:
         sys.exit(1)
