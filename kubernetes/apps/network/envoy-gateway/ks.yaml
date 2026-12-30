@@ -45,8 +45,6 @@ kind: Kustomization
 metadata:
   name: envoy-external-pve-0
 spec:
-  components:
-    - ../../../../components/authentik-forward-auth
   dependsOn:
     - name: certificates-import
       namespace: network
