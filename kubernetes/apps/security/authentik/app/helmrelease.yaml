@@ -49,6 +49,8 @@ spec:
           value: "false"
         - name: PGTZ
           value: UTC
+        - name: RUST_SPANTRACE
+          value: "0"
       envFrom:
         - secretRef:
             name: authentik-secret
