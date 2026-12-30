@@ -67,6 +67,7 @@ spec:
         use_tls: false
         use_ssl: false
         from: "Authentik <noreply@materia.wtf>"
+      log_level: warn
     server:
       autoscaling:
         enabled: true
