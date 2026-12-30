@@ -86,8 +86,9 @@ Defence in depth, roughly outermost-in:
   rebalances after disruptions. The scheduler's default topology spread only prefers
   separate nodes, so two replicas can still share one. CoreDNS, the gateways and
   `cloudflared` carry a hard spread instead, counted per revision
-  (`matchLabelKeys: pod-template-hash`): without that, a rollout hangs while a node is
-  cordoned or down.
+  (`matchLabelKeys: pod-template-hash`): without that, a rollout can end with both new pods
+  on one node, and one of the gateways or `cloudflared` can hang while a node is cordoned
+  or down.
 - **Out-of-band access** — PiKVM for console access when a node won't boot; Talos can
   always be re-driven from this repo (`just talos apply-node`). The PiKVM updates itself
   nightly at 05:30 Melbourne, after UniFi's ~03:00 switch firmware window and the Pis'
