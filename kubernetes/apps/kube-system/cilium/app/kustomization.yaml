@@ -7,3 +7,4 @@ resources:
   - ./networkpolicy.yaml
   - ./networks.yaml
   - ./ocirepository.yaml
+  - ./prometheusrule.yaml
