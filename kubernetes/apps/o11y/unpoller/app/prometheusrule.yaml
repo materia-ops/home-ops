@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: unpoller-rules
+spec:
+  groups:
+    - name: unpoller.rules
+      rules:
+        - alert: UnpollerDataStale
+          expr: |-
+            max(unpoller_prometheus_cache_age_seconds) > 600
+            or max(unpoller_prometheus_cache_age_seconds) < 0
+            or absent(unpoller_prometheus_cache_age_seconds)
+          for: 15m
+          annotations:
+            summary: >-
+              unpoller can't read the UniFi console (login or API failing), so its series are frozen or missing and InternetDown has no working WAN health check
+          labels:
+            severity: warning
