@@ -34,7 +34,7 @@ spec:
             env:
               ASSETS: /posters
               LIBRARIES: /media/media/anime-movies
-              MODE: list
+              MODE: upload
               PYTHONDONTWRITEBYTECODE: "1"
               PYTHONUNBUFFERED: "1"
               SILO_API_KEY:
