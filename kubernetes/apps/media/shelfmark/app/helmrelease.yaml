@@ -21,10 +21,10 @@ spec:
               repository: ghcr.io/calibrain/shelfmark
               tag: v1.9.1@sha256:6dfa08d02fa72876f3420d39ab482dbe9613a09998d00048dd9ae26b5a297267
             env:
-              AA_BASE_URL: https://annas-archive.li
               AUTH_METHOD: oidc
               CERTIFICATE_VALIDATION: disabled
               CUSTOM_DNS: cloudflare
+              DIRECT_DOWNLOAD_ENABLED: false
               FLASK_PORT: &port 8084
               GID: 1000
               LIBGEN_SEARCH_ENABLED: true
