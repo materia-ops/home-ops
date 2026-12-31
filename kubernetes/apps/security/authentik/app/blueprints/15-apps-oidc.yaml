@@ -703,9 +703,9 @@ entries:
       client_secret: !Env SEERR_CLIENT_SECRET
       client_type: confidential
       redirect_uris:
-        - url: https://seerr.materia.wtf/login
+        - url: https://requests.materia.wtf/login
           matching_mode: strict
-        - url: https://seerr.materia.wtf/profile/settings/linked-accounts
+        - url: https://requests.materia.wtf/profile/settings/linked-accounts
           matching_mode: strict
       signing_key:
         !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
@@ -728,7 +728,7 @@ entries:
       name: Seerr
       provider: !KeyOf seerr_provider
       group: members
-      meta_launch_url: https://seerr.materia.wtf
+      meta_launch_url: https://requests.materia.wtf
       meta_description: "Media requests"
       meta_icon: application-icons/png/seerr.png
       open_in_new_tab: true
