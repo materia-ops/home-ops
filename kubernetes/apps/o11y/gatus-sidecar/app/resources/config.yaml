@@ -311,6 +311,14 @@ endpoints:
       dns-resolver: udp://192.168.1.2:53
     conditions:
       - "[STATUS] == 200"
+  - name: silo
+    group: services
+    url: https://silo.materia.wtf/api/v1/ready
+    interval: 1m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+    conditions:
+      - "[STATUS] == 200"
 metrics: true
 storage:
   type: sqlite
