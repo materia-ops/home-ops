@@ -1,0 +1,50 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: prowlarr
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: prowlarr
+      app.kubernetes.io/name: prowlarr
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: network
+            gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+      toPorts: &http
+        - ports:
+            - port: "80"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: media
+          matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: In
+              values:
+                - dashbrr
+                - notifiarr
+                - radarr
+                - radarr-4k
+                - radarr-anime
+                - resolvarr
+                - shelfmark
+                - sonarr
+                - sonarr-anime
+        - matchLabels:
+            io.kubernetes.pod.namespace: torrents
+            app.kubernetes.io/name: qui
+      toPorts: *http
+    - fromEntities:
+        - host
+      toPorts: *http
+    - fromEntities:
+        - cluster
+      toPorts:
+        - ports:
+            - port: "32768"
+              endPort: 60999
+              protocol: ANY
