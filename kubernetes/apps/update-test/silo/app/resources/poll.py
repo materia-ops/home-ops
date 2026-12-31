@@ -127,9 +127,12 @@ def statuses_of(pod):
 
 
 def verdict_of(pod):
-    """The verdict that the silo container left, or None."""
+    """The verdict that the silo container left, a failure if it ran out of memory, or None."""
     for container in statuses_of(pod):
-        message = container.get("state", {}).get("terminated", {}).get("message", "")
+        ended = container.get("state", {}).get("terminated") or {}
+        message = ended.get("message", "")
+        if container["name"] == "silo" and ended.get("reason") == "OOMKilled":
+            return "failure", "ran out of memory"
         if container["name"] == "silo" and message:
             try:
                 verdict = json.loads(message)
