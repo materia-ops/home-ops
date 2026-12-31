@@ -10,6 +10,7 @@ resources:
   - ./ocirepository.yaml
   - ./prometheusrule.yaml
   - ./rbac.yaml
+  - ./validatingadmissionpolicy.yaml
 configMapGenerator:
   - name: silo-update-test-poller
     files:

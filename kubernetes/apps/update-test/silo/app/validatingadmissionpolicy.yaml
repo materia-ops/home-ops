@@ -1,0 +1,56 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.38.0/validatingadmissionpolicybinding-admissionregistration-v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: silo-update-test
+spec:
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: update-test
+  policyName: silo-update-test
+  validationActions:
+    - Audit
+    - Deny
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.38.0/validatingadmissionpolicy-admissionregistration-v1.json
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: silo-update-test
+spec:
+  failurePolicy: Fail
+  matchConditions:
+    - name: poller
+      expression: request.userInfo.username == "system:serviceaccount:update-test:silo-update-test"
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - batch
+        apiVersions:
+          - "*"
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - jobs
+        scope: Namespaced
+  variables:
+    - name: pod
+      expression: object.spec.template.spec
+    - name: containers
+      expression: variables.pod.containers + variables.pod.?initContainers.orValue([])
+  validations:
+    - expression: >-
+        variables.pod.?volumes.orValue([]).all(volume,
+        has(volume.configMap) || has(volume.emptyDir))
+      message: A Job of the Silo update test may only mount ConfigMaps and emptyDirs
+      reason: Forbidden
+    - expression: >-
+        variables.containers.all(container,
+        container.?env.orValue([]).all(env, !has(env.valueFrom)) &&
+        container.?envFrom.orValue([]).all(source, !has(source.secretRef) ||
+        source.secretRef.name in ["silo-update-test-app-secret", "silo-update-test-backup-secret"]))
+      message: A Job of the Silo update test may only read its own two Secrets
+      reason: Forbidden
