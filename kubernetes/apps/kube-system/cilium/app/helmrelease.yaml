@@ -41,7 +41,7 @@ spec:
           enabled: true
           config:
             content:
-              - name: prowlarr-callers
+              - name: pod-callers
                 filePath: stdout
                 aggregationInterval: 5m
                 fieldAggregate:
@@ -52,9 +52,29 @@ spec:
                   - source.namespace
                   - source.pod_name
                   - verdict
+                excludeFilters:
+                  - tcp_flags:
+                      - ACK: true
+                        SYN: true
                 includeFilters:
                   - destination_pod:
-                      - media/prowlarr
+                      - actions-runner-ansible/
+                      - actions-runner-azerothcore/
+                      - actions-runner-private/
+                      - actions-runner-system/
+                      - database/
+                      - default/
+                      - flux-system/
+                      - games/
+                      - kopiur-system/
+                      - media/
+                      - network/
+                      - o11y/
+                      - openebs-system/
+                      - security/
+                      - system/
+                      - system-upgrade/
+                      - torrents/
                     reply:
                       - false
                     tcp_flags:
