@@ -836,8 +836,8 @@ needs `helm`.
 
 Runs `python3 -m unittest discover -s .github/scripts/tests` on PRs touching
 `.github/scripts/**`, `image-pull.yaml`, `repo-lint.yaml`, `rook-chart-check.yaml`, the
-lefthook config, the pinned tool versions, the secret-scan pin, or the request-tracker
-or Silo update test script. The upgrade-evidence fixtures are real PRs (#1728, #1734, #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
+lefthook config, the pinned tool versions, the secret-scan pin, the request-tracker
+script or the Silo update test's two scripts. The upgrade-evidence fixtures are real PRs (#1728, #1734, #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
 offline. Re-record a fixture with the command in the test module's docstring after a
 deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH tree in
 a temp directory, the api-version-drift tests a small index and manifest tree, the
