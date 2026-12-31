@@ -203,12 +203,15 @@
       ignoreTests: true,
     },
     {
-      description: "The shared materia-ops/.github workflows are pinned to a commit of its main. Renovate finds no release date for a pin that follows main, so the 3-day age above held every bump as pending forever. No age, so the PR opens, and no automerge: it runs org-shared code on main, so a person merges it",
+      description: "The shared materia-ops/.github workflows are pinned to a commit of its main. Renovate finds no release date for a pin that follows main, so the 3-day age above held every bump as pending forever. No age, so the PR opens. Renovate merges it itself once every check is green: the maintainer already merged each commit on that main",
       matchManagers: ["github-actions"],
       matchPackageNames: ["materia-ops/.github"],
       matchUpdateTypes: ["digest"],
-      automerge: false,
+      automerge: true,
+      automergeType: "pr",
       minimumReleaseAge: null,
+      ignoreTests: false,
+      platformAutomerge: false,
     },
     {
       // After the github-actions rules so its automerge and soak win for the
