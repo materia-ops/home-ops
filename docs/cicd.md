@@ -244,7 +244,9 @@ Minor and patch bumps of these charts and images still wait for a person:
 - qBittorrent, because trackers approve clients by version and going back below 5.3
   resets the WebUI settings. Its digest rebuilds still auto-merge;
 - Resolvarr, a young image that holds every arr API key;
-- Silo, because a release may migrate its database and it cannot be downgraded;
+- Silo, because a release may migrate its database and it cannot be downgraded. The
+  commit status `Silo Update Test` on the PR says how the new version did on a restored
+  copy of the database ([`update-test`](../kubernetes/apps/update-test)). It only reports;
 - the AzerothCore server image and the kopiur chart.
 
 Claude Review can hold one of these bumps, never approve it. On a Renovate PR its check
@@ -833,8 +835,8 @@ needs `helm`.
 
 Runs `python3 -m unittest discover -s .github/scripts/tests` on PRs touching
 `.github/scripts/**`, `image-pull.yaml`, `repo-lint.yaml`, `rook-chart-check.yaml`, the
-lefthook config, the pinned tool versions, the secret-scan pin or the request-tracker
-script. The upgrade-evidence fixtures are real PRs (#1728, #1734, #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
+lefthook config, the pinned tool versions, the secret-scan pin, or the request-tracker
+or Silo update test script. The upgrade-evidence fixtures are real PRs (#1728, #1734, #1761, #1917, #1924, #1953, #1955, #1965) with recorded API responses, so the suite runs
 offline. Re-record a fixture with the command in the test module's docstring after a
 deliberate behaviour change. The recyclarr-drift tests build a synthetic TRaSH tree in
 a temp directory, the api-version-drift tests a small index and manifest tree, the
@@ -843,7 +845,7 @@ manifest tree and git repo, the docs-lint tests a small tree in memory and a git
 rook-chart-check tests small chart archives and a git repo, the changed-files tests a git
 repo in which files are edited, deleted and moved, the success-gate tests the `success` job
 of each workflow that has one, the request-tracker tests made-up answers from Seerr, the
-arrs and Silo, and
+arrs and Silo, the Silo update test's made-up answers from GitHub and Kubernetes, and
 the pre-push scan tests a git repo with a one-rule shared workflow. A last
 step runs that hook with the real pinned rules, so a pin bump that would break it fails
 here first.

@@ -16,6 +16,7 @@ on:
       - .lefthook.toml
       - .mise/config.toml
       - kubernetes/apps/media/request-tracker/app/resources/tracker.py
+      - kubernetes/apps/update-test/silo/app/resources/poll.py
 
 permissions:
   contents: read
