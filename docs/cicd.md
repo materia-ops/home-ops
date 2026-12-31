@@ -75,10 +75,10 @@ GitHub mints a short-lived **github-bot App token** from the key in `ci`. "githu
 the name of that 1Password item; the GitHub App itself is `materia-minion`, so its PRs and
 comments are authored by `materia-minion[bot]`. That token must carry `workflows: write`:
 here so Renovate can bump the pinned actions inside `.github/workflows/`, and in the
-companion repos for release automation. konflate and the Flux commit statuses do not use
-that App. They post as `materia-status` (item `github-status`), which is installed on this
-repo only and can write checks, commit statuses and pull requests, but no files. The
-Ansible job uses its own, [Environment-scoped](#credentials-and-host-keys) token.
+companion repos for release automation. konflate, the Flux commit statuses and the
+`Silo Update Test` status do not use that App. They post as `materia-status` (item
+`github-status`), which is installed on this repo only and can write checks, commit
+statuses and pull requests, but no files. The Ansible job uses its own, [Environment-scoped](#credentials-and-host-keys) token.
 
 **No workflow that runs a branch's code can read the `ci` vault.** (The Ansible job's
 token is the one exception to the wider rule: a branch dispatch can use it, but like every
