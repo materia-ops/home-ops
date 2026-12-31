@@ -33,7 +33,7 @@ spec:
             command: ["python3", "/app/upload.py"]
             env:
               ASSETS: /posters
-              LIBRARIES: /media/media/anime-movies
+              LIBRARIES: /media/media/anime-movies,/media/media/movies
               MODE: upload
               PYTHONDONTWRITEBYTECODE: "1"
               PYTHONUNBUFFERED: "1"
