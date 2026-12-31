@@ -1,0 +1,216 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: silo-update-test
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: silo-update-test
+  interval: 1h
+  values:
+    global:
+      createDefaultServiceAccount: false
+    controllers:
+      poller:
+        type: cronjob
+        cronjob:
+          schedule: "*/30 * * * *"
+          timeZone: Australia/Melbourne
+          concurrencyPolicy: Forbid
+          startingDeadlineSeconds: 600
+          activeDeadlineSeconds: 1500
+          backoffLimit: 0
+          ttlSecondsAfterFinished: 7200
+          successfulJobsHistory: 1
+          failedJobsHistory: 3
+        pod:
+          automountServiceAccountToken: true
+          restartPolicy: Never
+        serviceAccount:
+          name: silo-update-test
+        containers:
+          app:
+            image:
+              repository: docker.io/library/python
+              tag: 3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1
+            command: ["python3", "/app/poll.py"]
+            env:
+              AUTHOR: materia-minion[bot]
+              CONTEXT: Silo Update Test
+              FILE: kubernetes/apps/media/silo/app/helmrelease.yaml
+              IMAGE: ghcr.io/silo-server/silo-server
+              PYTHONDONTWRITEBYTECODE: "1"
+              PYTHONUNBUFFERED: "1"
+              REPOSITORY: materia-ops/home-ops
+              TEMPLATE: silo-update-test-run
+              TZ: Australia/Melbourne
+            envFrom:
+              - secretRef:
+                  name: silo-update-test-github-secret
+            securityContext: &containerSecurityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 128Mi
+      run:
+        type: cronjob
+        cronjob:
+          suspend: true
+          schedule: "0 0 1 1 *"
+          timeZone: Australia/Melbourne
+          concurrencyPolicy: Forbid
+          startingDeadlineSeconds: 600
+          activeDeadlineSeconds: 1200
+          backoffLimit: 0
+          ttlSecondsAfterFinished: 3600
+          successfulJobsHistory: 1
+          failedJobsHistory: 1
+        pod:
+          restartPolicy: Never
+        initContainers:
+          restore:
+            image: &postgres
+              repository: ghcr.io/cloudnative-pg/postgresql
+              tag: 18.7-system-bookworm@sha256:b4a8ce358648eddb037a62e9be3e9f6c0405e03259b8dfa77f971add775700c5
+            command: ["bash", "/scripts/restore.sh"]
+            env: &backup
+              AWS_DEFAULT_REGION: garage
+              BUCKET: s3://postgres-silo-backup
+              ENDPOINT_URL: http://192.168.20.30:3900
+              SERVER: postgres-silo
+              TZ: Australia/Melbourne
+            envFrom: &backupKey
+              - secretRef:
+                  name: silo-update-test-backup-secret
+            securityContext: &postgresSecurityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+              runAsUser: 26
+              runAsGroup: 26
+            resources:
+              requests:
+                cpu: 100m
+              limits:
+                memory: 1Gi
+          postgres:
+            dependsOn: restore
+            restartPolicy: Always
+            image: *postgres
+            command:
+              ["postgres", "-D", "/data/pgdata", "-c", "config_file=/scripts/postgresql.conf"]
+            env: *backup
+            envFrom: *backupKey
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command: ["pg_isready", "-h", "127.0.0.1", "-q"]
+                  periodSeconds: 2
+                  timeoutSeconds: 5
+                  failureThreshold: 300
+            securityContext: *postgresSecurityContext
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                memory: 2Gi
+        containers:
+          silo:
+            image:
+              repository: ghcr.io/silo-server/silo-server
+              tag: 0.24.2@sha256:7b45bff83edfee9b031a27f68947638006f8f93eac42cb4c4eb508cd7a622e25
+            command: ["bash", "/scripts/check.sh"]
+            env:
+              DATABASE_URL: postgres://silo@127.0.0.1:5432/silo?sslmode=disable
+              HOLD_SECONDS: "60"
+              HOME: /tmp
+              MAX_AGE_HOURS: "26"
+              MODE: integrated
+              OIDC_CLIENT_SECRET: unused
+              PORT: "8080"
+              SILO_AUDIOBOOKSHELF_ENABLED: "false"
+              SILO_CONFIG_FILE: /scripts/deployment.yaml
+              SILO_JELLYFIN_ENABLED: "false"
+              SILO_LAN_DISCOVERY: "false"
+              SILO_NET_DIRECT_UDP_PORT: "off"
+              SILO_PUBLIC_URL: https://silo.materia.wtf
+              SILO_SIGNUP_ENABLED: "false"
+              START_SECONDS: "300"
+              TS_DISABLE_PORTMAPPER: "true"
+              TZ: Australia/Melbourne
+            envFrom:
+              - secretRef:
+                  name: silo-update-test-app-secret
+            securityContext: *containerSecurityContext
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 4Gi
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+    persistence:
+      config:
+        type: emptyDir
+        sizeLimit: 5Gi
+        advancedMounts:
+          run:
+            silo:
+              - path: /config/silo
+      data:
+        type: emptyDir
+        sizeLimit: 20Gi
+        advancedMounts:
+          run:
+            postgres: &data
+              - path: /data
+            restore: *data
+      poller:
+        type: configMap
+        name: silo-update-test-poller
+        advancedMounts:
+          poller:
+            app:
+              - path: /app
+                readOnly: true
+      postgres-tmp:
+        type: emptyDir
+        sizeLimit: 2Gi
+        advancedMounts:
+          run:
+            postgres: &tmp
+              - path: /tmp
+            restore: *tmp
+      run:
+        type: configMap
+        name: silo-update-test-run
+        advancedMounts:
+          run:
+            postgres: &scripts
+              - path: /scripts
+                readOnly: true
+            restore: *scripts
+            silo: *scripts
+      silo-tmp:
+        type: emptyDir
+        sizeLimit: 5Gi
+        advancedMounts:
+          run:
+            silo: *tmp

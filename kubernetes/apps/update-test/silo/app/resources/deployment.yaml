@@ -1,0 +1,23 @@
+---
+apiVersion: 1
+plugins:
+  silo.auth.oidc:
+    config:
+      access:
+        allowed_groups: |
+          media
+          members
+      connection:
+        client_id: unused
+        client_secret:
+          fromEnv: OIDC_CLIENT_SECRET
+        issuer_url: https://auth.materia.wtf/application/o/silo/
+        refresh_token_lifetime: 30d
+        request_offline_access: true
+      display_name:
+        value: Authentik
+    auth_binding:
+      auto_provision: true
+      callback: stable
+      capability_id: oidc
+      enabled: true

@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./externalsecret.yaml
+  - ./githubaccesstoken.yaml
+  - ./helmrelease.yaml
+  - ./networkpolicy.yaml
+  - ./ocirepository.yaml
+  - ./prometheusrule.yaml
+  - ./rbac.yaml
+configMapGenerator:
+  - name: silo-update-test-poller
+    files:
+      - ./resources/poll.py
+  - name: silo-update-test-run
+    files:
+      - ./resources/check.sh
+      - ./resources/deployment.yaml
+      - ./resources/pg_hba.conf
+      - ./resources/postgresql.conf
+      - ./resources/restore.sh
+generatorOptions:
+  disableNameSuffixHash: true
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled

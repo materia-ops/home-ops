@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/generators.external-secrets.io/githubaccesstoken_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: GithubAccessToken
+metadata:
+  name: silo-update-test
+spec:
+  appID: "6457363"
+  auth:
+    privateKey:
+      secretRef:
+        name: github-status-token-secret
+        key: githubAppPrivateKey
+  installID: "199190425"
+  permissions:
+    pull_requests: read
+    statuses: write
+  repositories:
+    - home-ops

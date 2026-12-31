@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: silo-update-test
+spec:
+  groups:
+    - name: silo-update-test.rules
+      rules:
+        - alert: SiloUpdateTestStale
+          expr: |-
+            time() - kube_cronjob_status_last_successful_time{cronjob="silo-update-test-poller"} > 7500
+              or (time() - kube_cronjob_created{cronjob="silo-update-test-poller"} > 7500
+                unless on(namespace, cronjob) kube_cronjob_status_last_successful_time{cronjob="silo-update-test-poller"})
+              or absent(kube_cronjob_created{cronjob="silo-update-test-poller"})
+              or kube_cronjob_spec_suspend{cronjob="silo-update-test-poller"} == 1
+          annotations:
+            summary: >-
+              No successful silo-update-test-poller run in 2h, so Silo updates get no test result on their pull request: GitHub or the Kubernetes API refuses it, or the CronJob is suspended or gone
+          for: 15m
+          labels:
+            depends_on: internet
+            severity: warning

@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: update-test
+
+components:
+  - ../../components/alerts
+  - ../../components/namespace
+  - ../../components/pod-security
+
+resources:
+  - ./silo/ks.yaml
