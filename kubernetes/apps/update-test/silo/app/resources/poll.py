@@ -7,6 +7,9 @@ suspended CronJob TEMPLATE with that image, waits for it, deletes it, and
 posts its verdict as the commit status CONTEXT. A test that could not run is
 posted as an error and tried again after RETRY_HOURS.
 
+The status is public and the image under test holds secrets, so only a
+sentence listed in SUMMARIES is posted, never other text from the container.
+
 Needs GITHUB_TOKEN (commit statuses: write, pull requests: read) and the pod's
 service account. Exits 1 when GitHub or the Kubernetes API refuses a request.
 """
@@ -29,8 +32,23 @@ ATTEMPTS = 3
 REQUEST_TIMEOUT = 20
 POLL_SECONDS = float(os.environ.get("POLL_SECONDS", "5"))
 RETRY_HOURS = 3
-WAIT_SECONDS = 1320
-STATES = ("success", "failure", "error")
+WAIT_SECONDS = 1920
+TABLE = "(?:api_keys|library_collections|media_items|plugin_installations|user_profiles|user_watch_history|user_watch_progress|users)"
+SUMMARIES = {
+    "success": (r"ready in \d{1,4}s, database changes: -?\d{1,4}, no rows lost",),
+    "failure": (
+        r"not ready after \d{1,4}s",
+        r"ready after \d{1,4}s, but no longer \d{1,4}s later",
+        r"ready after \d{1,4}s, but the web page does not load",
+        rf"ready after \d{{1,4}}s, but fewer rows in: {TABLE}(?: {TABLE}){{0,7}}",
+        r"stopped by itself \d{1,4}s after its start",
+        r"stopped by itself after \d{1,4}s, before it was ready"),
+    "error": (
+        r"the database copy stopped answering",
+        r"the newest backup is \d{1,6} hours old",
+        r"the restored copy does not say how old it is",
+        r"the restored copy has no users or no titles"),
+}
 
 
 class Refused(Exception):
@@ -136,10 +154,12 @@ def verdict_of(pod):
         if container["name"] == "silo" and message:
             try:
                 verdict = json.loads(message)
-                if verdict["state"] in STATES:
-                    return verdict["state"], str(verdict["summary"])
+                state, summary = verdict["state"], verdict["summary"]
+                if any(re.fullmatch(known, summary, re.ASCII) for known in SUMMARIES[state]):
+                    return state, summary
             except (ValueError, KeyError, TypeError):
-                return None
+                pass
+            return "error", "the test gave an answer in an unknown form"
     return None
 
 

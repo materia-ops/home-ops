@@ -9,9 +9,14 @@ TABLES=(api_keys library_collections media_items plugin_installations user_profi
 READY="http://127.0.0.1:${PORT}/api/v1/ready"
 
 verdict() {
-  printf '{"state":"%s","summary":"%s"}' "$1" "$2" >"${VERDICT_FILE:-/dev/termination-log}"
-  echo "[update-test] $1: $2"
-  [ "$1" = success ] && exit 0
+  local state="$1" summary="$2"
+  if [ "${state}" = failure ] && ! sql "SELECT 1" >/dev/null; then
+    state=error
+    summary="the database copy stopped answering"
+  fi
+  printf '{"state":"%s","summary":"%s"}' "${state}" "${summary}" >"${VERDICT_FILE:-/dev/termination-log}"
+  echo "[update-test] ${state}: ${summary}"
+  [ "${state}" = success ] && exit 0
   exit 1
 }
 

@@ -20,7 +20,7 @@ spec:
           timeZone: Australia/Melbourne
           concurrencyPolicy: Forbid
           startingDeadlineSeconds: 600
-          activeDeadlineSeconds: 1500
+          activeDeadlineSeconds: 2100
           backoffLimit: 0
           ttlSecondsAfterFinished: 7200
           successfulJobsHistory: 1
@@ -66,7 +66,7 @@ spec:
           timeZone: Australia/Melbourne
           concurrencyPolicy: Forbid
           startingDeadlineSeconds: 600
-          activeDeadlineSeconds: 1200
+          activeDeadlineSeconds: 1800
           backoffLimit: 0
           ttlSecondsAfterFinished: 3600
           successfulJobsHistory: 1
@@ -116,7 +116,7 @@ spec:
                     command: ["pg_isready", "-h", "127.0.0.1", "-q"]
                   periodSeconds: 2
                   timeoutSeconds: 5
-                  failureThreshold: 300
+                  failureThreshold: 600
             securityContext: *postgresSecurityContext
             resources:
               requests:
