@@ -7,7 +7,7 @@ LIBRARIES (comma-separated library folders as Silo sees them). A title gets the
 set whose folder has the same name as its media folder. Posters go to every
 title. Backdrops, logos and title cards go to the titles in ARTWORK_FOR:
 comma-separated IMDb IDs, or all. MODE=list logs what would change, MODE=upload
-uploads it, which also locks that picture in Silo.
+uploads it, posters first, which also locks that picture in Silo.
 
 A picture Silo already shows is skipped, so a run that stops early is finished by
 the next one. Any other picture is replaced, one chosen by hand included. Exits 1
@@ -155,13 +155,11 @@ def wanted_pictures(content_id, title, artwork, profile):
              if extras and (match := CARD.fullmatch(stem))}
     if title["series"] and (posters or cards):
         path = f"/catalog/series/{urllib.parse.quote(content_id, safe='')}/seasons"
-        with_cards = {season for season, _ in cards}
-        for season in pages(path, headers={"X-Profile-Id": profile}):
-            number = season["season_number"]
-            if number in posters:
-                yield season["content_id"], f"season {number}", "poster", season.get("poster_url") or "", posters[number]
-            if number not in with_cards:
-                continue
+        seasons = {season["season_number"]: season for season in pages(path, headers={"X-Profile-Id": profile})}
+        for number in sorted(seasons.keys() & posters.keys()):
+            season = seasons[number]
+            yield season["content_id"], f"season {number}", "poster", season.get("poster_url") or "", posters[number]
+        for number in sorted(seasons.keys() & {season for season, _ in cards}):
             for episode in pages(f"{path}/{number}/episodes", headers={"X-Profile-Id": profile}):
                 name = cards.get((number, episode["episode_number"]))
                 if name:
@@ -186,45 +184,52 @@ def main():
     if not profile:
         sys.exit("SILO_API_KEY is not a key for a whole administrator account")
     titles = find_titles(sets)
-    artwork = find_artwork(profile) if ARTWORK_FOR else {}
     current = changed = failed = in_a_row = 0
+    artwork = {}
+    if ARTWORK_FOR:
+        try:
+            artwork = find_artwork(profile)
+        except (KeyError, RuntimeError) as error:
+            failed += 1
+            print(f"FAILED to list the backdrops and logos: {error!r}")
+    pictures = []
     for content_id, title in sorted(titles.items(), key=lambda entry: entry[1]["name"]):
         if not title["set"]:
             print(f"NO SET {title['name']}: {', '.join(sorted(title['folders']))}")
             continue
-        pictures = []
         try:
             for picture in wanted_pictures(content_id, title, artwork, profile):
-                pictures.append(picture)
+                pictures.append((title, *picture))
         except (KeyError, OSError, RuntimeError) as error:
             failed += 1
             print(f"FAILED {title['name']}: {error!r}")
-        for target, what, kind, shown, name in pictures:
+    pictures.sort(key=lambda picture: picture[3] != "poster")
+    for title, target, what, kind, shown, name in pictures:
+        try:
+            data, mark = read_picture(title["set"], name, kind)
+        except OSError as error:
+            failed += 1
+            print(f"FAILED {title['name']}, {what}: {error}")
+            continue
+        if mark in shown:
+            current += 1
+            continue
+        if len(data) > MAX_BYTES:
+            print(f"TOO BIG {title['name']}, {what}: {len(data)} bytes")
+            continue
+        if MODE == "upload":
             try:
-                data, mark = read_picture(title["set"], name, kind)
-            except OSError as error:
+                upload(target, kind, name, data, mark)
+            except RuntimeError as error:
                 failed += 1
+                in_a_row += 1
                 print(f"FAILED {title['name']}, {what}: {error}")
+                if in_a_row == MAX_FAILURES:
+                    sys.exit(f"stopped after {in_a_row} failed uploads in a row")
                 continue
-            if mark in shown:
-                current += 1
-                continue
-            if len(data) > MAX_BYTES:
-                print(f"TOO BIG {title['name']}, {what}: {len(data)} bytes")
-                continue
-            if MODE == "upload":
-                try:
-                    upload(target, kind, name, data, mark)
-                except RuntimeError as error:
-                    failed += 1
-                    in_a_row += 1
-                    print(f"FAILED {title['name']}, {what}: {error}")
-                    if in_a_row == MAX_FAILURES:
-                        sys.exit(f"stopped after {in_a_row} failed uploads in a row")
-                    continue
-                in_a_row = 0
-            changed += 1
-            print(f"{'UPLOADED' if MODE == 'upload' else 'WOULD UPLOAD'} {title['name']}, {what}")
+            in_a_row = 0
+        changed += 1
+        print(f"{'UPLOADED' if MODE == 'upload' else 'WOULD UPLOAD'} {title['name']}, {what}")
     missing = sum(not title["set"] for title in titles.values())
     print(f"{len(titles)} titles, {missing} without a picture set; pictures: {current} already right, "
           f"{changed} {'uploaded' if MODE == 'upload' else 'to upload'}, {failed} failed")
