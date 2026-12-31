@@ -78,7 +78,8 @@ here so Renovate can bump the pinned actions inside `.github/workflows/`, and in
 companion repos for release automation. konflate, the Flux commit statuses and the
 `Silo Update Test` status do not use that App. They post as `materia-status` (item
 `github-status`), which is installed on this repo only and can write checks, commit
-statuses and pull requests, but no files. The Ansible job uses its own, [Environment-scoped](#credentials-and-host-keys) token.
+statuses and pull requests, but no files. The Ansible job uses its own,
+[Environment-scoped](#credentials-and-host-keys) token.
 
 **No workflow that runs a branch's code can read the `ci` vault.** (The Ansible job's
 token is the one exception to the wider rule: a branch dispatch can use it, but like every

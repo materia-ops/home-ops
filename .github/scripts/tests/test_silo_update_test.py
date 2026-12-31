@@ -5,6 +5,7 @@ import io
 import json
 import os
 import pathlib
+import re
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -17,7 +18,8 @@ OLD, NEW = f"0.24.2@sha256:{'a' * 64}", f"0.25.0@sha256:{'b' * 64}"
 ENV = {
     "AUTHOR": "materia-minion[bot]", "CONTEXT": "Silo Update Test", "FILE": "silo.yaml", "GITHUB_TOKEN": "t",
     "IMAGE": IMAGE, "POLL_SECONDS": "0.001", "REPOSITORY": "materia-ops/home-ops", "TEMPLATE": "silo-update-test-run"}
-SUCCESS = json.dumps({"state": "success", "summary": "ready in 9s"})
+READY = "ready in 9s, database changes: 4, no rows lost"
+SUCCESS = json.dumps({"state": "success", "summary": READY})
 
 with mock.patch.dict(os.environ, ENV):
     spec = importlib.util.spec_from_file_location("poll", SCRIPT)
@@ -93,7 +95,7 @@ class PollerTest(unittest.TestCase):
     def test_tests_the_proposed_image_and_posts_the_verdict(self):
         world = self.play(World([pull()], pod=ended(SUCCESS)))
         self.assertEqual([entry[:2] for entry in world.posted], [("1" * 40, "pending"), ("1" * 40, "success")])
-        self.assertEqual(world.posted[1][2], "0.25.0: ready in 9s")
+        self.assertEqual(world.posted[1][2], f"0.25.0: {READY}")
         job = world.created[0]
         self.assertEqual(job["spec"]["template"]["spec"]["containers"][0]["image"], f"{IMAGE}:{NEW}")
         self.assertEqual(world.deleted, [job["metadata"]["name"]])
@@ -132,13 +134,35 @@ class PollerTest(unittest.TestCase):
         waiting = {"status": {"containerStatuses": [
             {"name": "silo", "state": {"waiting": {"reason": "ImagePullBackOff"}}}]}}
         for pod, words in ((None, "did not finish in time"), (waiting, "silo is waiting: ImagePullBackOff"),
-                           (ended("not json", 1, "Error"), "silo ended with Error (1)"),
-                           (ended('{"state":"great","summary":"x"}', 1, "Error"), "silo ended with Error (1)")):
+                           (ended(None, 1, "Error"), "silo ended with Error (1)")):
             with self.subTest(words=words):
                 world = self.play(World([pull()], pod=pod, job="Failed"))
                 self.assertEqual(world.posted[-1][1], "error")
                 self.assertIn(words, world.posted[-1][2])
                 self.assertEqual(len(world.deleted), 1)
+
+    def test_never_posts_text_of_the_image_under_test(self):
+        for state, summary in (("success", "leaked-value"), ("success", f"{READY} leaked-value"), ("success", f"{READY}\n"),
+                               ("failure", READY), ("failure", "ready after 9s, but fewer rows in: leaked-value"),
+                               ("success", "ready in 12345678s, database changes: 4, no rows lost"),
+                               ("leaked-value", READY), ("success", ["leaked-value"]), (["leaked-value"], READY)):
+            for message in (json.dumps({"state": state, "summary": summary}), "leaked-value", '"leaked-value"'):
+                with self.subTest(message=message):
+                    world = self.play(World([pull()], pod=ended(message)))
+                    self.assertEqual(world.posted[-1][1:], ("error", "0.25.0: the test gave an answer in an unknown form"))
+
+    def test_knows_every_sentence_of_the_check_script(self):
+        script = SCRIPT.with_name("check.sh").read_text(encoding="utf-8")
+        said = re.findall(r'verdict (success|failure|error) "([^"]+)"', script)
+        said.append(("error", re.search(r'summary="([^"$]+)"', script)[1]))
+        self.assertEqual(len(said), 11)
+        for state, sentence in said:
+            summary = re.sub(r"\$\{\w+\}", "7", sentence.replace("${lost[*]}", "media_items users"))
+            with self.subTest(summary=summary):
+                verdict = ended(json.dumps({"state": state, "summary": summary}))
+                self.assertEqual(poll.verdict_of(verdict), (state, summary))
+        tables = re.search(r"TABLES=\((.*?)\)", script)[1].split()
+        self.assertEqual(poll.TABLE, f"(?:{'|'.join(tables)})")
 
     def test_picks_up_a_test_that_an_earlier_run_started(self):
         world = World([pull()], pod=ended(SUCCESS))

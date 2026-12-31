@@ -241,7 +241,9 @@ Defence in depth, roughly outermost-in:
 - **`Silo Update Test` is red on a Silo PR** → `failure`: that version did not start,
   stopped, ran out of memory or lost rows on a copy of the database, so do not merge it
   yet. `error`: nothing was tested, and it is tried again after three hours. The test's
-  pod is deleted at its end; its log stays in VictoriaLogs, namespace `update-test`.
+  pod is deleted at its end; its log stays in VictoriaLogs, namespace `update-test`. The
+  status carries only sentences that `poll.py` lists, because it is public: a new one in
+  `check.sh` needs its line there.
 - **`SiloUpdateTestStale`, or `KubeJobFailed` on a `silo-update-test-poller` Job** → the
   Job's log names the API and the HTTP code that refused it. No Job, or a Job with no
   log: the CronJob is suspended or gone, or the `silo-update-test-github` ExternalSecret
