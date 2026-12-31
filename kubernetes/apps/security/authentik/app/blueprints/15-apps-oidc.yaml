@@ -310,6 +310,14 @@ entries:
     attrs:
       order: 0
 
+  - id: vitrine_members_policy_binding
+    model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf vitrine_application
+      group: !Find [authentik_core.group, [name, "members"]]
+    attrs:
+      order: 10
+
   # ════════════════════════════════════════════════════════════════════════════
   # Media
   # ════════════════════════════════════════════════════════════════════════════
