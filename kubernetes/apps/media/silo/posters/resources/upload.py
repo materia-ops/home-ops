@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Give Silo the posters that Posterflow has prepared.
+"""Give Silo the pictures that Posterflow has prepared.
 
 Reads SILO_URL, SILO_API_KEY (an unscoped administrator key), ASSETS (one folder
-per title holding poster.jpg and SeasonNN.jpg) and LIBRARIES (comma-separated
-library folders as Silo sees them). A title gets the set whose folder has the
-same name as its media folder. MODE=list logs what would change, MODE=upload
-uploads it, which also locks that poster in Silo.
+per title holding poster, SeasonNN, background, logo and SnnEnn pictures) and
+LIBRARIES (comma-separated library folders as Silo sees them). A title gets the
+set whose folder has the same name as its media folder. Posters go to every
+title. Backdrops, logos and title cards go to the titles in ARTWORK_FOR:
+comma-separated IMDb IDs, or all. MODE=list logs what would change, MODE=upload
+uploads it, posters first, which also locks that picture in Silo.
 
-A poster Silo already shows is skipped, so a run that stops early is finished by
-the next one. Any other poster is replaced, one chosen by hand included. Exits 1
-when Silo cannot be reached, a library has no titles, or any poster fails.
+A picture Silo already shows is skipped, so a run that stops early is finished by
+the next one. Any other picture is replaced, one chosen by hand included. Exits 1
+when Silo cannot be reached, a library has no titles, or any picture fails.
 """
 import hashlib
 import http.client
@@ -25,6 +27,7 @@ import uuid
 
 URL = os.environ.get("SILO_URL", "").rstrip("/")
 KEY = os.environ.get("SILO_API_KEY", "").strip()
+ARTWORK_FOR = {title.strip() for title in os.environ.get("ARTWORK_FOR", "").split(",") if title.strip()}
 ASSETS = os.environ.get("ASSETS", "/posters")
 LIBRARIES = [path.strip().rstrip("/") for path in os.environ.get("LIBRARIES", "").split(",") if path.strip()]
 MODE = os.environ.get("MODE", "list")
@@ -32,7 +35,10 @@ ATTEMPTS = 3
 MAX_BYTES = 10 * 1024 * 1024
 MAX_FAILURES = 5
 REQUEST_TIMEOUT = 120
-SEASON = re.compile(r"Season(\d+)\.jpg")
+CARD = re.compile(r"S(\d+)E(\d+)")
+IMDB_ID = re.compile(r"\[imdb-(tt\d+)\]")
+SEASON = re.compile(r"Season(\d+)")
+TYPES = {".jpeg": "image/jpeg", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 
 
 def call(path, params=None, body=None, headers=None):
@@ -103,37 +109,67 @@ def find_titles(sets):
     return titles
 
 
-def read_poster(folder, name):
+def find_artwork(profile):
+    """Return the addresses of the backdrop and logo that Silo shows for each title."""
+    return {item["content_id"]: {"backdrop": item.get("backdrop_url") or "", "logo": item.get("logo_url") or ""}
+            for kind in ("movie", "series")
+            for item in pages("/catalog", {"limit": 200, "type": kind}, {"X-Profile-Id": profile})}
+
+
+def read_picture(folder, name, kind):
     """Return the file and the part of Silo's address for it: the first 8 digits of its SHA-256."""
     with open(os.path.join(ASSETS, folder, name), "rb") as file:
         data = file.read()
-    return data, f"/{hashlib.sha256(data).hexdigest()[:8]}/poster/"
+    return data, f"/{hashlib.sha256(data).hexdigest()[:8]}/{kind}/"
 
 
-def upload(content_id, data, mark):
+def upload(content_id, kind, name, data, mark):
     boundary = uuid.uuid4().hex
+    extension = os.path.splitext(name)[1].lower()
     body = b"".join([
-        f'--{boundary}\r\nContent-Disposition: form-data; name="type"\r\n\r\nposter\r\n'.encode(),
-        f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="poster.jpg"\r\n'.encode(),
-        b"Content-Type: image/jpeg\r\n\r\n", data, f"\r\n--{boundary}--\r\n".encode()])
+        f'--{boundary}\r\nContent-Disposition: form-data; name="type"\r\n\r\n{kind}\r\n'.encode(),
+        f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="{kind}{extension}"\r\n'.encode(),
+        f"Content-Type: {TYPES[extension]}\r\n\r\n".encode(), data, f"\r\n--{boundary}--\r\n".encode()])
     path = f"/admin/items/{urllib.parse.quote(content_id, safe='')}/images/upload"
     stored = call(path, body=body, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"}).get("stored_path", "")
     if mark not in stored:
         sys.exit(f"Silo stored an upload as {stored}, so the next run could not tell that it is there")
 
 
-def wanted_posters(content_id, title, profile):
-    files = sorted(os.listdir(os.path.join(ASSETS, title["set"])))
-    if "poster.jpg" in files:
-        yield content_id, "poster", title["poster"], "poster.jpg"
-    numbers = {int(match[1]): name for name in files if (match := SEASON.fullmatch(name))}
-    if not title["series"] or not numbers:
-        return
-    path = f"/catalog/series/{urllib.parse.quote(content_id, safe='')}/seasons"
-    for season in pages(path, headers={"X-Profile-Id": profile}):
-        name = numbers.get(season["season_number"])
-        if name:
-            yield season["content_id"], f"season {season['season_number']}", season.get("poster_url") or "", name
+def wants_artwork(folder):
+    return "all" in ARTWORK_FOR or not ARTWORK_FOR.isdisjoint(IMDB_ID.findall(folder))
+
+
+def wanted_pictures(content_id, title, artwork, profile):
+    """Yield the item, what to call the picture in the log, its kind, the address Silo shows and the file."""
+    files = {}
+    for name in sorted(os.listdir(os.path.join(ASSETS, title["set"]))):
+        stem, extension = os.path.splitext(name)
+        if extension.lower() in TYPES:
+            files[stem] = name
+    if "poster" in files:
+        yield content_id, "poster", "poster", title["poster"], files["poster"]
+    extras = wants_artwork(title["set"])
+    posters = {int(match[1]): name for stem, name in files.items() if (match := SEASON.fullmatch(stem))}
+    cards = {(int(match[1]), int(match[2])): name for stem, name in files.items()
+             if extras and (match := CARD.fullmatch(stem))}
+    if title["series"] and (posters or cards):
+        path = f"/catalog/series/{urllib.parse.quote(content_id, safe='')}/seasons"
+        seasons = {season["season_number"]: season for season in pages(path, headers={"X-Profile-Id": profile})}
+        for number in sorted(seasons.keys() & posters.keys()):
+            season = seasons[number]
+            yield season["content_id"], f"season {number}", "poster", season.get("poster_url") or "", posters[number]
+        for number in sorted(seasons.keys() & {season for season, _ in cards}):
+            for episode in pages(f"{path}/{number}/episodes", headers={"X-Profile-Id": profile}):
+                name = cards.get((number, episode["episode_number"]))
+                if name:
+                    what = f"title card S{number:02}E{episode['episode_number']:02}"
+                    yield episode["content_id"], what, "still", episode.get("still_url") or "", name
+    for stem, kind in (("background", "backdrop"), ("logo", "logo")):
+        if extras and stem in files:
+            if content_id not in artwork:
+                raise RuntimeError(f"Silo's catalogue does not list it, so its {kind} is not known")
+            yield content_id, kind, kind, artwork[content_id][kind], files[stem]
 
 
 def main():
@@ -143,51 +179,59 @@ def main():
         sys.exit("SILO_API_KEY holds characters that no API key has")
     sets = {entry.name for entry in os.scandir(ASSETS) if entry.is_dir()}
     if not sets:
-        sys.exit(f"{ASSETS} holds no poster sets")
+        sys.exit(f"{ASSETS} holds no picture sets")
     profile = next((p["id"] for p in call("/profiles")["items"] if p.get("is_primary")), None)
     if not profile:
         sys.exit("SILO_API_KEY is not a key for a whole administrator account")
     titles = find_titles(sets)
     current = changed = failed = in_a_row = 0
+    artwork = {}
+    if ARTWORK_FOR:
+        try:
+            artwork = find_artwork(profile)
+        except (KeyError, RuntimeError) as error:
+            failed += 1
+            print(f"FAILED to list the backdrops and logos: {error!r}")
+    pictures = []
     for content_id, title in sorted(titles.items(), key=lambda entry: entry[1]["name"]):
         if not title["set"]:
             print(f"NO SET {title['name']}: {', '.join(sorted(title['folders']))}")
             continue
-        posters = []
         try:
-            for poster in wanted_posters(content_id, title, profile):
-                posters.append(poster)
+            for picture in wanted_pictures(content_id, title, artwork, profile):
+                pictures.append((title, *picture))
         except (KeyError, OSError, RuntimeError) as error:
             failed += 1
             print(f"FAILED {title['name']}: {error!r}")
-        for target, what, shown, name in posters:
+    pictures.sort(key=lambda picture: picture[3] != "poster")
+    for title, target, what, kind, shown, name in pictures:
+        try:
+            data, mark = read_picture(title["set"], name, kind)
+        except OSError as error:
+            failed += 1
+            print(f"FAILED {title['name']}, {what}: {error}")
+            continue
+        if mark in shown:
+            current += 1
+            continue
+        if len(data) > MAX_BYTES:
+            print(f"TOO BIG {title['name']}, {what}: {len(data)} bytes")
+            continue
+        if MODE == "upload":
             try:
-                data, mark = read_poster(title["set"], name)
-            except OSError as error:
+                upload(target, kind, name, data, mark)
+            except RuntimeError as error:
                 failed += 1
+                in_a_row += 1
                 print(f"FAILED {title['name']}, {what}: {error}")
+                if in_a_row == MAX_FAILURES:
+                    sys.exit(f"stopped after {in_a_row} failed uploads in a row")
                 continue
-            if mark in shown:
-                current += 1
-                continue
-            if len(data) > MAX_BYTES:
-                print(f"TOO BIG {title['name']}, {what}: {len(data)} bytes")
-                continue
-            if MODE == "upload":
-                try:
-                    upload(target, data, mark)
-                except RuntimeError as error:
-                    failed += 1
-                    in_a_row += 1
-                    print(f"FAILED {title['name']}, {what}: {error}")
-                    if in_a_row == MAX_FAILURES:
-                        sys.exit(f"stopped after {in_a_row} failed uploads in a row")
-                    continue
-                in_a_row = 0
-            changed += 1
-            print(f"{'UPLOADED' if MODE == 'upload' else 'WOULD UPLOAD'} {title['name']}, {what}")
+            in_a_row = 0
+        changed += 1
+        print(f"{'UPLOADED' if MODE == 'upload' else 'WOULD UPLOAD'} {title['name']}, {what}")
     missing = sum(not title["set"] for title in titles.values())
-    print(f"{len(titles)} titles, {missing} without a poster set; posters: {current} already right, "
+    print(f"{len(titles)} titles, {missing} without a picture set; pictures: {current} already right, "
           f"{changed} {'uploaded' if MODE == 'upload' else 'to upload'}, {failed} failed")
     if failed:
         sys.exit(1)
