@@ -47,6 +47,10 @@ selector:
 apiVersion: v1alpha1
 kind: EthernetConfig
 name: enp3s0
+flowControl:
+  autoneg: false
+  rx: true
+  tx: true
 rings:
   rx: 4096
   tx: 1024
@@ -54,6 +58,10 @@ rings:
 apiVersion: v1alpha1
 kind: EthernetConfig
 name: enp4s0
+flowControl:
+  autoneg: false
+  rx: true
+  tx: true
 rings:
   rx: 4096
   tx: 1024
