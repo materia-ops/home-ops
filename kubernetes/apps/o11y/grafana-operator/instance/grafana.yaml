@@ -115,3 +115,5 @@ spec:
           storage: 10Gi
       storageClassName: ceph-block
   disableDefaultSecurityContext: All
+  # renovate: datasource=docker depName=docker.io/grafana/grafana
+  version: 12.4.1
