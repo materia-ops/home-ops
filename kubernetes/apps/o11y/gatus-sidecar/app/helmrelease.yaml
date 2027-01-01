@@ -46,7 +46,6 @@ spec:
       annotations:
         gatus.home-operations.com/enabled: "false"
       hostnames:
-        - "{{ .Release.Name }}.materia.wtf"
         - status.materia.wtf
       parentRefs:
         # Internal only: the status page exposes the full internal service +
