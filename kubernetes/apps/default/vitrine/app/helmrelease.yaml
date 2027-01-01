@@ -31,7 +31,7 @@ spec:
               VITRINE_OIDC_NAME: Authentik
               VITRINE_OIDC_SCOPES: openid profile verified-email
               VITRINE_PASSWORD_LOGIN: "false"
-              VITRINE_PUBLIC_URL: https://vitrine.materia.wtf
+              VITRINE_PUBLIC_URL: https://docs.materia.wtf
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -77,7 +77,7 @@ spec:
     route:
       app:
         hostnames:
-          - "{{ .Release.Name }}.materia.wtf"
+          - docs.materia.wtf
           - "{{ .Release.Name }}-content.materia.wtf"
         parentRefs:
           - name: envoy-internal
