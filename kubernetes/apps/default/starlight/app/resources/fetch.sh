@@ -17,7 +17,7 @@ fetch() {
   ln -s "$new" /site/next && mv -fT /site/next /site/current || return 1
   for dir in /site/*/; do
     name=$(basename "$dir")
-    case "$name" in "$new" | "$old" | current | lost+found) ;; *) rm -rf "$dir" ;; esac
+    case "$name" in "$new" | "$old" | current | lost+found | pulls) ;; *) rm -rf "$dir" ;; esac
   done
   rm -rf /tmp/pull
   echo "now serving $digest"
