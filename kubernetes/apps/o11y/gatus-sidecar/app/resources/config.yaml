@@ -343,6 +343,141 @@ storage:
   caching: true
   path: ${GATUS_CONFIG_PATH}/gatus.db
 ui:
+  custom-css: |
+    :root:root {
+      --accent: 214 28% 95%;
+      --accent-foreground: 220 29% 6%;
+      --background: 220 23.1% 97.5%;
+      --border: 213 14% 85%;
+      --card: 0 0% 100%;
+      --card-foreground: 220 29% 6%;
+      --destructive: 358.8 61% 50.8%;
+      --destructive-foreground: 0 0% 100%;
+      --foreground: 213.3 13.6% 25.9%;
+      --input: 214.5 15.2% 57.5%;
+      --materia-accent-text: #773BC3;
+      --materia-border-control: #8290A3;
+      --materia-border-line: #D3D8DE;
+      --materia-danger-bg: #FFDDDD;
+      --materia-danger-mark: #C51A2B;
+      --materia-danger-text: #B11D29;
+      --materia-link: #0F43D7;
+      --materia-link-hover: #0833B0;
+      --materia-success-bg: #E0F7E9;
+      --materia-success-mark: #24986E;
+      --materia-success-text: #00704E;
+      --materia-warning-bg: #FFECCA;
+      --materia-warning-mark: #B6780B;
+      --materia-warning-text: #865600;
+      --muted: 214 28% 95%;
+      --muted-foreground: 215 12% 40%;
+      --popover: 0 0% 100%;
+      --popover-foreground: 213.3 13.6% 25.9%;
+      --primary: 219.9 84.9% 53.1%;
+      --primary-foreground: 0 0% 100%;
+      --ring: 264.5 66.2% 59.4%;
+      --secondary: 214 28% 95%;
+      --secondary-foreground: 213.3 13.6% 25.9%;
+    }
+    :root:root.dark {
+      --accent: 210 29.5% 17.3%;
+      --accent-foreground: 214 33% 96%;
+      --background: 210 33.3% 9.4%;
+      --border: 211.1 24.3% 21.8%;
+      --card: 210 31.4% 13.7%;
+      --card-foreground: 214 33% 96%;
+      --destructive: 354.9 67.2% 52.2%;
+      --destructive-foreground: 0 0% 100%;
+      --foreground: 213 18.5% 78.8%;
+      --input: 210 14.6% 48.2%;
+      --materia-accent-text: #B38FF6;
+      --materia-border-control: #697B8D;
+      --materia-border-line: #2A3745;
+      --materia-danger-bg: #4D121B;
+      --materia-danger-mark: #ED4851;
+      --materia-danger-text: #F88280;
+      --materia-link: #7BA4FF;
+      --materia-link-hover: #A9C4FF;
+      --materia-success-bg: #152B1F;
+      --materia-success-mark: #65D1A0;
+      --materia-success-text: #65D1A0;
+      --materia-warning-bg: #3B270C;
+      --materia-warning-mark: #EBAF37;
+      --materia-warning-text: #EBAF37;
+      --muted: 210 29.5% 17.3%;
+      --muted-foreground: 210 15% 60%;
+      --popover: 212 30.6% 19.2%;
+      --popover-foreground: 213 18.5% 78.8%;
+      --primary: 220 90.3% 55.7%;
+      --primary-foreground: 0 0% 100%;
+      --ring: 259.7 85.4% 83.9%;
+      --secondary: 210 29.5% 17.3%;
+      --secondary-foreground: 213 18.5% 78.8%;
+    }
+    :root:root h1,
+    :root:root h2 {
+      color: hsl(var(--card-foreground));
+    }
+    :root:root .bg-green-400,
+    :root:root .bg-green-500,
+    :root:root .bg-green-700 {
+      background-color: var(--materia-success-mark);
+    }
+    :root:root .bg-green-500.text-white {
+      background-color: var(--materia-success-bg);
+      color: var(--materia-success-text);
+    }
+    :root:root .bg-red-400,
+    :root:root .bg-red-500,
+    :root:root .bg-red-700 {
+      background-color: var(--materia-danger-mark);
+    }
+    :root:root .bg-destructive.text-destructive-foreground,
+    :root:root .bg-red-600.text-white {
+      background-color: var(--materia-danger-bg);
+      box-shadow: inset 0 0 0 1px var(--materia-danger-mark);
+      color: var(--materia-danger-text);
+    }
+    :root:root .bg-yellow-400 {
+      background-color: var(--materia-warning-mark);
+    }
+    :root:root .bg-yellow-500.text-white {
+      background-color: var(--materia-warning-bg);
+      color: var(--materia-warning-text);
+    }
+    :root:root .bg-gray-200.flex-1 {
+      background-color: var(--materia-border-line);
+    }
+    :root:root .bg-red-500.flex-1,
+    :root:root .bg-red-700.flex-1 {
+      background-image: linear-gradient(transparent 40%, hsl(var(--card)) 40%, hsl(var(--card)) 60%, transparent 60%);
+    }
+    :root:root .bg-green-700.flex-1,
+    :root:root .bg-red-700.flex-1 {
+      box-shadow: 0 0 0 2px var(--materia-accent-text);
+    }
+    :root:root .text-emerald-800 {
+      color: var(--materia-link);
+    }
+    :root:root .text-emerald-800:hover,
+    :root:root .hover\:text-primary:hover {
+      color: var(--materia-link-hover);
+    }
+    :root:root .text-green-500 {
+      color: var(--materia-success-text);
+    }
+    :root:root .text-green-600 {
+      color: var(--materia-success-mark);
+    }
+    :root:root .text-red-500 {
+      color: var(--materia-danger-text);
+    }
+    :root:root .text-yellow-500 {
+      color: var(--materia-warning-text);
+    }
+    :root:root select {
+      border-color: var(--materia-border-control);
+    }
   title: Status | Gatus
   header: Status
   logo: https://avatars.githubusercontent.com/u/31232305
