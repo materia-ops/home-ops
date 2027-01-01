@@ -379,7 +379,7 @@ entries:
       client_secret: !Env CALIBRE_CLIENT_SECRET
       client_type: confidential
       redirect_uris:
-        - url: https://calibre.materia.wtf/login/generic/authorized
+        - url: https://bookshelf.materia.wtf/login/generic/authorized
           matching_mode: strict
       signing_key: !KeyOf oidc_signing_key
       authorization_flow:
@@ -402,7 +402,7 @@ entries:
       name: Calibre
       provider: !KeyOf calibre_provider
       group: members
-      meta_launch_url: https://calibre.materia.wtf
+      meta_launch_url: https://bookshelf.materia.wtf
       meta_description: eBook library
       meta_icon: application-icons/svg/calibre-web.svg
       open_in_new_tab: true
@@ -769,7 +769,7 @@ entries:
       client_secret: !Env SHELFMARK_CLIENT_SECRET
       client_type: confidential
       redirect_uris:
-        - url: https://shelfmark.materia.wtf/api/auth/oidc/callback
+        - url: https://bookstore.materia.wtf/api/auth/oidc/callback
           matching_mode: strict
       signing_key:
         !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
@@ -793,7 +793,7 @@ entries:
       name: Shelfmark
       provider: !KeyOf shelfmark_provider
       group: media
-      meta_launch_url: https://shelfmark.materia.wtf
+      meta_launch_url: https://bookstore.materia.wtf
       meta_description: Book search & downloads
       meta_icon: application-icons/png/calibre-web-automated-book-downloader.png
       open_in_new_tab: true

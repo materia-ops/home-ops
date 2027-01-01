@@ -18,11 +18,13 @@ flowchart TD
     subgraph homeops["home-ops"]
         disp --> ren[Renovate run] --> bump[Bump PR]
         pr[Manual PR] --> checks
-        bump --> checks{"PR checks:<br/>konflate diff + status<br/>Image Pull verify"}
+        bump --> checks{"Required checks:<br/>Image Pull, Repo Lint,<br/>Rook Chart Check, Secret Scan"}
+        pr & bump -.-> report["Not required:<br/>konflate diff, Claude Review"]
         checks -->|merge to main| main[main]
     end
     main -->|webhook / poll| flux[Flux reconcile]
     flux --> cluster[(matalos cluster)]
+    main -->|"infrastructure/ or talos/nodes/"| appr{Maintainer approves} --> ans["Ansible: Pi-holes, Proxmox host, PiKVM"]
 ```
 
 Nothing deploys to the cluster from CI: CI validates, and **Flux is the only deployer**.
