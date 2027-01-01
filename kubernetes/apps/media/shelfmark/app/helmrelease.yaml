@@ -22,7 +22,7 @@ spec:
               tag: v1.9.1@sha256:6dfa08d02fa72876f3420d39ab482dbe9613a09998d00048dd9ae26b5a297267
             env:
               AUTH_METHOD: oidc
-              CERTIFICATE_VALIDATION: disabled
+              CERTIFICATE_VALIDATION: enabled
               CUSTOM_DNS: cloudflare
               DIRECT_DOWNLOAD_ENABLED: false
               FLASK_PORT: &port 8084
