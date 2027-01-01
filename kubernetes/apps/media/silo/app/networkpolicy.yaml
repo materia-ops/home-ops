@@ -33,6 +33,14 @@ spec:
                 - sonarr-anime
                 - tracearr
       toPorts: *http
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: o11y
+            app.kubernetes.io/name: vmagent
+      toPorts:
+        - ports:
+            - port: "9091"
+              protocol: TCP
     - fromEntities:
         - host
       toPorts: *http
