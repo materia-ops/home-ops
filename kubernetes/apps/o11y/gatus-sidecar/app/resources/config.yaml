@@ -163,6 +163,15 @@ endpoints:
       ignore-redirect: true
     conditions:
       - "[STATUS] == 302"
+  - name: grafana-own-login-guard
+    group: security
+    url: https://grafana.materia.wtf/login
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+    conditions:
+      - "[STATUS] == 200"
+      - '[BODY] == pat(*"disableLoginForm":false*)'
   - name: grafana-sso-guard
     group: security
     url: https://grafana.materia.wtf
