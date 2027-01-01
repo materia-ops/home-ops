@@ -337,6 +337,14 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
       - "[BODY] == fresh"
+  - name: vitrine
+    group: services
+    url: https://artifacts.materia.wtf/healthz
+    interval: 1m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+    conditions:
+      - "[STATUS] == 200"
 metrics: true
 storage:
   type: sqlite
