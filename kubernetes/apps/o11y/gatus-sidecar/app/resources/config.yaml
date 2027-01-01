@@ -328,6 +328,15 @@ endpoints:
       dns-resolver: udp://192.168.1.2:53
     conditions:
       - "[STATUS] == 200"
+  - name: starlight
+    group: services
+    url: https://docs.materia.wtf/_open/state
+    interval: 1m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY] == fresh"
 metrics: true
 storage:
   type: sqlite
