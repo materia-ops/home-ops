@@ -429,9 +429,7 @@ transitive pins without regenerating their hashes. Updates to the image inputs (
 Dockerfile's base images, both requirements files) are grouped and open weekly, before
 6am Monday, because each image change triggers a full Apply on merge. Up to three PRs
 can open: **ansible job image**, a separate one for a major or 0.x-minor bump, and lock
-maintenance, which refreshes the transitive pins. The monthly schedule in the
-`pip-compile` block of `.renovaterc.json5` has no effect, because the group rule's
-schedule overrides it.
+maintenance, which refreshes the transitive pins.
 
 **Coupled holds.** Two `allowedVersions` holds in `.renovaterc.json5` keep the image on
 a working combination:
