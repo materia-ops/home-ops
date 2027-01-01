@@ -65,9 +65,9 @@ Defence in depth, roughly outermost-in:
   Backblaze B2 — see
   [disaster-recovery.md](./disaster-recovery.md#postgres-cloudnativepg).
 - **Not backed up** — VictoriaMetrics, VictoriaLogs, Alertmanager, Grafana and Gatus in
-  `o11y`, tracearr's Dragonfly, raidscope's reports, the GeoIP mirror and
-  the AzerothCore client data. Their volumes start empty after a rebuild, and the client data has to be
-  extracted again by hand.
+  `o11y`, tracearr's Dragonfly, raidscope's reports, the GeoIP mirror, the docs
+  site and the AzerothCore client data. Their volumes start empty after a rebuild. The docs
+  site fetches itself again, and the client data has to be extracted again by hand.
 - **DNS resilience** — two Pi-holes on separate Pis; Ansible rolls DNS changes
   one Pi at a time with a resolve check between hosts.
 - **Pi-hole API access** — three layers. FTL's `webserver.acl` (Ansible `pihole` role)
