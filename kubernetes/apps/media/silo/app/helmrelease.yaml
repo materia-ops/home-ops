@@ -34,6 +34,7 @@ spec:
               SILO_CONFIG_FILE: /etc/silo/deployment.yaml
               SILO_JELLYFIN_ENABLED: "false"
               SILO_LAN_DISCOVERY: "false"
+              SILO_METRICS_LISTEN: 0.0.0.0:9091
               SILO_NET_DIRECT_UDP_PORT: "off"
               SILO_PUBLIC_URL: https://silo.materia.wtf
               SILO_SIGNUP_ENABLED: "false"
@@ -91,7 +92,7 @@ spec:
                 cpu: 100m
                 memory: 1Gi
               limits:
-                memory: 8Gi
+                memory: 12Gi
     defaultPodOptions:
       affinity:
         podAntiAffinity:
@@ -127,6 +128,12 @@ spec:
         ports:
           http:
             port: *port
+          metrics:
+            port: 9091
+    serviceMonitor:
+      app:
+        endpoints:
+          - port: metrics
     route:
       app:
         hostnames:

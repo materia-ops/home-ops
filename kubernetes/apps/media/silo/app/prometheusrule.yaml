@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: silo-rules
+spec:
+  groups:
+    - name: silo.rules
+      rules:
+        - alert: SiloDatabaseConnectionsLow
+          expr: |-
+            sum by (role) (silo_postgres_pool_connections{namespace="media", job="silo", state="acquired"})
+              /
+            sum by (role) (silo_postgres_pool_connections{namespace="media", job="silo", state="maximum"})
+            > 0.9
+          for: 5m
+          annotations:
+            summary: >-
+              Silo uses {{ $value | humanizePercentage }} of its database connections; pages load slowly until some are free. Check the load on postgres-silo.
+          labels:
+            severity: warning
+        - alert: SiloJobStuck
+          expr: |-
+            time() - min by (queue) (silo_queue_oldest_requested_timestamp_seconds{namespace="media", job="silo", queue!~"downloads|matching_.+|.+_delivery", state="queued"}) > 7200
+          for: 15m
+          annotations:
+            summary: >-
+              A Silo background job in the queue {{ $labels.queue }} has waited {{ $value | humanizeDuration }}. Check Admin, Server, Scheduled Tasks in Silo. A large import can cause this too.
+          labels:
+            severity: warning

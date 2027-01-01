@@ -1,0 +1,123 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: silo
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  json: |-
+    {
+      "title": "Silo",
+      "uid": "silo",
+      "tags": ["media", "silo"],
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "refresh": "1m",
+      "time": {"from": "now-24h", "to": "now"},
+      "panels": [
+        {
+          "id": 1, "type": "stat", "title": "Silo answers",
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+          "targets": [{"refId": "A", "expr": "min(gatus_results_endpoint_success{group=\"services\", name=\"silo\"})"}],
+          "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []}
+        },
+        {
+          "id": 2, "type": "stat", "title": "FFmpeg processes now",
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+          "targets": [{"refId": "A", "expr": "sum(silo_resource_children_sampled{namespace=\"media\", job=\"silo\", workload=\"ffmpeg\"})"}],
+          "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}}, "overrides": []}
+        },
+        {
+          "id": 3, "type": "stat", "title": "Failed conversions (24h)",
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+          "targets": [{"refId": "A", "expr": "sum(increase(silo_subprocess_exits_total{namespace=\"media\", job=\"silo\", workload=~\"transcode|remux\", outcome=~\"error|start_error\"}[24h])) or vector(0)"}],
+          "fieldConfig": {"defaults": {"decimals": 0, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 1}]}}, "overrides": []}
+        },
+        {
+          "id": 4, "type": "stat", "title": "Longest wait of a background job",
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+          "targets": [{"refId": "A", "expr": "time() - min(silo_queue_oldest_requested_timestamp_seconds{namespace=\"media\", job=\"silo\", queue!~\"downloads|matching_.+|.+_delivery\", state=\"queued\"}) or vector(0)"}],
+          "fieldConfig": {"defaults": {"unit": "s", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 1800}, {"color": "red", "value": 7200}]}}, "overrides": []}
+        },
+        {
+          "id": 5, "type": "timeseries", "title": "Films and episodes started, by delivery (per hour)",
+          "description": "direct_play sends the file as it is, remux repackages it, video_transcode converts the picture.",
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+          "targets": [
+            {"refId": "A", "expr": "sum by (workload) (increase(silo_playback_routing_decisions_total{namespace=\"media\", job=\"silo\", outcome=\"selected\"}[1h]))", "legendFormat": "{{workload}}"},
+            {"refId": "B", "expr": "sum(increase(silo_playback_routing_decisions_total{namespace=\"media\", job=\"silo\", outcome!=\"selected\"}[1h]))", "legendFormat": "refused"}
+          ],
+          "fieldConfig": {"defaults": {"custom": {"fillOpacity": 10}}, "overrides": []}
+        },
+        {
+          "id": 6, "type": "timeseries", "title": "Conversions ended, by outcome (per hour)",
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+          "targets": [{"refId": "A", "expr": "sum by (workload, outcome) (increase(silo_subprocess_exits_total{namespace=\"media\", job=\"silo\", workload=~\"transcode|remux\"}[1h]))", "legendFormat": "{{workload}} {{outcome}}"}],
+          "fieldConfig": {"defaults": {"noValue": "No conversions", "custom": {"fillOpacity": 10}}, "overrides": []}
+        },
+        {
+          "id": 7, "type": "timeseries", "title": "Time to the first picture, p95 over a day, by app",
+          "description": "Reported by Silo's own apps only, so other apps such as Moonfin are missing. The Android app leaves out the time of the start request, and the Apple app sends no time.",
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+          "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le, client) (increase(silo_playback_first_frame_seconds_bucket{namespace=\"media\", job=\"silo\"}[1d])))", "legendFormat": "{{client}}"}],
+          "fieldConfig": {"defaults": {"unit": "s", "noValue": "No reports", "custom": {"fillOpacity": 10}}, "overrides": []}
+        },
+        {
+          "id": 8, "type": "timeseries", "title": "Share of play time spent buffering, average over a day, by app",
+          "description": "Reported by Silo's own apps only, so other apps such as Moonfin are missing.",
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+          "targets": [{"refId": "A", "expr": "sum by (client) (increase(silo_playback_stall_ratio_sum{namespace=\"media\", job=\"silo\"}[1d])) / (sum by (client) (increase(silo_playback_stall_ratio_count{namespace=\"media\", job=\"silo\"}[1d])) > 0)", "legendFormat": "{{client}}"}],
+          "fieldConfig": {"defaults": {"unit": "percentunit", "noValue": "No reports", "custom": {"fillOpacity": 10}}, "overrides": []}
+        },
+        {
+          "id": 9, "type": "timeseries", "title": "Background jobs waiting, by queue",
+          "description": "Includes jobs that wait for a later retry.",
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+          "targets": [{"refId": "A", "expr": "max by (queue) (silo_queue_items{namespace=\"media\", job=\"silo\", state=\"queued\"}) > 0", "legendFormat": "{{queue}}"}],
+          "fieldConfig": {"defaults": {"noValue": "Nothing waits", "custom": {"fillOpacity": 10}}, "overrides": []}
+        },
+        {
+          "id": 10, "type": "timeseries", "title": "Background work that failed, by type (per hour)",
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
+          "targets": [{"refId": "A", "expr": "sum by (workload, outcome) (increase(silo_work_attempts_total{namespace=\"media\", job=\"silo\", outcome=~\"error|timeout\"}[1h])) > 0", "legendFormat": "{{workload}} {{outcome}}"}],
+          "fieldConfig": {"defaults": {"noValue": "No failures", "custom": {"fillOpacity": 10}}, "overrides": []}
+        },
+        {
+          "id": 11, "type": "timeseries", "title": "Database connections in use",
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 28},
+          "targets": [
+            {"refId": "A", "expr": "sum by (role) (silo_postgres_pool_connections{namespace=\"media\", job=\"silo\", state=\"acquired\"})", "legendFormat": "{{role}} in use"},
+            {"refId": "B", "expr": "sum by (role) (silo_postgres_pool_connections{namespace=\"media\", job=\"silo\", state=\"maximum\"})", "legendFormat": "{{role}} maximum"}
+          ],
+          "fieldConfig": {"defaults": {"custom": {"fillOpacity": 10}}, "overrides": []}
+        },
+        {
+          "id": 12, "type": "timeseries", "title": "Memory",
+          "description": "The system takes file cache back when memory runs short.",
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 28},
+          "targets": [
+            {"refId": "A", "expr": "max(process_resident_memory_bytes{namespace=\"media\", job=\"silo\"})", "legendFormat": "Silo"},
+            {"refId": "B", "expr": "sum(silo_resource_children_resident_bytes{namespace=\"media\", job=\"silo\", workload=\"ffmpeg\"})", "legendFormat": "FFmpeg"},
+            {"refId": "C", "expr": "max(container_memory_working_set_bytes{namespace=\"media\", container=\"silo\"})", "legendFormat": "all, with file cache"},
+            {"refId": "D", "expr": "max(kube_pod_container_resource_limits{namespace=\"media\", container=\"silo\", resource=\"memory\"})", "legendFormat": "limit"}
+          ],
+          "fieldConfig": {"defaults": {"unit": "bytes", "custom": {"fillOpacity": 10}}, "overrides": []}
+        }
+      ]
+    }
