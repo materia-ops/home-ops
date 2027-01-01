@@ -3,14 +3,15 @@
  * colours. Grafana loads it in the browser on every page.
  *
  * The values are copies from palette/palette.json in materia-ops/.github, under
- * the same names: first dark, then light. Only the dark amber of the two
- * tile-warning lines differs. Grafana writes dark text on a colour only when
- * its brightness is above 180: #EBAF37 has 179.3, #EBB137 has 180.4.
+ * the same names: first dark, then light. Only the dark amber of tile-warning
+ * differs. Grafana writes dark text on a colour only when its brightness is
+ * above 180: #EBAF37 has 179.3, #EBB137 has 180.4.
  *
  * Every other theme that a person can choose stays as it is. If this script
  * fails or does not load, Grafana keeps its own colours.
  */
-define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEvent, config, getAppEvents }) => {
+define(['@grafana/data', '@grafana/runtime'], (data, { ThemeChangedEvent, config, getAppEvents }) => {
+  const { createTheme, fieldColorModeRegistry } = data;
   const palette = {
     'accent-fill': ['#286CF4', '#2266ED'],
     'accent-fill-hover': ['#195DE4', '#0D53D9'],
@@ -39,6 +40,7 @@ define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEv
     'info-mark': ['#4CAAD3', '#096C91'],
     'info-text': ['#6EADCA', '#1B688A'],
     link: ['#7BA4FF', '#0F43D7'],
+    'link-in-box-hover': ['#CCB5FC', '#582099'],
     'on-accent': ['#FFFFFF', '#FFFFFF'],
     'on-danger': ['#FFFFFF', '#FFFFFF'],
     'scale-4': ['#3D6BC2', '#6593EB'],
@@ -52,24 +54,47 @@ define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEv
     'success-bg': ['#152B1F', '#E0F7E9'],
     'success-mark': ['#65D1A0', '#24986E'],
     'success-text': ['#65D1A0', '#00704E'],
+    'syntax-variable': ['#4DBCC1', '#01727C'],
     'text-body': ['#BFC8D3', '#39414B'],
     'text-disabled': ['#535E69', '#9FA8B4'],
     'text-heading': ['#F1F4F8', '#0B0E14'],
     'text-muted': ['#8A99A8', '#5A6472'],
-    'tile-warning-mark': ['#EBB137', '#B6780B'],
-    'tile-warning-text': ['#EBB137', '#865600'],
+    'tile-warning': ['#EBB137', '#B6780B'],
     'warning-bg': ['#3B270C', '#FFECCA'],
     'warning-mark': ['#EBAF37', '#B6780B'],
     'warning-text': ['#EBAF37', '#865600'],
   };
 
+  /**
+   * The five shades of each hue, from super-light to dark: first for the dark
+   * theme, then for the light one. Where the palette has no further colour that
+   * can be told apart, two shades share one.
+   */
   const hues = {
-    red: ['danger-text', 'danger-text', 'danger-mark', 'danger-fill', 'danger-fill'],
-    orange: ['split-7', 'split-7', 'chart-2', 'split-6', 'split-6'],
-    yellow: ['tile-warning-mark', 'tile-warning-mark', 'tile-warning-mark', 'tile-warning-text', 'tile-warning-text'],
-    green: ['success-text', 'success-text', 'success-text', 'success-text', 'success-text'],
-    blue: ['scale-7', 'scale-6', 'scale-5', 'scale-4', 'scale-4'],
-    purple: ['chart-1', 'chart-1', 'chart-1', 'chart-1', 'chart-1'],
+    red: [
+      ['danger-text', 'danger-text', 'danger-mark', 'danger-fill', 'danger-fill'],
+      ['danger-fill', 'danger-fill', 'danger-mark', 'danger-text', 'danger-text'],
+    ],
+    orange: [
+      ['split-7', 'split-7', 'chart-2', 'split-6', 'split-6'],
+      ['split-6', 'split-6', 'chart-2', 'split-7', 'split-7'],
+    ],
+    yellow: [
+      ['tile-warning', 'tile-warning', 'tile-warning', 'tile-warning', 'tile-warning'],
+      ['warning-mark', 'warning-mark', 'warning-mark', 'warning-text', 'warning-text'],
+    ],
+    green: [
+      ['success-text', 'success-text', 'success-text', 'chart-5', 'chart-5'],
+      ['success-mark', 'success-mark', 'success-text', 'syntax-variable', 'syntax-variable'],
+    ],
+    blue: [
+      ['scale-7', 'scale-6', 'scale-5', 'scale-4', 'scale-4'],
+      ['scale-4', 'scale-5', 'scale-6', 'scale-7', 'scale-7'],
+    ],
+    purple: [
+      ['scale-7', 'focus', 'chart-1', 'chart-6', 'chart-6'],
+      ['scale-4', 'chart-1', 'accent-text', 'link-in-box-hover', 'link-in-box-hover'],
+    ],
   };
   const shades = ['super-light-', 'light-', '', 'semi-dark-', 'dark-'];
 
@@ -153,7 +178,7 @@ define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEv
       visualization: {
         hues: Object.entries(hues).map(([name, names]) => ({
           name,
-          shades: names.map((colour, i) => ({ name: shades[i] + name, color: c(colour) })),
+          shades: names[index].map((colour, i) => ({ name: shades[i] + name, color: c(colour) })),
         })),
         palette: lineColours(c),
       },
@@ -172,6 +197,21 @@ define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEv
     object?.forEachChild?.(recolour);
   };
 
+  /**
+   * Grafana builds a gradient such as Green-Yellow-Red once and then keeps it.
+   * Only the ones listed here follow the theme: clearing Viridis breaks it.
+   */
+  const renewGradients = (theme) => {
+    for (const id of ['GrYlRd', 'RdYlGr', 'BlYlRd', 'YlRd', 'BlPu', 'YlBl', 'blues', 'reds', 'greens', 'purples']) {
+      const mode = fieldColorModeRegistry?.getIfExists?.(`continuous-${id}`);
+      if (mode) {
+        mode.interpolator = undefined;
+        mode.reversedMode = undefined;
+        mode.getColors?.(theme);
+      }
+    }
+  };
+
   const themes = { Dark: materia('Dark', 'dark', 0), Light: materia('Light', 'light', 1) };
 
   /**
@@ -182,6 +222,7 @@ define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEv
     const theme = themes[current.name];
     if (theme && theme !== current) {
       const event = new ThemeChangedEvent(theme);
+      renewGradients(theme);
       config.theme2 = theme;
       getAppEvents().publish(event);
       recolour(window.__grafanaSceneContext);
