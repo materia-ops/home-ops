@@ -957,8 +957,11 @@ namespace) connected to `github://materia-ops/home-ops`:
 
 ## Companion repo pipelines
 
-Application code lives in separate repos; home-ops only ever consumes their published
-images by digest/semver. The pattern wow-panel and raidscope share:
+Application code lives in separate repos; home-ops consumes their published images by
+digest/semver. The one exception is the docs site: the private vault repo builds it and
+pushes it to GHCR as the OCI artifact `materia-docs:latest`, and the `starlight` app
+fetches the newest one every five minutes, so a changed note needs no commit here.
+The pattern wow-panel and raidscope share:
 
 1. Conventional Commits → **release-please** maintains a release PR
    (feat → minor, fix → patch, `feat!` → major).
