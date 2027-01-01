@@ -17,12 +17,10 @@
   // The org ruleset does not require up-to-date branches, and `auto` would
   // still rebase every automerge PR each time main moves
   rebaseWhen: "conflicted",
-  // Monthly: each image change runs a full Apply.
   "pip-compile": {
     managerFilePatterns: ["/^infrastructure/requirements\\.txt$/"],
     lockFileMaintenance: {
       enabled: true,
-      schedule: ["before 6am on the first day of the month"],
     },
   },
   packageRules: [

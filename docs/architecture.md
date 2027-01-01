@@ -97,8 +97,11 @@ own Let's Encrypt cert (TrueNAS ACME renews at 10 days left). Gatus warns
 | UniFi UDM Pro              | Gateway / router, BGP peer, WAN (Aussie Broadband) | 10 GbE DAC to aggregation switch   |
 | UniFi USW Aggregation      | 10 GbE SFP+ core                                   | —                                  |
 | UniFi USW Pro Max 24 PoE   | Access switch (nodes, Pis, PoE)                    | 2 × 10 GbE DAC LACP to aggregation |
-| UniFi USW Flex 2.5G 8 PoE  | Lounge switch (modem, U6 Mesh)                     | USW Pro Max 24 PoE                 |
+| UniFi USW Flex 2.5G 8 PoE  | Lounge switch (modem, U6 Mesh, Shield, PS5 Pro)    | USW Pro Max 24 PoE                 |
 | UniFi U7 Pro Max + U6 Mesh | Wi-Fi (both wired)                                 | 2.5 GbE (U7), 1 GbE (U6)           |
+
+The modem is in the lounge, so the internet line crosses the Flex and the Pro Max on a VLAN
+of its own before it reaches the UDM: losing either switch also cuts the internet.
 
 The NAS/`pve-0` connects to the aggregation switch with 2 × 10 GbE LACP
 (SFP+ → RJ45 modules). `matalos-c1` and the NAS VM ride those links; `matalos-c2`/`c3`
@@ -294,7 +297,11 @@ is created.
   1Password, and `vals` resolves the `ref+op://` references in the bootstrap manifests,
   so no secret material is committed.
 
-Connect reads the `kubernetes` and `pihole` vaults only. The keys that control the cluster
+`PushSecret`s go the other way: the passwords CNPG makes for Authentik's and Tracearr's
+databases, the `materia.wtf` certificate and Authentik's OIDC signing key are written back to
+1Password.
+
+Connect reaches the `kubernetes` and `pihole` vaults only. The keys that control the cluster
 itself (the Talos secrets bundle, the `talosconfig` and the admin client certificate) are in
 the `cluster-root` vault, which only an admin's own 1Password login may read.
 
