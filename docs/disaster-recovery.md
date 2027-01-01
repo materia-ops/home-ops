@@ -11,10 +11,10 @@ this repository, 1Password, and the NAS. The NAS is a VM on the same host as
 
 ```mermaid
 flowchart LR
-    prep[Stage 0<br/>Workstation + media] --> reset[Stage 1<br/>Reset / reimage nodes]
+    prep[Stage 0<br/>Workstation, media,<br/>Postgres restore PR] --> reset[Stage 1<br/>Reset / reimage nodes]
     reset --> boot["Stage 2<br/>just bootstrap cluster"]
     boot --> flux[Stage 3<br/>Flux converges on Git]
-    flux --> data[Stage 4<br/>Data restore<br/>automatic via kopiur]
+    flux --> data[Stage 4<br/>App volumes: automatic<br/>Postgres: from Stage 0<br/>MySQL: by hand]
     data --> verify[Verification]
 ```
 

@@ -15,6 +15,7 @@ flowchart LR
     end
     subgraph Cluster["matalos cluster (Talos, 3 × control plane)"]
         flux[flux-operator / FluxInstance]
+        gw[Envoy gateways]
         apps[Workloads]
         arc[ARC runners]
     end
@@ -22,12 +23,19 @@ flowchart LR
         cf[Cloudflare DNS + Tunnel]
         udm[UniFi UDM Pro]
     end
+    op[1Password]
+    nas["NAS (TrueNAS VM on pve-0)"]
+    b2[Backblaze B2]
     dev[Workstation] -->|PR + merge| repo
     repo -->|webhook + 1h poll| flux
     flux -->|reconcile| apps
     repo --> actions --> arc
-    cf -->|tunnel| apps
-    udm -->|BGP routes to VIPs| apps
+    cf -->|tunnel| gw
+    udm -->|BGP routes to VIPs| gw
+    gw --> apps
+    op -->|ExternalSecrets| apps
+    apps -->|NFS media, backups| nas
+    nas -->|encrypted offsite copy| b2
 ```
 
 ## Hardware
@@ -151,16 +159,22 @@ traffic by audience, and three external-dns instances publish records:
 flowchart TD
     inet[Internet] --> cf[Cloudflare]
     cf -->|cloudflared tunnel| ext[envoy-external .6]
-    inet -->|WAN:443 forward| plex[envoy-plex .8]
+    inet -->|WAN:32400 forward| plex[envoy-plex .8]
     lan[LAN clients] -->|resolve materia.wtf| ph[Pi-hole / UniFi]
     lan --> int[envoy-internal .5]
+    lan -->|NAS and PiKVM| tls[envoy-internal-tls .7]
     ext --> apps[HTTPRoutes]
     int --> apps
+    plex --> media[Plex HTTPRoute]
+    tls --> pass["TLSRoutes: the device keeps its own certificate"]
     subgraph external-dns
         edcf["cloudflare: public CNAMEs → tunnel"]
         edpi["pihole: internal records"]
         eduni["unifi: internal records"]
     end
+    edcf -.->|writes records| cf
+    edpi -.->|writes records| ph
+    eduni -.->|writes records| ph
 ```
 
 - **Public apps** attach `HTTPRoute`s to `envoy-external`; external-dns (cloudflare)
@@ -182,6 +196,11 @@ flowchart TD
   to the Pi-holes only while `.2` does not answer. A
   GitHub-webhooks **Skip rule** in the Cloudflare WAF sits above the "Block
   Non AU" geo-block so US-origin webhook deliveries reach the tunnel.
+
+Pods cannot reach the management interfaces behind these names. Cluster-wide Cilium
+policies ([`networkpolicy.yaml`](../kubernetes/apps/kube-system/cilium/app/networkpolicy.yaml))
+deny them SSH, the admin pages, the Talos API, the Pi-hole API and the NAS management
+controller, except for the few pods that need one of these.
 
 ## Kubernetes platform
 
@@ -217,13 +236,15 @@ sequenceDiagram
     participant F as Flux (source-controller)
     participant K as kustomize/helm controllers
     participant C as Cluster
+    participant A as Alertmanager → Pushover
     G->>F: push webhook (Receiver) or 1h poll
     F->>K: cluster-apps Kustomization (kubernetes/apps)
     K->>K: per-app Kustomizations (ks.yaml, dependsOn, components)
     K->>C: HelmReleases / manifests (server-side apply)
     C-->>K: drift detected → re-apply
     C-->>K: failed upgrade → retried in place, never rolled back + alert
-    K-->>G: Alerts → Alertmanager → Pushover on errors
+    K-->>A: errors (notification-controller)
+    K-->>G: commit status per Kustomization
 ```
 
 The `cluster-apps` Kustomization patches **defaults into every child**: HelmRelease
