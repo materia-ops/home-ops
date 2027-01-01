@@ -1,0 +1,168 @@
+/**
+ * Grafana plugin that gives the built-in themes Dark and Light the Materia
+ * colours. Grafana loads it in the browser on every page.
+ *
+ * The values are copies from palette/palette.json in materia-ops/.github, under
+ * the same names: first dark, then light. Every other theme that a person can
+ * choose stays as it is. If this script fails or does not load, Grafana keeps
+ * its own colours.
+ */
+define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEvent, config, getAppEvents }) => {
+  const palette = {
+    'accent-fill': ['#286CF4', '#2266ED'],
+    'accent-fill-hover': ['#195DE4', '#0D53D9'],
+    'accent-text': ['#B38FF6', '#773BC3'],
+    'bg-hover': ['#1F2C39', '#EFF2F6'],
+    'bg-overlay': ['#223040', '#FFFFFF'],
+    'bg-page': ['#101820', '#F7F8FA'],
+    'bg-raised': ['#18232E', '#FFFFFF'],
+    'bg-selected': ['#30234E', '#E8E2FB'],
+    'border-control': ['#697B8D', '#8290A3'],
+    'border-line': ['#2A3745', '#D3D8DE'],
+    'chart-1': ['#A085FB', '#8068DC'],
+    'chart-2': ['#C98E53', '#8F5300'],
+    'chart-3': ['#136ACC', '#0B4DA7'],
+    'chart-4': ['#647303', '#8F9401'],
+    'chart-5': ['#04B3B0', '#049FA6'],
+    'chart-6': ['#A25280', '#8F185E'],
+    'chart-other': ['#647280', '#818C9B'],
+    'danger-bg': ['#4D121B', '#FFDDDD'],
+    'danger-fill': ['#D73341', '#CE3538'],
+    'danger-fill-hover': ['#C02435', '#B32228'],
+    'danger-mark': ['#ED4851', '#C51A2B'],
+    'danger-text': ['#F88280', '#B11D29'],
+    focus: ['#CAB3F9', '#8B53DC'],
+    'info-bg': ['#0F2931', '#DFF4FC'],
+    'info-mark': ['#4CAAD3', '#096C91'],
+    'info-text': ['#6EADCA', '#1B688A'],
+    link: ['#7BA4FF', '#0F43D7'],
+    'on-accent': ['#FFFFFF', '#FFFFFF'],
+    'on-danger': ['#FFFFFF', '#FFFFFF'],
+    'scale-4': ['#3D6BC2', '#6593EB'],
+    'scale-5': ['#5889E6', '#3870DF'],
+    'scale-6': ['#84AEFA', '#1A51BD'],
+    'scale-7': ['#BED5FF', '#123780'],
+    'split-6': ['#B9742E', '#B96F28'],
+    'split-7': ['#E8AE69', '#723E14'],
+    'success-bg': ['#152B1F', '#E0F7E9'],
+    'success-mark': ['#65D1A0', '#24986E'],
+    'success-text': ['#65D1A0', '#00704E'],
+    'text-body': ['#BFC8D3', '#39414B'],
+    'text-disabled': ['#535E69', '#9FA8B4'],
+    'text-heading': ['#F1F4F8', '#0B0E14'],
+    'text-muted': ['#8A99A8', '#5A6472'],
+    'warning-bg': ['#3B270C', '#FFECCA'],
+    'warning-mark': ['#EBAF37', '#B6780B'],
+    'warning-text': ['#EBAF37', '#865600'],
+  };
+
+  const hues = {
+    red: ['danger-text', 'danger-text', 'danger-mark', 'danger-fill', 'danger-fill'],
+    orange: ['split-7', 'split-7', 'chart-2', 'split-6', 'split-6'],
+    yellow: ['warning-mark', 'warning-mark', 'warning-mark', 'warning-text', 'warning-text'],
+    green: ['success-text', 'success-text', 'success-text', 'success-text', 'success-text'],
+    blue: ['scale-7', 'scale-6', 'scale-5', 'scale-4', 'scale-4'],
+    purple: ['chart-1', 'chart-1', 'chart-1', 'chart-1', 'chart-1'],
+  };
+  const shades = ['super-light-', 'light-', '', 'semi-dark-', 'dark-'];
+
+  /**
+   * Six line colours, then grey for every further line. The mode "by series
+   * name" filters this list and picks by a hash of the name, so it gets the
+   * six alone: with the greys nearly every line would be grey.
+   */
+  const lineColours = (c) => {
+    const six = [1, 2, 3, 4, 5, 6].map((n) => c(`chart-${n}`));
+    const lines = [...six, ...Array(194).fill(c('chart-other'))];
+    lines.filter = () => six;
+    return lines;
+  };
+
+  const materia = (mode, index) => {
+    const c = (name) => palette[name][index];
+    const state = (kind, text) => ({
+      main: c(`${kind}-text`),
+      shade: c(`${kind}-text`),
+      text: c(`${kind}-text`),
+      border: c(`${kind}-mark`),
+      borderTransparent: c(`${kind}-mark`),
+      contrastText: text,
+      transparent: c(`${kind}-bg`),
+    });
+    const brand = `linear-gradient(${c('accent-text')}, ${c('accent-text')})`;
+    return createTheme({
+      name: `Materia ${mode}`,
+      colors: {
+        mode,
+        primary: {
+          main: c('accent-fill'),
+          shade: c('accent-fill-hover'),
+          text: c('link'),
+          border: c('focus'),
+          contrastText: c('on-accent'),
+          transparent: c('bg-selected'),
+        },
+        secondary: {
+          main: c('bg-raised'),
+          shade: c('bg-hover'),
+          text: c('text-body'),
+          border: c('border-control'),
+          contrastText: c('text-heading'),
+          transparent: c('bg-hover'),
+        },
+        info: state('info', c('bg-page')),
+        success: state('success', c('bg-page')),
+        warning: state('warning', c('bg-page')),
+        error: {
+          ...state('danger', c('on-danger')),
+          main: c('danger-fill'),
+          shade: c('danger-fill-hover'),
+        },
+        text: {
+          primary: c('text-body'),
+          secondary: c('text-muted'),
+          disabled: c('text-muted'),
+          link: c('link'),
+          maxContrast: c('text-heading'),
+        },
+        background: {
+          canvas: c('bg-page'),
+          primary: c('bg-raised'),
+          secondary: c('bg-hover'),
+          elevated: c('bg-overlay'),
+        },
+        border: { weak: c('border-line'), medium: c('border-control'), strong: c('text-muted') },
+        gradients: { brandHorizontal: brand, brandVertical: brand },
+        action: {
+          hover: c('bg-hover'),
+          focus: c('bg-selected'),
+          selected: c('bg-selected'),
+          selectedBorder: c('accent-text'),
+          disabledBackground: c('bg-hover'),
+          disabledText: c('text-disabled'),
+        },
+      },
+      visualization: {
+        hues: Object.entries(hues).map(([name, names]) => ({
+          name,
+          shades: names.map((colour, i) => ({ name: shades[i] + name, color: c(colour) })),
+        })),
+        palette: lineColours(c),
+      },
+    });
+  };
+
+  const themes = { Dark: materia('dark', 0), Light: materia('light', 1) };
+  const apply = () => {
+    const theme = themes[config.theme2.name];
+    if (theme) {
+      const event = new ThemeChangedEvent(theme);
+      config.theme2 = theme;
+      getAppEvents().publish(event);
+    }
+  };
+
+  getAppEvents().subscribe(ThemeChangedEvent, () => setTimeout(apply));
+  apply();
+  return {};
+});

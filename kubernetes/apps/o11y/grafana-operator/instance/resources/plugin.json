@@ -1,0 +1,14 @@
+{
+  "type": "app",
+  "id": "materia-colours-app",
+  "name": "Materia colours",
+  "autoEnabled": true,
+  "preload": true,
+  "info": {
+    "author": { "name": "materia-ops" },
+    "description": "Gives the Dark and Light themes the Materia colours",
+    "updated": "2027-01-01",
+    "version": "1.0.0"
+  },
+  "dependencies": { "grafanaDependency": ">=12.4.0" }
+}
