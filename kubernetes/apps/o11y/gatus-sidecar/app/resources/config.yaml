@@ -163,6 +163,24 @@ endpoints:
       ignore-redirect: true
     conditions:
       - "[STATUS] == 302"
+  - name: grafana-own-login-guard
+    group: security
+    url: https://grafana.materia.wtf/login
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+    conditions:
+      - "[STATUS] == 200"
+      - '[BODY] == pat(*"disableLoginForm":false*)'
+  - name: grafana-sso-guard
+    group: security
+    url: https://grafana.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
   - name: kopia-sso-guard
     group: security
     url: https://kopia.materia.wtf
@@ -224,6 +242,42 @@ endpoints:
   - name: stirling-pdf-sso-guard
     group: security
     url: https://stirling-pdf.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: vlogs-sso-guard
+    group: security
+    url: https://vlogs.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: vmalert-sso-guard
+    group: security
+    url: https://vmalert.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: vmalertmanager-sso-guard
+    group: security
+    url: https://vmalertmanager.materia.wtf
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
+  - name: vmsingle-sso-guard
+    group: security
+    url: https://vmsingle.materia.wtf
     interval: 5m
     client:
       dns-resolver: udp://192.168.1.2:53

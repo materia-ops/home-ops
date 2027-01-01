@@ -24,6 +24,10 @@ entries:
         - !Find [authentik_providers_proxy.proxyprovider, [name, "pve-0 gateway"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "starlight"]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, "stirling-pdf"]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, "vlogs"]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, "vmalert"]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, "vmalertmanager"]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, "vmsingle"]]
       config:
         authentik_host: https://auth.materia.wtf
         authentik_host_insecure: false
