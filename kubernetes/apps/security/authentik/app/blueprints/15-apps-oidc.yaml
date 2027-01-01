@@ -277,7 +277,7 @@ entries:
       client_secret: !Env VITRINE_CLIENT_SECRET
       client_type: confidential
       redirect_uris:
-        - url: https://docs.materia.wtf/auth/oidc/callback
+        - url: https://artifacts.materia.wtf/auth/oidc/callback
           matching_mode: strict
       signing_key: !KeyOf oidc_signing_key
       authorization_flow:
@@ -298,7 +298,7 @@ entries:
       name: Vitrine
       provider: !KeyOf vitrine_provider
       group: infra
-      meta_launch_url: https://docs.materia.wtf
+      meta_launch_url: https://artifacts.materia.wtf
       meta_description: "Pages published by AI assistants"
       open_in_new_tab: true
 
