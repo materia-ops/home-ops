@@ -18,9 +18,10 @@
 # 3. Delete the leftover PVCs — recovery creates fresh volumes from the backup:
 #      kubectl delete pvc -l cnpg.io/cluster=postgres-<app> -n <namespace>
 #
-# 4. Add this component to the app's ks.yaml:
+# 4. Add this component to the app's ks.yaml, as the last entry:
 #      components:
 #        - ../../../../components/cnpg/app
+#        - (the app's other components, such as single-instance or ../database)
 #        - ../../../../components/cnpg/restore  # <-- add this line
 #
 #    Optionally set a point-in-time target in cluster-recovery-patch.yaml

@@ -254,9 +254,9 @@ spec:
             url: tcp://192.168.10.120:3724
             interval: 1m
             conditions: ["[CONNECTED] == true"]
-          # Players' realmlist.wtf names `wow.internal`, a MANUAL Pi-hole record
-          # for this VIP: every LAN external-dns instance filters to materia.wtf
-          # (domainFilters), so an .internal hostname annotation is silently dropped.
+          # Players' realmlist.wtf names `wow.internal`, a Pi-hole record that
+          # Ansible sets for this VIP: every LAN external-dns instance filters to
+          # materia.wtf (domainFilters), so an .internal annotation is silently dropped.
           lbipam.cilium.io/ips: 192.168.10.120
           # Both game Services share the realm VIP. It is permanent: baked into
           # the DB realmlist row.
@@ -304,8 +304,7 @@ spec:
         globalMounts:
           - path: /azerothcore/logs
       lua-scripts:
-        # ALE.ScriptPath — empty today; future Lua lands via git in
-        # app/lua_scripts/, no image rebuild.
+        # ALE.ScriptPath: Lua lands via git in app/lua_scripts/, no image rebuild.
         type: configMap
         name: azerothcore-lua-scripts
         advancedMounts:

@@ -53,7 +53,7 @@ spec:
           labels:
             severity: warning
 
-        # worldserver + authserver + dbimport share the pool; playerbots is
+        # worldserver + authserver share the pool; playerbots is
         # connection-hungry. Headroom gone = login failures before hard down.
         - alert: AzerothCoreDbConnectionsHigh
           expr: |-
