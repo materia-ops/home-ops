@@ -1,0 +1,278 @@
+:root {
+  --materia-accent-fill: light-dark(#2266ED, #286CF4);
+  --materia-accent-fill-hover: light-dark(#0D53D9, #195DE4);
+  --materia-accent-text: light-dark(#773BC3, #B38FF6);
+  --materia-bg-hover: light-dark(#EFF2F6, #1F2C39);
+  --materia-bg-overlay: light-dark(#FFFFFF, #223040);
+  --materia-bg-page: light-dark(#F7F8FA, #101820);
+  --materia-bg-raised: light-dark(#FFFFFF, #18232E);
+  --materia-bg-selected: light-dark(#E8E2FB, #30234E);
+  --materia-bg-sunken: light-dark(#EEF1F5, #0B1219);
+  --materia-border-control: light-dark(#8290A3, #697B8D);
+  --materia-border-line: light-dark(#D3D8DE, #2A3745);
+  --materia-chart-1: light-dark(#8068DC, #A085FB);
+  --materia-danger-bg: light-dark(#FFDDDD, #4D121B);
+  --materia-danger-fill: light-dark(#CE3538, #D73341);
+  --materia-danger-fill-hover: light-dark(#B32228, #C02435);
+  --materia-danger-text: light-dark(#B11D29, #F88280);
+  --materia-focus: light-dark(#8B53DC, #CAB3F9);
+  --materia-info-bg: light-dark(#DFF4FC, #0F2931);
+  --materia-info-mark: light-dark(#096C91, #4CAAD3);
+  --materia-info-text: light-dark(#1B688A, #6EADCA);
+  --materia-link: light-dark(#0F43D7, #7BA4FF);
+  --materia-on-accent: light-dark(#FFFFFF, #FFFFFF);
+  --materia-on-danger: light-dark(#FFFFFF, #FFFFFF);
+  --materia-text-body: light-dark(#39414B, #BFC8D3);
+  --materia-text-heading: light-dark(#0B0E14, #F1F4F8);
+  --materia-text-muted: light-dark(#5A6472, #8A99A8);
+  --materia-warning-bg: light-dark(#FFECCA, #3B270C);
+  --materia-warning-mark: light-dark(#B6780B, #EBAF37);
+  --materia-warning-text: light-dark(#865600, #EBAF37);
+}
+
+:root {
+  --clr-border: var(--materia-border-line) !important;
+  --clr-border-subtle: var(--materia-border-line) !important;
+  --clr-dropdown-bg: var(--materia-bg-overlay) !important;
+  --clr-error: var(--materia-danger-text) !important;
+  --clr-input-bg: var(--materia-bg-raised) !important;
+  --clr-input-border: var(--materia-border-control) !important;
+  --clr-link: var(--materia-link) !important;
+  --clr-modal-bg: var(--materia-bg-overlay) !important;
+  --clr-modal-header-bg: var(--materia-bg-sunken) !important;
+  --clr-page-bg: var(--materia-bg-page) !important;
+  --clr-surface: var(--materia-bg-raised) !important;
+  --clr-surface-alt: var(--materia-bg-hover) !important;
+  --clr-surface-hover: var(--materia-bg-hover) !important;
+  --clr-table-bg: var(--materia-bg-raised) !important;
+  --clr-table-row-alt: var(--materia-bg-raised) !important;
+  --clr-text: var(--materia-text-body) !important;
+  --clr-text-muted: var(--materia-text-muted) !important;
+  --clr-toggle-active: var(--materia-accent-fill) !important;
+  --clr-toggle-inactive: var(--materia-border-control) !important;
+}
+
+:root:root nav,
+:root:root .navbar-default {
+  border-color: var(--materia-border-line) !important;
+  background-color: var(--materia-bg-sunken) !important;
+}
+
+:root:root .navbar-nav > li > a,
+:root:root .navbar-default .navbar-nav > li > a,
+:root:root .navbar-default .navbar-nav > li > a > .glyphicon {
+  color: var(--materia-text-body) !important;
+}
+
+:root:root .navbar-default .navbar-nav > li > a:hover,
+:root:root .navbar-logo:hover,
+:root:root .navbar-default .navbar-nav > .open > a {
+  background-color: var(--materia-bg-hover) !important;
+}
+
+:root:root .navbar-default .navbar-nav > li > a.active {
+  background-color: var(--materia-bg-selected) !important;
+  color: var(--materia-accent-text) !important;
+}
+
+:root:root .main-menu-link .icon-bar,
+:root:root .navbar-toggle .icon-bar {
+  background-color: var(--materia-text-body);
+}
+
+:root:root nav .btn,
+:root:root .btn-default,
+:root:root .main-content .btn-default,
+:root:root input[type="button"],
+:root:root input[type="submit"] {
+  border-color: var(--materia-border-control) !important;
+  background-color: var(--materia-bg-raised);
+  color: var(--materia-text-body) !important;
+}
+
+:root:root nav .btn:hover,
+:root:root .btn-default:hover,
+:root:root input[type="button"]:hover,
+:root:root input[type="submit"]:hover {
+  background-color: var(--materia-bg-hover);
+}
+
+:root:root .btn-primary,
+:root:root .btn-success,
+:root:root .btn-info {
+  border-color: var(--materia-accent-fill) !important;
+  background-color: var(--materia-accent-fill);
+  color: var(--materia-on-accent) !important;
+}
+
+:root:root .btn-primary:hover,
+:root:root .btn-success:hover,
+:root:root .btn-info:hover {
+  background-color: var(--materia-accent-fill-hover);
+}
+
+:root:root .btn-danger {
+  border-color: var(--materia-danger-fill) !important;
+  background-color: var(--materia-danger-fill);
+  color: var(--materia-on-danger) !important;
+}
+
+:root:root .btn-danger:hover {
+  background-color: var(--materia-danger-fill-hover);
+}
+
+:root:root a:not(.btn) {
+  color: var(--materia-link);
+}
+
+:root:root .nav-tabs,
+:root:root .nav-tabs > li > a,
+:root:root hr,
+:root:root legend,
+:root:root .modal-footer,
+:root:root .field-pair {
+  border-color: var(--materia-border-line) !important;
+}
+
+:root:root .nav-tabs > li > a {
+  color: var(--materia-text-body) !important;
+}
+
+:root:root .nav-tabs > li > a:hover {
+  background-color: var(--materia-bg-hover);
+}
+
+:root:root .nav-tabs > li.active > a,
+:root:root .nav-tabs > li.active > a:focus,
+:root:root .nav-tabs > li.active > a:hover {
+  background-color: var(--materia-bg-selected);
+  color: var(--materia-accent-text) !important;
+}
+
+:root:root .progress-bar-info {
+  background-color: var(--materia-accent-fill) !important;
+}
+
+:root:root .progress-bar-info[style*="#58A9FA"] {
+  background-color: var(--materia-info-mark) !important;
+}
+
+:root:root .progress-bar-info[style*="#F8A34E"] {
+  background-color: var(--materia-warning-mark) !important;
+}
+
+:root:root .progress-bar-info[style*="#B7B7B7"] {
+  background-color: var(--materia-border-control) !important;
+}
+
+:root:root .progress {
+  background-color: var(--materia-border-line);
+}
+
+:root:root .progress strong,
+:root:root .progress i:not(:empty),
+:root:root .progress > span {
+  border-radius: 3px;
+  padding: 2px 6px;
+  background-color: var(--materia-bg-raised);
+  color: var(--materia-text-body);
+}
+
+:root:root .progress i {
+  left: 52px;
+  line-height: 16px;
+  top: 2px;
+}
+
+:root:root .progress > span {
+  left: auto;
+  line-height: 16px;
+  right: 4px;
+  top: 2px;
+  width: auto;
+}
+
+:root:root .label-info,
+:root:root .badge-info,
+:root:root .history-queue-swicher .badge-info {
+  background-color: var(--materia-info-bg) !important;
+  color: var(--materia-info-text);
+}
+
+:root:root .label-warning,
+:root:root .badge-warning,
+:root:root .history-queue-swicher .badge-warning {
+  background-color: var(--materia-warning-bg) !important;
+  color: var(--materia-warning-text);
+}
+
+:root:root .label-danger,
+:root:root .label-important {
+  background-color: var(--materia-danger-bg) !important;
+  color: var(--materia-danger-text);
+}
+
+:root:root .label-primary {
+  background-color: var(--materia-bg-hover) !important;
+  color: var(--materia-text-body);
+}
+
+:root:root .col2 h3 {
+  background-color: var(--materia-bg-hover);
+  color: var(--materia-text-heading);
+}
+
+:root:root .col2 h3 a {
+  color: var(--materia-text-heading);
+}
+
+:root:root .hover-button:not(.disabled) {
+  color: var(--materia-text-body);
+  opacity: 0.7;
+}
+
+:root:root .hover-button:not(.disabled):hover {
+  opacity: 1;
+}
+
+:root:root .queue-table td.name .direct-unpack,
+:root:root .queue-item-password {
+  opacity: 0.9;
+}
+
+:root:root .col2 .label-primary,
+:root:root .close,
+:root:root .nav-tabs > li > a,
+:root:root tbody.no-downloads tr td > span {
+  opacity: 1;
+}
+
+:root:root .form-control:focus,
+:root:root button:focus,
+:root:root input:focus,
+:root:root select:focus,
+:root:root textarea:focus {
+  border-color: var(--materia-focus) !important;
+  box-shadow: 0 0 0 1px var(--materia-focus) !important;
+}
+
+:root:root .modal-header {
+  border-bottom: 1px solid var(--materia-border-line);
+  background-color: var(--materia-bg-sunken);
+  color: var(--materia-text-heading);
+}
+
+:root:root #modal-options .modal-header a,
+:root:root #modal-sessions .modal-header a,
+:root:root .modal-header .close,
+:root:root .main-menu-link .glyphicon {
+  color: var(--materia-text-body) !important;
+}
+
+:root:root .peity polygon {
+  fill: var(--materia-bg-hover);
+}
+
+:root:root .peity polyline {
+  stroke: var(--materia-chart-1);
+}

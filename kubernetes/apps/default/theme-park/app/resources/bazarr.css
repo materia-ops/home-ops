@@ -1,0 +1,312 @@
+:root[data-mantine-color-scheme="dark"] {
+  --materia-accent-fill: #286CF4;
+  --materia-accent-fill-hover: #195DE4;
+  --materia-accent-text: #B38FF6;
+  --materia-bg-hover: #1F2C39;
+  --materia-bg-overlay: #223040;
+  --materia-bg-page: #101820;
+  --materia-bg-raised: #18232E;
+  --materia-bg-selected: #30234E;
+  --materia-bg-sunken: #0B1219;
+  --materia-border-control: #697B8D;
+  --materia-border-line: #2A3745;
+  --materia-danger-bg: #4D121B;
+  --materia-danger-fill: #D73341;
+  --materia-danger-fill-hover: #C02435;
+  --materia-danger-mark: #ED4851;
+  --materia-danger-text: #F88280;
+  --materia-focus: #CAB3F9;
+  --materia-info-bg: #0F2931;
+  --materia-info-mark: #4CAAD3;
+  --materia-info-text: #6EADCA;
+  --materia-link: #7BA4FF;
+  --materia-on-accent: #FFFFFF;
+  --materia-on-danger: #FFFFFF;
+  --materia-success-bg: #152B1F;
+  --materia-success-mark: #65D1A0;
+  --materia-success-text: #65D1A0;
+  --materia-text-body: #BFC8D3;
+  --materia-text-disabled: #535E69;
+  --materia-text-heading: #F1F4F8;
+  --materia-text-muted: #8A99A8;
+  --materia-warning-bg: #3B270C;
+  --materia-warning-mark: #EBAF37;
+  --materia-warning-text: #EBAF37;
+}
+
+:root[data-mantine-color-scheme="light"] {
+  --materia-accent-fill: #2266ED;
+  --materia-accent-fill-hover: #0D53D9;
+  --materia-accent-text: #773BC3;
+  --materia-bg-hover: #EFF2F6;
+  --materia-bg-overlay: #FFFFFF;
+  --materia-bg-page: #F7F8FA;
+  --materia-bg-raised: #FFFFFF;
+  --materia-bg-selected: #E8E2FB;
+  --materia-bg-sunken: #EEF1F5;
+  --materia-border-control: #8290A3;
+  --materia-border-line: #D3D8DE;
+  --materia-danger-bg: #FFDDDD;
+  --materia-danger-fill: #CE3538;
+  --materia-danger-fill-hover: #B32228;
+  --materia-danger-mark: #C51A2B;
+  --materia-danger-text: #B11D29;
+  --materia-focus: #8B53DC;
+  --materia-info-bg: #DFF4FC;
+  --materia-info-mark: #096C91;
+  --materia-info-text: #1B688A;
+  --materia-link: #0F43D7;
+  --materia-on-accent: #FFFFFF;
+  --materia-on-danger: #FFFFFF;
+  --materia-success-bg: #E0F7E9;
+  --materia-success-mark: #24986E;
+  --materia-success-text: #00704E;
+  --materia-text-body: #39414B;
+  --materia-text-disabled: #9FA8B4;
+  --materia-text-heading: #0B0E14;
+  --materia-text-muted: #5A6472;
+  --materia-warning-bg: #FFECCA;
+  --materia-warning-mark: #B6780B;
+  --materia-warning-text: #865600;
+}
+
+:root[data-mantine-color-scheme="dark"],
+:root[data-mantine-color-scheme="light"] {
+  --mantine-color-anchor: var(--materia-link) !important;
+  --mantine-color-body: var(--materia-bg-raised) !important;
+  --mantine-color-brand-0: var(--materia-bg-selected) !important;
+  --mantine-color-brand-3: var(--materia-link) !important;
+  --mantine-color-brand-4: var(--materia-link) !important;
+  --mantine-color-brand-5: var(--materia-accent-fill) !important;
+  --mantine-color-brand-6: var(--materia-accent-fill) !important;
+  --mantine-color-brand-7: var(--materia-accent-fill-hover) !important;
+  --mantine-color-brand-8: var(--materia-accent-fill-hover) !important;
+  --mantine-color-brand-9: var(--materia-accent-fill-hover) !important;
+  --mantine-color-brand-filled: var(--materia-accent-fill) !important;
+  --mantine-color-brand-filled-hover: var(--materia-accent-fill-hover) !important;
+  --mantine-color-brand-light: var(--materia-bg-selected) !important;
+  --mantine-color-brand-light-color: var(--materia-link) !important;
+  --mantine-color-brand-light-hover: var(--materia-bg-selected) !important;
+  --mantine-color-brand-outline: var(--materia-link) !important;
+  --mantine-color-brand-text: var(--materia-link) !important;
+  --mantine-color-bright: var(--materia-text-heading) !important;
+  --mantine-color-danger-0: var(--materia-danger-bg) !important;
+  --mantine-color-danger-filled: var(--materia-danger-fill) !important;
+  --mantine-color-danger-filled-hover: var(--materia-danger-fill-hover) !important;
+  --mantine-color-danger-light: var(--materia-danger-bg) !important;
+  --mantine-color-danger-light-color: var(--materia-danger-text) !important;
+  --mantine-color-danger-light-hover: var(--materia-danger-bg) !important;
+  --mantine-color-danger-outline: var(--materia-danger-mark) !important;
+  --mantine-color-danger-text: var(--materia-danger-text) !important;
+  --mantine-color-default: var(--materia-bg-raised) !important;
+  --mantine-color-default-border: var(--materia-border-line) !important;
+  --mantine-color-default-color: var(--materia-text-body) !important;
+  --mantine-color-default-hover: var(--materia-bg-hover) !important;
+  --mantine-color-dimmed: var(--materia-text-muted) !important;
+  --mantine-color-disabled: var(--materia-bg-hover) !important;
+  --mantine-color-disabled-border: var(--materia-border-line) !important;
+  --mantine-color-disabled-color: var(--materia-text-disabled) !important;
+  --mantine-color-error: var(--materia-danger-text) !important;
+  --mantine-color-gray-light: var(--materia-bg-hover) !important;
+  --mantine-color-gray-light-color: var(--materia-text-body) !important;
+  --mantine-color-gray-light-hover: var(--materia-border-line) !important;
+  --mantine-color-gray-text: var(--materia-text-body) !important;
+  --mantine-color-info-4: var(--materia-info-mark) !important;
+  --mantine-color-info-6: var(--materia-info-mark) !important;
+  --mantine-color-info-filled: #1B688A !important;
+  --mantine-color-info-filled-hover: #1B688A !important;
+  --mantine-color-info-light: var(--materia-info-bg) !important;
+  --mantine-color-info-light-color: var(--materia-info-text) !important;
+  --mantine-color-info-light-hover: var(--materia-info-bg) !important;
+  --mantine-color-info-outline: var(--materia-info-mark) !important;
+  --mantine-color-info-text: var(--materia-info-text) !important;
+  --mantine-color-placeholder: var(--materia-text-muted) !important;
+  --mantine-color-red-0: var(--materia-on-danger) !important;
+  --mantine-color-red-7: var(--materia-danger-fill-hover) !important;
+  --mantine-color-red-8: var(--materia-danger-fill-hover) !important;
+  --mantine-color-red-9: var(--materia-danger-fill) !important;
+  --mantine-color-red-filled: var(--materia-danger-fill) !important;
+  --mantine-color-red-filled-hover: var(--materia-danger-fill-hover) !important;
+  --mantine-color-red-light: var(--materia-danger-bg) !important;
+  --mantine-color-red-light-color: var(--materia-danger-text) !important;
+  --mantine-color-red-light-hover: var(--materia-danger-bg) !important;
+  --mantine-color-red-outline: var(--materia-danger-mark) !important;
+  --mantine-color-red-text: var(--materia-danger-text) !important;
+  --mantine-color-secondary-filled: #2A3745 !important;
+  --mantine-color-secondary-filled-hover: #2A3745 !important;
+  --mantine-color-secondary-light: var(--materia-bg-hover) !important;
+  --mantine-color-secondary-light-color: var(--materia-text-body) !important;
+  --mantine-color-secondary-light-hover: var(--materia-border-line) !important;
+  --mantine-color-secondary-outline: var(--materia-border-control) !important;
+  --mantine-color-secondary-text: var(--materia-text-body) !important;
+  --mantine-color-success: var(--materia-success-mark) !important;
+  --mantine-color-success-filled: #00704E !important;
+  --mantine-color-success-filled-hover: #00704E !important;
+  --mantine-color-success-light: var(--materia-success-bg) !important;
+  --mantine-color-success-light-color: var(--materia-success-text) !important;
+  --mantine-color-success-light-hover: var(--materia-success-bg) !important;
+  --mantine-color-success-outline: var(--materia-success-mark) !important;
+  --mantine-color-success-text: var(--materia-success-text) !important;
+  --mantine-color-text: var(--materia-text-body) !important;
+  --mantine-color-warning-filled: #865600 !important;
+  --mantine-color-warning-filled-hover: #865600 !important;
+  --mantine-color-warning-light: var(--materia-warning-bg) !important;
+  --mantine-color-warning-light-color: var(--materia-warning-text) !important;
+  --mantine-color-warning-light-hover: var(--materia-warning-bg) !important;
+  --mantine-color-warning-outline: var(--materia-warning-mark) !important;
+  --mantine-color-warning-text: var(--materia-warning-text) !important;
+}
+
+:root[data-mantine-color-scheme="dark"] {
+  --mantine-color-dark-0: var(--materia-text-body) !important;
+  --mantine-color-dark-1: var(--materia-text-body) !important;
+  --mantine-color-dark-2: var(--materia-text-muted) !important;
+  --mantine-color-dark-3: var(--materia-border-control) !important;
+  --mantine-color-dark-4: var(--materia-border-line) !important;
+  --mantine-color-dark-5: var(--materia-bg-hover) !important;
+  --mantine-color-dark-6: var(--materia-bg-hover) !important;
+  --mantine-color-dark-7: var(--materia-bg-raised) !important;
+  --mantine-color-dark-8: var(--materia-bg-page) !important;
+  --mantine-color-dark-9: var(--materia-bg-sunken) !important;
+  --mantine-color-gray-5: var(--materia-text-body) !important;
+  --mantine-color-gray-6: var(--materia-text-muted) !important;
+  --mantine-color-gray-7: var(--materia-border-control) !important;
+  --mantine-color-gray-8: var(--materia-bg-hover) !important;
+  --mantine-color-gray-9: var(--materia-bg-sunken) !important;
+}
+
+:root[data-mantine-color-scheme="light"] {
+  --mantine-color-dark-2: var(--materia-text-muted) !important;
+  --mantine-color-gray-0: var(--materia-bg-page) !important;
+  --mantine-color-gray-1: var(--materia-bg-hover) !important;
+  --mantine-color-gray-2: var(--materia-border-line) !important;
+  --mantine-color-gray-3: var(--materia-border-line) !important;
+  --mantine-color-gray-4: var(--materia-border-control) !important;
+  --mantine-color-gray-5: var(--materia-text-disabled) !important;
+  --mantine-color-gray-6: var(--materia-text-muted) !important;
+  --mantine-color-gray-7: var(--materia-text-muted) !important;
+  --mantine-color-gray-8: var(--materia-text-body) !important;
+  --mantine-color-gray-9: var(--materia-text-heading) !important;
+}
+:root[data-mantine-color-scheme] {
+  & body {
+    background-color: var(--materia-bg-page);
+  }
+
+  .mantine-AppShell-header,
+  .mantine-AppShell-navbar {
+    border-color: var(--materia-border-line);
+    background-color: var(--materia-bg-sunken);
+  }
+
+  .mantine-AppShell-navbar a:hover,
+  .mantine-AppShell-navbar button:hover {
+    background-color: var(--materia-bg-hover);
+  }
+
+  .mantine-AppShell-navbar a[class*="_active_"] {
+    border-color: var(--materia-accent-text);
+    background-color: var(--materia-bg-selected);
+  }
+
+  .mantine-AppShell-navbar a[class*="_active_"] .mantine-Text-root {
+    color: var(--materia-accent-text);
+  }
+
+  .mantine-Badge-root {
+    border-color: var(--materia-border-line);
+    background-color: var(--materia-bg-hover);
+    color: var(--materia-text-body);
+  }
+
+  .mantine-Badge-root[data-variant="highlight"] {
+    border-color: var(--materia-info-mark);
+    background-color: var(--materia-info-bg);
+    color: var(--materia-info-text);
+  }
+
+  .mantine-Badge-root[data-variant="warning"] {
+    border-color: var(--materia-warning-mark);
+    background-color: var(--materia-warning-bg);
+    color: var(--materia-warning-text);
+  }
+
+  .mantine-Badge-root[data-variant="disabled"] {
+    color: var(--materia-text-muted);
+  }
+
+  .mantine-Badge-label {
+    color: inherit;
+  }
+
+  .mantine-Button-root:not([data-variant], [data-disabled], :disabled) {
+    color: var(--materia-on-accent);
+  }
+
+  .mantine-Button-root[data-variant="danger"]:not([data-disabled], :disabled) {
+    background-color: var(--materia-danger-fill);
+    color: var(--materia-on-danger);
+  }
+
+  .mantine-Button-root[data-variant="default"],
+  .mantine-Pagination-control:not([data-active]) {
+    border-color: var(--materia-border-control);
+  }
+
+  .mantine-Input-input {
+    --input-bd: var(--materia-border-control);
+    --input-bd-focus: var(--materia-focus);
+    --input-bg: var(--materia-bg-sunken);
+  }
+
+  .mantine-AppShell-header .mantine-Input-input {
+    --input-bg: var(--materia-bg-raised);
+  }
+
+  .mantine-Drawer-content,
+  .mantine-Drawer-header,
+  .mantine-Menu-dropdown,
+  .mantine-Modal-content,
+  .mantine-Modal-header,
+  .mantine-Popover-dropdown,
+  .mantine-Spotlight-content {
+    border-color: var(--materia-border-line);
+    background-color: var(--materia-bg-overlay);
+  }
+
+  .mantine-Tooltip-tooltip {
+    border: 1px solid var(--materia-border-line);
+    background-color: var(--materia-bg-overlay);
+    color: var(--materia-text-body);
+  }
+
+  .mantine-Table-table {
+    --table-hover-color: var(--materia-bg-hover) !important;
+    --table-striped-color: var(--materia-bg-page) !important;
+  }
+
+  .mantine-Tabs-tab[data-active] {
+    background-color: var(--materia-bg-selected);
+    color: var(--materia-accent-text);
+  }
+
+  .mantine-Progress-section > .mantine-Progress-label {
+    color: var(--materia-on-accent);
+  }
+
+  .mantine-Progress-root > .mantine-Progress-label {
+    color: var(--materia-text-heading);
+  }
+
+  .mantine-SegmentedControl-indicator {
+    background-color: var(--materia-bg-selected);
+  }
+
+  .mantine-Switch-input:not(:checked) + .mantine-Switch-track {
+    background-color: var(--materia-border-control);
+  }
+
+  :focus-visible {
+    outline-color: var(--materia-focus);
+  }
+}

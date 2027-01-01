@@ -1,0 +1,475 @@
+:root[data-theme="dark"],
+:root[style*="--pageBackground: #202020"] {
+  --materia-accent-fill: #286CF4;
+  --materia-accent-fill-hover: #195DE4;
+  --materia-accent-text: #B38FF6;
+  --materia-bg-hover: #1F2C39;
+  --materia-bg-overlay: #223040;
+  --materia-bg-page: #101820;
+  --materia-bg-raised: #18232E;
+  --materia-bg-selected: #30234E;
+  --materia-bg-sunken: #0B1219;
+  --materia-border-control: #697B8D;
+  --materia-border-line: #2A3745;
+  --materia-chart-1: #A085FB;
+  --materia-chart-2: #C98E53;
+  --materia-chart-3: #136ACC;
+  --materia-chart-4: #647303;
+  --materia-chart-5: #04B3B0;
+  --materia-chart-6: #A25280;
+  --materia-chart-other: #647280;
+  --materia-danger-bg: #4D121B;
+  --materia-danger-fill: #D73341;
+  --materia-danger-fill-hover: #C02435;
+  --materia-danger-mark: #ED4851;
+  --materia-danger-text: #F88280;
+  --materia-focus: #CAB3F9;
+  --materia-info-bg: #0F2931;
+  --materia-info-mark: #4CAAD3;
+  --materia-info-text: #6EADCA;
+  --materia-link: #7BA4FF;
+  --materia-link-hover: #A9C4FF;
+  --materia-link-in-box: #B594F4;
+  --materia-on-accent: #FFFFFF;
+  --materia-success-bg: #152B1F;
+  --materia-success-mark: #65D1A0;
+  --materia-success-text: #65D1A0;
+  --materia-text-body: #BFC8D3;
+  --materia-text-disabled: #535E69;
+  --materia-text-heading: #F1F4F8;
+  --materia-text-muted: #8A99A8;
+  --materia-warning-bg: #3B270C;
+  --materia-warning-mark: #EBAF37;
+  --materia-warning-text: #EBAF37;
+}
+
+:root[data-theme="light"],
+:root[style*="--pageBackground: #f5f7fa"] {
+  --materia-accent-fill: #2266ED;
+  --materia-accent-fill-hover: #0D53D9;
+  --materia-accent-text: #773BC3;
+  --materia-bg-hover: #EFF2F6;
+  --materia-bg-overlay: #FFFFFF;
+  --materia-bg-page: #F7F8FA;
+  --materia-bg-raised: #FFFFFF;
+  --materia-bg-selected: #E8E2FB;
+  --materia-bg-sunken: #EEF1F5;
+  --materia-border-control: #8290A3;
+  --materia-border-line: #D3D8DE;
+  --materia-chart-1: #8068DC;
+  --materia-chart-2: #8F5300;
+  --materia-chart-3: #0B4DA7;
+  --materia-chart-4: #8F9401;
+  --materia-chart-5: #049FA6;
+  --materia-chart-6: #8F185E;
+  --materia-chart-other: #818C9B;
+  --materia-danger-bg: #FFDDDD;
+  --materia-danger-fill: #CE3538;
+  --materia-danger-fill-hover: #B32228;
+  --materia-danger-mark: #C51A2B;
+  --materia-danger-text: #B11D29;
+  --materia-focus: #8B53DC;
+  --materia-info-bg: #DFF4FC;
+  --materia-info-mark: #096C91;
+  --materia-info-text: #1B688A;
+  --materia-link: #0F43D7;
+  --materia-link-hover: #0833B0;
+  --materia-link-in-box: #6F2CBD;
+  --materia-on-accent: #FFFFFF;
+  --materia-success-bg: #E0F7E9;
+  --materia-success-mark: #24986E;
+  --materia-success-text: #00704E;
+  --materia-text-body: #39414B;
+  --materia-text-disabled: #9FA8B4;
+  --materia-text-heading: #0B0E14;
+  --materia-text-muted: #5A6472;
+  --materia-warning-bg: #FFECCA;
+  --materia-warning-mark: #B6780B;
+  --materia-warning-text: #865600;
+}
+
+:root[data-theme="dark"],
+:root[style*="--pageBackground: #202020"],
+:root[data-theme="light"],
+:root[style*="--pageBackground: #f5f7fa"] {
+  --accent: var(--materia-link) !important;
+  --accentDeep: var(--materia-link) !important;
+  --accentGlow: var(--materia-link-hover) !important;
+  --addMovieBackgroundColor: var(--materia-bg-raised) !important;
+  --addSeriesBackgroundColor: var(--materia-bg-raised) !important;
+  --advancedFormLabelColor: var(--materia-info-text) !important;
+  --alertDangerBackgroundColor: var(--materia-danger-bg) !important;
+  --alertDangerBorderColor: var(--materia-danger-mark) !important;
+  --alertDangerColor: var(--materia-danger-text) !important;
+  --alertInfoBackgroundColor: var(--materia-info-bg) !important;
+  --alertInfoBorderColor: var(--materia-info-mark) !important;
+  --alertInfoColor: var(--materia-info-text) !important;
+  --alertSuccessBackgroundColor: var(--materia-success-bg) !important;
+  --alertSuccessBorderColor: var(--materia-success-mark) !important;
+  --alertSuccessColor: var(--materia-success-text) !important;
+  --alertWarningBackgroundColor: var(--materia-warning-bg) !important;
+  --alertWarningBorderColor: var(--materia-warning-mark) !important;
+  --alertWarningColor: var(--materia-warning-text) !important;
+  --borderColor: var(--materia-border-line) !important;
+  --calendarBackgroundColor: var(--materia-bg-raised) !important;
+  --calendarBorderColor: var(--materia-border-line) !important;
+  --calendarDownloadedColor: var(--materia-success-mark) !important;
+  --calendarDownloadingColor: var(--materia-info-mark) !important;
+  --calendarMissingColor: var(--materia-danger-mark) !important;
+  --calendarOnAirColor: var(--materia-accent-text) !important;
+  --calendarTextDim: var(--materia-text-muted) !important;
+  --calendarTextDimAlternate: var(--materia-text-body) !important;
+  --calendarTodayBackgroundColor: var(--materia-bg-selected) !important;
+  --calendarTodayColor: var(--materia-accent-text) !important;
+  --calendarUnairedColor: var(--materia-link) !important;
+  --cardAlternateBackgroundColor: var(--materia-bg-raised) !important;
+  --cardBackgroundColor: var(--materia-bg-raised) !important;
+  --cardCenterBackgroundColor: var(--materia-bg-sunken) !important;
+  --cardShadowColor: var(--materia-bg-sunken) !important;
+  --chartBackgroundColor: var(--materia-bg-raised) !important;
+  --chartColors: var(--materia-chart-1) !important;
+  --chartColorsDiversified: var(--materia-chart-1), var(--materia-chart-2), var(--materia-chart-3), var(--materia-chart-4), var(--materia-chart-5), var(--materia-chart-6), var(--materia-chart-other), var(--materia-chart-other), var(--materia-chart-other), var(--materia-chart-other), var(--materia-chart-other), var(--materia-chart-other) !important;
+  --collapseButtonBackgroundColor: var(--materia-bg-raised) !important;
+  --dangerBackgroundColor: var(--materia-danger-fill) !important;
+  --dangerBorderColor: var(--materia-danger-fill) !important;
+  --dangerColor: var(--materia-danger-text) !important;
+  --dangerHoverBackgroundColor: var(--materia-danger-fill-hover) !important;
+  --dangerHoverBorderColor: var(--materia-danger-fill-hover) !important;
+  --darkGray: var(--materia-text-muted) !important;
+  --defaultBackgroundColor: var(--materia-bg-raised) !important;
+  --defaultBorderColor: var(--materia-border-control) !important;
+  --defaultButtonBackgroundColor: var(--materia-bg-raised) !important;
+  --defaultButtonTextColor: var(--materia-text-body) !important;
+  --defaultColor: var(--materia-text-body) !important;
+  --defaultHoverBackgroundColor: var(--materia-bg-hover) !important;
+  --defaultHoverBorderColor: var(--materia-border-control) !important;
+  --defaultLinkHoverColor: var(--materia-text-heading) !important;
+  --dimColor: var(--materia-text-muted) !important;
+  --disabledCheckInputColor: var(--materia-border-line) !important;
+  --disabledColor: var(--materia-text-muted) !important;
+  --disabledInputColor: var(--materia-text-disabled) !important;
+  --disabledLabelColor: var(--materia-text-disabled) !important;
+  --episodesBackgroundColor: var(--materia-bg-page) !important;
+  --failedColor: var(--materia-danger-text) !important;
+  --failedColors: var(--materia-chart-2) !important;
+  --forgotPasswordAltColor: var(--materia-text-muted) !important;
+  --forgotPasswordColor: var(--materia-text-muted) !important;
+  --gray: var(--materia-text-muted) !important;
+  --hairline: var(--materia-border-line) !important;
+  --hairlineStrong: var(--materia-border-control) !important;
+  --helpTextColor: var(--materia-text-muted) !important;
+  --iconButtonDisabledColor: var(--materia-text-disabled) !important;
+  --iconButtonHoverColor: var(--materia-link) !important;
+  --iconButtonHoverLightColor: var(--materia-text-heading) !important;
+  --infoColor: var(--materia-info-text) !important;
+  --infoTextColor: var(--materia-bg-page) !important;
+  --ink: var(--materia-text-heading) !important;
+  --inkFaint: var(--materia-text-muted) !important;
+  --inkMuted: var(--materia-text-muted) !important;
+  --inkSoft: var(--materia-text-body) !important;
+  --inputBackgroundColor: var(--materia-bg-sunken) !important;
+  --inputBorderColor: var(--materia-border-control) !important;
+  --inputErrorBorderColor: var(--materia-danger-mark) !important;
+  --inputErrorBoxShadowColor: var(--materia-danger-bg) !important;
+  --inputFocusBorderColor: var(--materia-focus) !important;
+  --inputFocusBoxShadowColor: var(--materia-focus) !important;
+  --inputHoverBackgroundColor: var(--materia-bg-hover) !important;
+  --inputReadOnlyBackgroundColor: var(--materia-bg-hover) !important;
+  --inputSelectedBackgroundColor: var(--materia-bg-selected) !important;
+  --inputWarningBorderColor: var(--materia-warning-mark) !important;
+  --inputWarningBoxShadowColor: var(--materia-warning-bg) !important;
+  --inverseLabelColor: var(--materia-border-line) !important;
+  --inverseLabelTextColor: var(--materia-text-heading) !important;
+  --lightGray: var(--materia-border-line) !important;
+  --linkColor: var(--materia-link) !important;
+  --linkHoverColor: var(--materia-link-hover) !important;
+  --logEventsBackgroundColor: var(--materia-bg-sunken) !important;
+  --menuItemColor: var(--materia-text-body) !important;
+  --menuItemHoverBackgroundColor: var(--materia-bg-hover) !important;
+  --menuItemHoverColor: var(--materia-text-heading) !important;
+  --modalBackgroundColor: var(--materia-bg-overlay) !important;
+  --modalCloseButtonHoverColor: var(--materia-text-muted) !important;
+  --movieBackgroundColor: var(--materia-bg-raised) !important;
+  --pageBackground: var(--materia-bg-page) !important;
+  --pageFooterBackground: var(--materia-bg-raised) !important;
+  --pageHeaderAccentColor: var(--materia-bg-sunken) !important;
+  --pageHeaderBackgroundColor: var(--materia-bg-sunken) !important;
+  --pageHeaderBorderColor: var(--materia-border-line) !important;
+  --pageHeaderBrandColor: var(--materia-text-heading) !important;
+  --pageHeaderColor: var(--materia-text-body) !important;
+  --pageHeaderDonateColor: var(--materia-text-muted) !important;
+  --pageHeaderHoverBackgroundColor: var(--materia-bg-hover) !important;
+  --pageHeaderMutedColor: var(--materia-text-muted) !important;
+  --pageHeaderSearchBackgroundColor: var(--materia-bg-raised) !important;
+  --pageHeaderSearchBorderColor: var(--materia-border-control) !important;
+  --pageHeaderSearchFocusBackgroundColor: var(--materia-bg-raised) !important;
+  --pageHeaderSearchFocusBorderColor: var(--materia-focus) !important;
+  --pageHeaderSearchFocusPlaceholderColor: var(--materia-text-muted) !important;
+  --pageHeaderSearchHoverBackgroundColor: var(--materia-bg-hover) !important;
+  --panelBackground: var(--materia-bg-raised) !important;
+  --paper: var(--materia-bg-page) !important;
+  --paperCard: var(--materia-bg-raised) !important;
+  --paperWarm: var(--materia-bg-hover) !important;
+  --pink: var(--materia-chart-6) !important;
+  --popoverArrowBorderColor: var(--materia-bg-overlay) !important;
+  --popoverArrowBorderInverseColor: var(--materia-bg-overlay) !important;
+  --popoverBodyBackgroundColor: var(--materia-bg-overlay) !important;
+  --popoverTitleBackgroundColor: var(--materia-bg-hover) !important;
+  --popoverTitleBackgroundInverseColor: var(--materia-bg-sunken) !important;
+  --popoverTitleBorderColor: var(--materia-border-line) !important;
+  --popoverTitleBorderInverseColor: var(--materia-border-line) !important;
+  --primaryBackgroundColor: var(--materia-accent-fill) !important;
+  --primaryBorderColor: var(--materia-accent-fill) !important;
+  --primaryButtonColor: var(--materia-on-accent) !important;
+  --primaryColor: var(--materia-accent-fill) !important;
+  --primaryHoverBackgroundColor: var(--materia-accent-fill-hover) !important;
+  --primaryHoverBorderColor: var(--materia-accent-fill-hover) !important;
+  --progressBarBackgroundColor: var(--materia-border-line) !important;
+  --progressBarBackTextColor: var(--materia-text-heading) !important;
+  --progressBarDangerColor: var(--materia-danger-mark) !important;
+  --progressBarFrontTextColor: var(--materia-bg-page) !important;
+  --progressBarPrimaryColor: var(--materia-accent-fill) !important;
+  --progressBarSuccessColor: var(--materia-success-text) !important;
+  --progressBarWarningColor: var(--materia-warning-text) !important;
+  --purple: var(--materia-info-mark) !important;
+  --queueColor: var(--materia-info-mark) !important;
+  --scrollbarBackgroundColor: var(--materia-border-control) !important;
+  --scrollbarHoverBackgroundColor: var(--materia-text-muted) !important;
+  --searchIconContainerBackgroundColor: var(--materia-bg-raised) !important;
+  --searchInputBackgroundColor: var(--materia-bg-sunken) !important;
+  --searchInputFocusBackgroundColor: var(--materia-bg-sunken) !important;
+  --seasonBackgroundColor: var(--materia-bg-raised) !important;
+  --selectedColor: var(--materia-accent-text) !important;
+  --seriesBackgroundColor: var(--materia-bg-raised) !important;
+  --sidebarActiveBackgroundColor: var(--materia-bg-selected) !important;
+  --sidebarBackgroundColor: var(--materia-bg-sunken) !important;
+  --sidebarColor: var(--materia-text-body) !important;
+  --sliderAccentColor: var(--materia-accent-fill) !important;
+  --sonarrBlue: var(--materia-link) !important;
+  --statusAiring: var(--materia-success-mark) !important;
+  --statusFinished: var(--materia-text-muted) !important;
+  --statusHiatus: var(--materia-text-muted) !important;
+  --statusMissing: var(--materia-danger-mark) !important;
+  --statusUpcoming: var(--materia-info-mark) !important;
+  --successBackgroundColor: var(--materia-accent-fill) !important;
+  --successBorderColor: var(--materia-accent-fill) !important;
+  --successColor: var(--materia-success-text) !important;
+  --successHoverBackgroundColor: var(--materia-accent-fill-hover) !important;
+  --successHoverBorderColor: var(--materia-accent-fill-hover) !important;
+  --tableRowHoverBackgroundColor: var(--materia-bg-hover) !important;
+  --textColor: var(--materia-text-body) !important;
+  --themeAlternateBlue: var(--materia-chart-5) !important;
+  --themeBlue: var(--materia-accent-text) !important;
+  --themeDarkColor: var(--materia-bg-overlay) !important;
+  --themeLightColor: var(--materia-bg-hover) !important;
+  --themeRed: var(--materia-text-muted) !important;
+  --toobarButtonHoverColor: var(--materia-link) !important;
+  --toobarButtonSelectedColor: var(--materia-accent-text) !important;
+  --toolbarBackgroundColor: var(--materia-bg-raised) !important;
+  --toolbarButtonHoverColor: var(--materia-link) !important;
+  --toolbarColor: var(--materia-text-body) !important;
+  --toolbarLabelColor: var(--materia-text-muted) !important;
+  --toolbarMenuItemBackgroundColor: var(--materia-bg-overlay) !important;
+  --toolbarMenuItemHoverBackgroundColor: var(--materia-bg-hover) !important;
+  --torrentColor: var(--materia-chart-6) !important;
+  --usenetColor: var(--materia-chart-3) !important;
+  --warningColor: var(--materia-warning-text) !important;
+  --white: var(--materia-on-accent) !important;
+}
+
+:root[style*="--pageBackground: #f5f7fa"] {
+  --menuItemColor: #BFC8D3 !important;
+  --menuItemHoverBackgroundColor: #1F2C39 !important;
+  --menuItemHoverColor: #F1F4F8 !important;
+  --pageHeaderBackgroundColor: #0B1219 !important;
+  --popoverArrowBorderInverseColor: #223040 !important;
+  --popoverTitleBackgroundInverseColor: #0B1219 !important;
+  --popoverTitleBorderInverseColor: #2A3745 !important;
+  --sidebarActiveBackgroundColor: #30234E !important;
+  --sidebarBackgroundColor: #0B1219 !important;
+  --sidebarColor: #BFC8D3 !important;
+  --themeBlue: #B38FF6 !important;
+  --themeDarkColor: #223040 !important;
+  --themeLightColor: #1F2C39 !important;
+  --toobarButtonHoverColor: #7BA4FF !important;
+  --toobarButtonSelectedColor: #B38FF6 !important;
+  --toolbarBackgroundColor: #18232E !important;
+  --toolbarColor: #BFC8D3 !important;
+  --toolbarLabelColor: #8A99A8 !important;
+  --toolbarMenuItemBackgroundColor: #223040 !important;
+  --toolbarMenuItemHoverBackgroundColor: #1F2C39 !important;
+}
+
+:root[style*="--pageBackground: #202020"] {
+  --dangerColor: var(--materia-danger-mark) !important;
+  --infoColor: #096C91 !important;
+  --successColor: #24986E !important;
+  --warningColor: #B6780B !important;
+}
+
+:root[style*="--pageBackground:"] [class*=" Label-danger-"] {
+  border-color: var(--materia-danger-mark);
+  background-color: var(--materia-danger-bg);
+  color: var(--materia-danger-text);
+}
+
+:root[style*="--pageBackground:"] [class*=" Label-info-"],
+:root[style*="--pageBackground:"] [class*=" Label-queue-"],
+:root[style*="--pageBackground:"] [class*=" Label-purple-"] {
+  border-color: var(--materia-info-mark);
+  background-color: var(--materia-info-bg);
+  color: var(--materia-info-text);
+}
+
+:root[style*="--pageBackground:"] [class*=" Label-success-"] {
+  border-color: var(--materia-success-mark);
+  background-color: var(--materia-success-bg);
+  color: var(--materia-success-text);
+}
+
+:root[style*="--pageBackground:"] [class*=" Label-warning-"] {
+  border-color: var(--materia-warning-mark);
+  background-color: var(--materia-warning-bg);
+  color: var(--materia-warning-text);
+}
+
+:root[style*="--pageBackground:"] [class*=" Label-default-"],
+:root[style*="--pageBackground:"] [class*=" Label-disabled-"],
+:root[style*="--pageBackground:"] [class*=" Label-inverse-"],
+:root[style*="--pageBackground:"] [class*="PrivacyLabel-"],
+:root[style*="--pageBackground:"] [class*="KeyboardShortcutsModalContent-key-"] {
+  border-color: var(--materia-border-line);
+  background-color: var(--materia-bg-hover);
+  color: var(--materia-text-body);
+}
+
+:root[style*="--pageBackground:"] [class*=" Label-primary-"][class*="Label-outline-"] {
+  color: var(--materia-link);
+}
+
+:root[style*="--pageBackground:"] [class*="-deleteFilesMessage-"],
+:root[style*="--pageBackground:"] [class*="-errorMessage-"],
+:root[style*="--pageBackground:"] [class*="DeleteMovieModalContent-path-"],
+:root[style*="--pageBackground:"] [class*="DeleteIndexerModalContent-path-"],
+:root[style*="--pageBackground:"] [class*="FormInputHelpText-isError-"],
+:root[style*="--pageBackground:"] [class*="FormLabel-hasError-"],
+:root[style*="--pageBackground:"] [class*="LogsTableRow-error-"],
+:root[style*="--pageBackground:"] [class*="LogsTableRow-fatal-"],
+:root[style*="--pageBackground:"] [class*="ModalContent-error-"],
+:root[style*="--pageBackground:"] [class*="MovieStatusLabel-deleted-"],
+:root[style*="--pageBackground:"] [class*="SelectInputOption-isMissing-"],
+:root[style*="--pageBackground:"] [class*="SelectInputSelectedValue-isMissing-"] {
+  color: var(--materia-danger-text);
+}
+
+:root[style*="--pageBackground:"] [class*="-deleteCount-"],
+:root[style*="--pageBackground:"] [class*="DeleteMovieModalContent-statistics-"],
+:root[style*="--pageBackground:"] [class*="FormInputGroup-pendingChangesIcon-"],
+:root[style*="--pageBackground:"] [class*="FormInputHelpText-isWarning-"],
+:root[style*="--pageBackground:"] [class*="Icon-warning-"],
+:root[style*="--pageBackground:"] [class*="LogsTableRow-warn-"] {
+  color: var(--materia-warning-text);
+}
+
+:root[style*="--pageBackground:"] [class*="-alreadyExistsIcon-"],
+:root[style*="--pageBackground:"] [class*="AdvancedSettingsButton-enabled-"],
+:root[style*="--pageBackground:"] [class*="Icon-success-"] {
+  color: var(--materia-success-mark);
+}
+
+:root[style*="--pageBackground:"] [class*="Icon-info-"],
+:root[style*="--pageBackground:"] [class*="LogsTableRow-info-"] {
+  color: var(--materia-info-mark);
+}
+
+:root[style*="--pageBackground:"] [class*="Icon-primary-"],
+:root[style*="--pageBackground:"] [class*="PosterSelect-selected-"] {
+  color: var(--materia-link);
+}
+
+:root[style*="--pageBackground:"] [class*="CheckInput-isNotChecked-"] {
+  border-color: var(--materia-border-control);
+  background-color: var(--materia-bg-sunken);
+}
+
+:root[style*="--pageBackground:"] [class*="SearchInput-sectionTitle-"] {
+  color: var(--toolbarLabelColor);
+}
+
+:root[style*="--pageBackground:"] [class*="PageHeaderActionsMenu-menuButton-"]:hover,
+:root[style*="--pageBackground:"] [class*="PageMenuButton-menuButton-"]:hover,
+:root[style*="--pageBackground:"] [class*="PageHeader-translate-"]:hover {
+  color: var(--toobarButtonHoverColor);
+}
+
+:root[style*="--pageBackground:"] [class*="-changes-"],
+:root[style*="--pageBackground:"] [class*="FieldSet-legend-"],
+:root[style*="--pageBackground:"] [class*="PageToolbarSeparator-separator-"],
+:root[style*="--pageBackground:"] [class*="QualityProfileFormatItem-qualityProfileFormatItem-"],
+:root[style*="--pageBackground:"] [class*="QualityProfileItem-qualityProfileItem-"],
+:root[style*="--pageBackground:"] [class*="QualityProfileItemGroup-qualityProfileItemGroup-"],
+:root[style*="--pageBackground:"] [class*="Settings-link-"],
+:root[style*="--pageBackground:"] [class*="TableOptionsColumn-column-"],
+:root[style*="--pageBackground:"] [class*="TableRowCell-cell-"],
+:root[style*="--pageBackground:"] [class*="Updates-info-"] {
+  border-color: var(--materia-border-line);
+}
+
+:root[style*="--pageBackground:"] [class*="-additionalInfo-"],
+:root[style*="--pageBackground:"] [class*="-footNote"],
+:root[style*="--pageBackground:"] [class*="-inputUnit-"],
+:root[style*="--pageBackground:"] [class*="-notAllowed-"],
+:root[style*="--pageBackground:"] [class*="-userAgent-"],
+:root[style*="--pageBackground:"] [class*="LogsTableRow-debug-"],
+:root[style*="--pageBackground:"] [class*="LogsTableRow-trace-"] {
+  color: var(--materia-text-muted);
+}
+
+:root[style*="--pageBackground:"] [class*="CollectionMovie-title-"],
+:root[style*="--pageBackground:"] [class*="MovieIndexPoster-nextAiring-"] {
+  background-color: var(--materia-bg-raised);
+}
+
+:root[style*="--pageBackground:"] [class*="IndexerInfoModalContent-selectedTab-"] {
+  background-color: var(--materia-bg-selected);
+  color: var(--materia-accent-text);
+}
+
+:root[style*="--pageBackground:"] code [class*="-footNote-"] code,
+:root[style*="--pageBackground:"] [class*="LogsTableDetailsModal-detailsText-"],
+:root[style*="--pageBackground:"] [class*="TextArea-readOnly-"] {
+  border-color: var(--materia-border-line);
+  background-color: var(--materia-bg-sunken);
+}
+
+:root[style*="--pageBackground: #202020"] [class*="IndexFooter-ended-"],
+:root[style*="--pageBackground: #202020"] [class*="IndexFooter-enabled-"],
+:root[style*="--pageBackground: #202020"] [class*="ProgressBar-success-"] {
+  background-color: var(--materia-success-mark);
+}
+
+:root[style*="--pageBackground: #202020"] [class*="IndexFooter-missingUnmonitored-"],
+:root[style*="--pageBackground: #202020"] [class*="ProgressBar-warning-"] {
+  background-color: var(--materia-warning-mark);
+}
+
+:root [class*="PageHeader-module_brandName"] {
+  color: var(--materia-text-heading);
+}
+
+:root [class*="PageSidebarItem-module_isActiveLink"]::before {
+  background-color: var(--materia-accent-text);
+}
+
+:root [class*="SeasonPassSeason-module_allEpisodes"] {
+  background-color: var(--materia-success-bg);
+  color: var(--materia-success-text);
+}
+
+:root [class*="ProgressBar-"][class*="frontTextContainer"][class*="primary"] {
+  color: var(--materia-on-accent);
+}
+
+:root [class*="Alert-"] a {
+  color: var(--materia-link-in-box);
+}

@@ -12,6 +12,8 @@ spec:
   values:
     controllers:
       theme-park:
+        annotations:
+          reloader.stakater.com/auto: "true"
         replicas: 2
         strategy: RollingUpdate
         containers:
@@ -68,5 +70,15 @@ spec:
           - name: envoy-external
             namespace: network
     persistence:
+      materia:
+        type: configMap
+        name: theme-park-materia
+        globalMounts:
+          - path: /usr/share/nginx/html/css/base/arr/materia.css
+            subPath: arr.css
+          - path: /usr/share/nginx/html/css/base/bazarr/materia.css
+            subPath: bazarr.css
+          - path: /usr/share/nginx/html/css/base/sabnzbd/materia.css
+            subPath: sabnzbd.css
       tmp:
         type: emptyDir
