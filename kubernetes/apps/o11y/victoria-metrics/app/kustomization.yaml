@@ -2,6 +2,34 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+namespace: o11y
+components:
+  - ../../../../components/authentik-forward-auth
+patches:
+  - target:
+      kind: HTTPRoute
+    patch: |
+      - op: replace
+        path: /spec/hostnames
+        value:
+          - vmalert.materia.wtf
+          - vmalertmanager.materia.wtf
+          - vmsingle.materia.wtf
+  - target:
+      kind: SecurityPolicy
+    patch: |
+      - op: replace
+        path: /spec/targetRefs
+        value:
+          - group: gateway.networking.k8s.io
+            kind: HTTPRoute
+            name: vmalert-victoria-metrics
+          - group: gateway.networking.k8s.io
+            kind: HTTPRoute
+            name: vmalertmanager-victoria-metrics
+          - group: gateway.networking.k8s.io
+            kind: HTTPRoute
+            name: vmsingle-victoria-metrics
 resources:
   - ./externalsecret.yaml
   - ./grafanadashboard.yaml
