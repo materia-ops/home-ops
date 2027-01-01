@@ -76,28 +76,12 @@ spec:
             port: *port
     route:
       app:
-        forceRename: "{{ .Release.Name }}"
         hostnames:
           - docs.materia.wtf
           - "{{ .Release.Name }}-content.materia.wtf"
         parentRefs:
           - name: envoy-internal
             namespace: network
-      redirect:
-        annotations:
-          gatus.home-operations.com/enabled: "false"
-        hostnames:
-          - "{{ .Release.Name }}.materia.wtf"
-        parentRefs:
-          - name: envoy-internal
-            namespace: network
-        rules:
-          - backendRefs: []
-            filters:
-              - type: RequestRedirect
-                requestRedirect:
-                  hostname: docs.materia.wtf
-                  statusCode: 302
     persistence:
       data:
         existingClaim: "{{ .Release.Name }}"
