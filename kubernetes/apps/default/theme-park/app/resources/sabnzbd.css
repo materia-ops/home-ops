@@ -81,6 +81,7 @@
 }
 
 :root:root nav .btn,
+:root:root .navbar-toggle,
 :root:root .btn-default,
 :root:root .main-content .btn-default,
 :root:root input[type="button"],
@@ -91,6 +92,7 @@
 }
 
 :root:root nav .btn:hover,
+:root:root .navbar-toggle:hover,
 :root:root .btn-default:hover,
 :root:root input[type="button"]:hover,
 :root:root input[type="submit"]:hover {
@@ -231,7 +233,10 @@
   opacity: 0.7;
 }
 
-:root:root .hover-button:not(.disabled):hover {
+:root:root .hover-button:not(.disabled):hover,
+:root:root .hover-button.glyphicon-forward:not(.disabled),
+:root:root .hover-button.glyphicon-play:not(.disabled),
+:root:root .hover-button.glyphicon-stop:not(.disabled) {
   opacity: 1;
 }
 

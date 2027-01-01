@@ -307,6 +307,12 @@
   --warningColor: #B6780B !important;
 }
 
+:root[data-theme="dark"],
+:root[style*="--pageBackground: #202020"] {
+  --dangerBorderColor: var(--materia-border-control) !important;
+  --dangerHoverBorderColor: var(--materia-border-control) !important;
+}
+
 :root[style*="--pageBackground:"] [class*=" Label-danger-"] {
   border-color: var(--materia-danger-mark);
   background-color: var(--materia-danger-bg);
@@ -387,6 +393,10 @@
   color: var(--materia-link);
 }
 
+:root[style*="--pageBackground:"] [class*="AddIndexerModalContent-filtersToggle-"] {
+  border-color: var(--materia-border-control);
+}
+
 :root[style*="--pageBackground:"] [class*="CheckInput-isNotChecked-"] {
   border-color: var(--materia-border-control);
   background-color: var(--materia-bg-sunken);
@@ -444,12 +454,16 @@
 
 :root[style*="--pageBackground: #202020"] [class*="IndexFooter-ended-"],
 :root[style*="--pageBackground: #202020"] [class*="IndexFooter-enabled-"],
-:root[style*="--pageBackground: #202020"] [class*="ProgressBar-success-"] {
+:root[style*="--pageBackground: #202020"] [class*="ProgressBar-progressBar-"][class*="ProgressBar-success-"] {
   background-color: var(--materia-success-mark);
 }
 
+:root[style*="--pageBackground: #202020"] [class*="ProgressBar-progressBar-"][class*="ProgressBar-info-"] {
+  background-color: var(--materia-info-mark);
+}
+
 :root[style*="--pageBackground: #202020"] [class*="IndexFooter-missingUnmonitored-"],
-:root[style*="--pageBackground: #202020"] [class*="ProgressBar-warning-"] {
+:root[style*="--pageBackground: #202020"] [class*="ProgressBar-progressBar-"][class*="ProgressBar-warning-"] {
   background-color: var(--materia-warning-mark);
 }
 
