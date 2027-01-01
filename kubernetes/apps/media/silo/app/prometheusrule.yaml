@@ -22,7 +22,7 @@ spec:
             severity: warning
         - alert: SiloJobStuck
           expr: |-
-            time() - min by (queue) (silo_queue_oldest_requested_timestamp_seconds{namespace="media", job="silo", queue!~"matching_movies|matching_series|webhook_delivery", state="queued"}) > 7200
+            time() - min by (queue) (silo_queue_oldest_requested_timestamp_seconds{namespace="media", job="silo", queue!~"downloads|matching_.+|.+_delivery", state="queued"}) > 7200
           for: 15m
           annotations:
             summary: >-
