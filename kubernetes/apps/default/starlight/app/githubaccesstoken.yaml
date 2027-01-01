@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/generators.external-secrets.io/githubaccesstoken_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: GithubAccessToken
+metadata:
+  name: starlight
+spec:
+  appID: "APP-ID-GOES-HERE"
+  auth:
+    privateKey:
+      secretRef:
+        name: starlight-github-app-secret
+        key: githubAppPrivateKey
+  installID: "INSTALLATION-ID-GOES-HERE"
+  permissions:
+    checks: read
+    metadata: read
+    pull_requests: read
+    statuses: read

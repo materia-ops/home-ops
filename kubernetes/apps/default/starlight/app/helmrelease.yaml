@@ -75,6 +75,27 @@ spec:
               limits:
                 memory: 256Mi
             securityContext: *securityContext
+          pulls:
+            image:
+              repository: docker.io/library/python
+              tag: 3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1
+            command: ["python3", "/app/pulls.py"]
+            env:
+              TZ: Australia/Melbourne
+            probes:
+              liveness:
+                enabled: false
+              readiness:
+                enabled: false
+              startup:
+                enabled: false
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            securityContext: *securityContext
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -150,6 +171,10 @@ spec:
               - path: /scripts/fetch.sh
                 subPath: fetch.sh
                 readOnly: true
+            pulls:
+              - path: /app/pulls.py
+                subPath: pulls.py
+                readOnly: true
       data:
         accessMode: ReadWriteOnce
         size: 1Gi
@@ -161,6 +186,20 @@ spec:
                 readOnly: true
             fetch:
               - path: /site
+            pulls:
+              - path: /pulls
+                subPath: pulls
+      github:
+        type: custom
+        volumeSpec:
+          secret:
+            secretName: starlight-github-secret
+            optional: true
+        advancedMounts:
+          starlight:
+            pulls:
+              - path: /github
+                readOnly: true
       tmp:
         type: emptyDir
         advancedMounts:
