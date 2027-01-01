@@ -32,7 +32,7 @@ spec:
               tag: 3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1
             command: ["python3", "/app/upload.py"]
             env:
-              ARTWORK_FOR: tt1160419,tt12590266,tt12637874,tt14452776
+              ARTWORK_FOR: all
               ASSETS: /posters
               LIBRARIES: /media/media/anime,/media/media/anime-movies,/media/media/movies,/media/media/tv
               MODE: upload

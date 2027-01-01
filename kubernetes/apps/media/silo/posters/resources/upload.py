@@ -10,8 +10,9 @@ comma-separated IMDb IDs, or all. MODE=list logs what would change, MODE=upload
 uploads it, posters first, which also locks that picture in Silo.
 
 A picture Silo already shows is skipped, so a run that stops early is finished by
-the next one. Any other picture is replaced, one chosen by hand included. Exits 1
-when Silo cannot be reached, a library has no titles, or any picture fails.
+the next one. Any other picture is replaced, one chosen by hand included. A file
+over 10 MiB, or whose content is not JPEG, PNG or WebP, is logged and left out.
+Exits 1 when Silo cannot be reached, a library has no titles, or any picture fails.
 """
 import hashlib
 import http.client
@@ -123,6 +124,10 @@ def read_picture(folder, name, kind):
     return data, f"/{hashlib.sha256(data).hexdigest()[:8]}/{kind}/"
 
 
+def is_accepted(data):
+    return data.startswith((b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")) or data[:4] + data[8:12] == b"RIFFWEBP"
+
+
 def upload(content_id, kind, name, data, mark):
     boundary = uuid.uuid4().hex
     extension = os.path.splitext(name)[1].lower()
@@ -216,6 +221,9 @@ def main():
             continue
         if len(data) > MAX_BYTES:
             print(f"TOO BIG {title['name']}, {what}: {len(data)} bytes")
+            continue
+        if not is_accepted(data):
+            print(f"WRONG FORMAT {title['name']}, {what}: {name} is not JPEG, PNG or WebP")
             continue
         if MODE == "upload":
             try:
