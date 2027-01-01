@@ -3,9 +3,12 @@
  * colours. Grafana loads it in the browser on every page.
  *
  * The values are copies from palette/palette.json in materia-ops/.github, under
- * the same names: first dark, then light. Every other theme that a person can
- * choose stays as it is. If this script fails or does not load, Grafana keeps
- * its own colours.
+ * the same names: first dark, then light. Only the dark amber of the two
+ * tile-warning lines differs. Grafana writes dark text on a colour only when
+ * its brightness is above 180: #EBAF37 has 179.3, #EBB137 has 180.4.
+ *
+ * Every other theme that a person can choose stays as it is. If this script
+ * fails or does not load, Grafana keeps its own colours.
  */
 define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEvent, config, getAppEvents }) => {
   const palette = {
@@ -42,6 +45,8 @@ define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEv
     'scale-5': ['#5889E6', '#3870DF'],
     'scale-6': ['#84AEFA', '#1A51BD'],
     'scale-7': ['#BED5FF', '#123780'],
+    'split-1': ['#87BAFD', '#0B4196'],
+    'split-2': ['#4885DF', '#3573DA'],
     'split-6': ['#B9742E', '#B96F28'],
     'split-7': ['#E8AE69', '#723E14'],
     'success-bg': ['#152B1F', '#E0F7E9'],
@@ -51,6 +56,8 @@ define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEv
     'text-disabled': ['#535E69', '#9FA8B4'],
     'text-heading': ['#F1F4F8', '#0B0E14'],
     'text-muted': ['#8A99A8', '#5A6472'],
+    'tile-warning-mark': ['#EBB137', '#B6780B'],
+    'tile-warning-text': ['#EBB137', '#865600'],
     'warning-bg': ['#3B270C', '#FFECCA'],
     'warning-mark': ['#EBAF37', '#B6780B'],
     'warning-text': ['#EBAF37', '#865600'],
@@ -59,7 +66,7 @@ define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEv
   const hues = {
     red: ['danger-text', 'danger-text', 'danger-mark', 'danger-fill', 'danger-fill'],
     orange: ['split-7', 'split-7', 'chart-2', 'split-6', 'split-6'],
-    yellow: ['warning-mark', 'warning-mark', 'warning-mark', 'warning-text', 'warning-text'],
+    yellow: ['tile-warning-mark', 'tile-warning-mark', 'tile-warning-mark', 'tile-warning-text', 'tile-warning-text'],
     green: ['success-text', 'success-text', 'success-text', 'success-text', 'success-text'],
     blue: ['scale-7', 'scale-6', 'scale-5', 'scale-4', 'scale-4'],
     purple: ['chart-1', 'chart-1', 'chart-1', 'chart-1', 'chart-1'],
@@ -68,17 +75,18 @@ define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEv
 
   /**
    * Six line colours, then grey for every further line. The mode "by series
-   * name" filters this list and picks by a hash of the name, so it gets the
-   * six alone: with the greys nearly every line would be grey.
+   * name" filters this list and picks by a hash of the name. It gets the six
+   * and four more instead of the greys, so that fewer lines share a colour.
    */
   const lineColours = (c) => {
     const six = [1, 2, 3, 4, 5, 6].map((n) => c(`chart-${n}`));
+    const byName = [...six, ...[1, 2, 6, 7].map((n) => c(`split-${n}`))];
     const lines = [...six, ...Array(194).fill(c('chart-other'))];
-    lines.filter = () => six;
+    lines.filter = () => byName;
     return lines;
   };
 
-  const materia = (mode, index) => {
+  const materia = (name, mode, index) => {
     const c = (name) => palette[name][index];
     const state = (kind, text) => ({
       main: c(`${kind}-text`),
@@ -91,7 +99,7 @@ define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEv
     });
     const brand = `linear-gradient(${c('accent-text')}, ${c('accent-text')})`;
     return createTheme({
-      name: `Materia ${mode}`,
+      name,
       colors: {
         mode,
         primary: {
@@ -152,17 +160,35 @@ define(['@grafana/data', '@grafana/runtime'], ({ createTheme }, { ThemeChangedEv
     });
   };
 
-  const themes = { Dark: materia('dark', 0), Light: materia('light', 1) };
-  const apply = () => {
-    const theme = themes[config.theme2.name];
-    if (theme) {
+  /**
+   * A panel keeps the colours of the theme that was there when its data came.
+   * This gives the same data the new colours, without a new query.
+   */
+  const recolour = (object) => {
+    if (object?.clearFieldConfigCache) {
+      object.clearFieldConfigCache();
+      object.forceRender();
+    }
+    object?.forEachChild?.(recolour);
+  };
+
+  const themes = { Dark: materia('Dark', 'dark', 0), Light: materia('Light', 'light', 1) };
+
+  /**
+   * Takes the theme that Grafana shows now. After a change that is the one in
+   * the event: Grafana 13 fills in config.theme2 later, and with a copy.
+   */
+  const apply = (current) => {
+    const theme = themes[current.name];
+    if (theme && theme !== current) {
       const event = new ThemeChangedEvent(theme);
       config.theme2 = theme;
       getAppEvents().publish(event);
+      recolour(window.__grafanaSceneContext);
     }
   };
 
-  getAppEvents().subscribe(ThemeChangedEvent, () => setTimeout(apply));
-  apply();
+  getAppEvents().subscribe(ThemeChangedEvent, ({ payload }) => setTimeout(apply, 0, payload));
+  apply(config.theme2);
   return {};
 });
