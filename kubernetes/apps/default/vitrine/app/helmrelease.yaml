@@ -31,7 +31,7 @@ spec:
               VITRINE_OIDC_NAME: Authentik
               VITRINE_OIDC_SCOPES: openid profile verified-email
               VITRINE_PASSWORD_LOGIN: "false"
-              VITRINE_PUBLIC_URL: https://vitrine.materia.wtf
+              VITRINE_PUBLIC_URL: https://docs.materia.wtf
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -76,12 +76,28 @@ spec:
             port: *port
     route:
       app:
+        forceRename: "{{ .Release.Name }}"
         hostnames:
-          - "{{ .Release.Name }}.materia.wtf"
+          - docs.materia.wtf
           - "{{ .Release.Name }}-content.materia.wtf"
         parentRefs:
           - name: envoy-internal
             namespace: network
+      redirect:
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames:
+          - "{{ .Release.Name }}.materia.wtf"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs: []
+            filters:
+              - type: RequestRedirect
+                requestRedirect:
+                  hostname: docs.materia.wtf
+                  statusCode: 302
     persistence:
       data:
         existingClaim: "{{ .Release.Name }}"
