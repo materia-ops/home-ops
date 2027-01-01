@@ -40,7 +40,10 @@ spec:
       enabled: "true"
     news:
       news_feed_enabled: "false"
+    plugin.materia-colours-app:
+      path: /etc/grafana/materia-colours-app
     plugins:
+      allow_loading_unsigned_plugins: materia-colours-app
       plugin_admin_enabled: "false"
       preinstall_auto_update: "false"
     security:
@@ -85,6 +88,15 @@ spec:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
                 capabilities: { drop: ["ALL"] }
+              volumeMounts:
+                - name: materia-colours
+                  mountPath: /etc/grafana/materia-colours-app/module.js
+                  subPath: module.js
+                  readOnly: true
+                - name: materia-colours
+                  mountPath: /etc/grafana/materia-colours-app/plugin.json
+                  subPath: plugin.json
+                  readOnly: true
           securityContext:
             runAsNonRoot: true
             runAsUser: 1000
@@ -95,6 +107,10 @@ spec:
             - name: grafana-data
               persistentVolumeClaim:
                 claimName: grafana-pvc
+            - name: materia-colours
+              configMap:
+                name: grafana-materia-colours
+                optional: true
   httpRoute:
     spec:
       hostnames:
@@ -115,3 +131,5 @@ spec:
           storage: 10Gi
       storageClassName: ceph-block
   disableDefaultSecurityContext: All
+  # renovate: datasource=docker depName=docker.io/grafana/grafana
+  version: 12.4.1

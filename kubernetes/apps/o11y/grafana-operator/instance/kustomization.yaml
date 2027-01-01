@@ -6,3 +6,14 @@ resources:
   - ./grafana.yaml
   - ./mutatingadmissionpolicy.yaml
   - ./servicemonitor.yaml
+configMapGenerator:
+  - name: grafana-materia-colours
+    files:
+      - ./resources/module.js
+      - ./resources/plugin.json
+generatorOptions:
+  disableNameSuffixHash: true
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+  labels:
+    app.kubernetes.io/managed-by: grafana-operator
