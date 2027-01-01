@@ -90,7 +90,7 @@ spec:
     route:
       app:
         hostnames:
-          - bookstore.materia.wtf
+          - shelfmark.materia.wtf
         parentRefs:
           - name: envoy-internal
             namespace: network
