@@ -31,7 +31,6 @@ spec:
           app:
             nameOverride: "{{ .Release.Name }}"
             image:
-              # Rolling :latest, digest-pinned so Renovate PRs each new build.
               repository: ghcr.io/materia-ops/wow-panel
               tag: 1.13.79@sha256:d1211106536eab0982add91fc424e5d55cf03693484b77d26148c23a7ce67167
             env:
@@ -51,12 +50,10 @@ spec:
               IDLE_SCALEDOWN_ENABLED: "true"
               IDLE_SCALEDOWN_HOURS: "3"
               NAMESPACE: games
-              # Display-only: the model mod-ollama-chat is configured to use
-              # (an actual runtime switch is GitOps-owned — WP7 ConfigMap).
+              # Display-only: the worldserver's AC_OLLAMA_CHAT_MODEL sets the model.
               OLLAMA_MODEL: llama3.1:8b-instruct-q4_K_M
               # Partner's PC. Pods resolve *.internal via CoreDNS's dedicated
-              # `internal` zone (forwards to the Pi-holes). Until the owner
-              # creates the record + static lease this just shows a red dot.
+              # `internal` zone (forwards to the Pi-holes).
               OLLAMA_URL: http://kiterium.internal:11434
               SOAP_HOST: azerothcore-soap.games.svc.cluster.local
               SOAP_PORT: "7878"
