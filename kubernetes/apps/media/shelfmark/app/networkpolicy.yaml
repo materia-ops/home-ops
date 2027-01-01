@@ -12,6 +12,10 @@ spec:
   ingress:
     - fromEndpoints:
         - matchLabels:
+            io.kubernetes.pod.namespace: media
+            app.kubernetes.io/controller: calibre-web-automated
+            app.kubernetes.io/name: calibre-web-automated
+        - matchLabels:
             io.kubernetes.pod.namespace: network
             gateway.envoyproxy.io/owning-gateway-name: envoy-internal
       toPorts: &http
