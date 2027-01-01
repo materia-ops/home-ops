@@ -5,13 +5,13 @@ kind: GithubAccessToken
 metadata:
   name: starlight
 spec:
-  appID: APP-ID-GOES-HERE
+  appID: "APP-ID-GOES-HERE"
   auth:
     privateKey:
       secretRef:
         name: starlight-github-app-secret
         key: githubAppPrivateKey
-  installID: INSTALLATION-ID-GOES-HERE
+  installID: "INSTALLATION-ID-GOES-HERE"
   permissions:
     checks: read
     metadata: read

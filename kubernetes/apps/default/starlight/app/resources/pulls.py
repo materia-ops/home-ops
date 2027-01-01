@@ -53,7 +53,7 @@ class GitHub:
             answer = json.loads(body)
         except ValueError:
             raise Failed("an answer in an unknown form") from None
-        self.seen[url] = tag, body
+        self.seen[url] = self.known[url] = tag, body
         return answer
 
     def every(self, path, key=None):
