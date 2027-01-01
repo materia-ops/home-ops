@@ -205,8 +205,10 @@ just kube browse-pvc <namespace> <claim>
 
 ### If the NAS is lost
 
-This runbook has no procedure for bringing back the Kopia repository itself. Whatever copy
-it is restored from, copy it back **completely** before the cluster can reach it: finish
+The copy to restore the Kopia repository from is the Backblaze B2 bucket `materia-kopiur`,
+which a TrueNAS task outside this repo fills every day at 04:00. Nobody has restored from it
+yet, this runbook has no steps for it, and nothing in the cluster alerts when that task stops.
+Copy the repository back **completely** before the cluster can reach it: finish
 the copy, and only then export `nas.internal:/mnt/apps/kopiur` or start Stage 2.
 While the export is missing or empty, the app volumes wait: the `ClusterRepository` sets
 `create.enabled: false`, so kopiur reports the repository as not initialised and does not
@@ -315,7 +317,7 @@ throwaway namespace and compare the result with production in `psql`. Both sourc
 covered: Garage (optionally to a point in time) and B2 (the "Garage is lost" path above).
 The test is applied by hand with `kubectl` and nothing in it is committed. Last run
 2026-11-08: tracearr and authentik, from both sources, about 3 minutes each. Silo:
-2026-12-30, from Garage only, about 90 seconds.
+2026-12-30 and 2027-01-01, from Garage only, about 90 seconds.
 
 > [!CAUTION]
 > Do **not** reuse `components/cnpg/restore` for a drill. It is built for in-place

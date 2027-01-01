@@ -19,7 +19,7 @@ flowchart TD
         disp --> ren[Renovate run] --> bump[Bump PR]
         pr[Manual PR] --> checks
         bump --> checks{"Required checks:<br/>Image Pull, Repo Lint,<br/>Rook Chart Check, Secret Scan"}
-        pr & bump -.-> report["Report only:<br/>konflate diff, Claude Review"]
+        pr & bump -.-> report["Not required:<br/>konflate diff, Claude Review"]
         checks -->|merge to main| main[main]
     end
     main -->|webhook / poll| flux[Flux reconcile]

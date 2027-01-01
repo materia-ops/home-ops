@@ -31,7 +31,8 @@ flowchart LR
     flux -->|reconcile| apps
     repo --> actions --> arc
     cf -->|tunnel| gw
-    udm -->|BGP routes to VIPs| gw
+    udm -->|BGP routes| gw
+    udm -->|"BGP routes: realm, Plex, Emby, DNS"| apps
     gw --> apps
     op -->|ExternalSecrets| apps
     apps -->|NFS media, backups| nas
@@ -182,11 +183,11 @@ flowchart TD
   (`flux-webhook.materia.wtf`) and konflate are exposed this way.
 - **Internal apps** attach to `envoy-internal`; resolvable only on the LAN via the
   records the pihole/unifi external-dns providers write into Pi-hole and UniFi.
-- **Plex is grey-clouded** — Plex ToS forbids proxying video through Cloudflare, so its
-  record is an unproxied CNAME to the WAN IP (`dynamic.materia.wtf`, kept current by
-  the UDM's Cloudflare DDNS), not the tunnel. The UDM forwards WAN:32400 (and
-  WAN:443, which in practice never reaches the cluster) to its own `envoy-plex`
-  gateway, which admits only `media` routes, so the tunnel-only apps on
+- **Plex is grey-clouded** — Cloudflare's terms do not allow serving video through its
+  proxy on this plan, so its record is an unproxied CNAME to the WAN IP
+  (`dynamic.materia.wtf`, kept current by the UDM's Cloudflare DDNS), not the tunnel. The
+  UDM forwards WAN:32400 (and WAN:443, which in practice never reaches the cluster) to its
+  own `envoy-plex` gateway, which admits only `media` routes, so the tunnel-only apps on
   `envoy-external` are not reachable from the WAN IP. Plex advertises
   `https://plex.materia.wtf:32400` to clients via plex.tv.
 - **Home DNS chain:** clients → Pi-hole (blocklists) → the Pi's own local
@@ -197,10 +198,12 @@ flowchart TD
   GitHub-webhooks **Skip rule** in the Cloudflare WAF sits above the "Block
   Non AU" geo-block so US-origin webhook deliveries reach the tunnel.
 
-Pods cannot reach the management interfaces behind these names. Cluster-wide Cilium
+Pods cannot connect straight to the machines under the cluster: cluster-wide Cilium
 policies ([`networkpolicy.yaml`](../kubernetes/apps/kube-system/cilium/app/networkpolicy.yaml))
 deny them SSH, the admin pages, the Talos API, the Pi-hole API and the NAS management
-controller, except for the few pods that need one of these.
+controller, except for the few pods that need one. Through `envoy-internal` a pod can still
+open the Proxmox, Garage and Pi-hole pages, where only a login stops it. What else the
+policies leave out: [operations.md](./operations.md#reliability), "Management access from pods".
 
 ## Kubernetes platform
 
@@ -244,7 +247,7 @@ sequenceDiagram
     C-->>K: drift detected → re-apply
     C-->>K: failed upgrade → retried in place, never rolled back + alert
     K-->>A: errors (notification-controller)
-    K-->>G: commit status per Kustomization
+    K-->>G: commit status per Kustomization (not for the runner namespaces)
 ```
 
 The `cluster-apps` Kustomization patches **defaults into every child**: HelmRelease
@@ -257,11 +260,11 @@ resources are reverted on the next reconcile — Git is the only durable interfa
 
 ## Storage architecture
 
-| Class                  | Backend                                                                           | Use                                 |
-| :--------------------- | :-------------------------------------------------------------------------------- | :---------------------------------- |
-| `ceph-block` (default) | Rook-Ceph, 3 × Micron 7450 NVMe OSDs (`devicePathFilter`, host networking, msgr2) | App state (PVCs)                    |
-| `openebs-hostpath`     | OpenEBS LocalPV on the 1 TB Corsair `local-hostpath` user volume                  | Scratch, kopiur mover cache         |
-| NFS                    | TrueNAS SCALE (`nas.internal`), NFS v4.2                                          | Bulk media, Kopia backup repository |
+| Class                  | Backend                                                                           | Use                                                 |
+| :--------------------- | :-------------------------------------------------------------------------------- | :-------------------------------------------------- |
+| `ceph-block` (default) | Rook-Ceph, 3 × Micron 7450 NVMe OSDs (`devicePathFilter`, host networking, msgr2) | App state (PVCs)                                    |
+| `openebs-hostpath`     | OpenEBS LocalPV on the 1 TB Corsair `local-hostpath` user volume                  | Every Postgres cluster, scratch, kopiur mover cache |
+| NFS                    | TrueNAS SCALE (`nas.internal`), NFS v4.2                                          | Bulk media, Kopia backup repository                 |
 
 **Backups:** [kopiur](https://github.com/home-operations/kopiur) runs in `kopiur-system`
 and owns one `ClusterRepository` (`materia`, a Kopia repository on
