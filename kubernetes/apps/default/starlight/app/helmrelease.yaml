@@ -1,0 +1,173 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: starlight
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: starlight
+  interval: 1h
+  values:
+    controllers:
+      starlight:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: docker.io/nginxinc/nginx-unprivileged
+              tag: 1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+            env:
+              TZ: Australia/Melbourne
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: &port 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+          fetch:
+            image:
+              repository: ghcr.io/oras-project/oras
+              tag: v1.5.0@sha256:c5ae490bc6a3a095a6400107134433414bce6bf7f95610eaff1b82d8c935d4d4
+            command: ["/bin/sh", "/scripts/fetch.sh"]
+            env:
+              DOCKER_CONFIG: /auth
+              HOME: /tmp
+              TZ: Australia/Melbourne
+            probes:
+              liveness:
+                enabled: false
+              readiness:
+                enabled: false
+              startup:
+                enabled: false
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 256Mi
+            securityContext: *securityContext
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+            primary: true
+          private:
+            port: 8081
+    route:
+      app:
+        hostnames: &hostnames
+          - docs.materia.wtf
+        parentRefs: &parentRefs
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: private
+      open:
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames: *hostnames
+        parentRefs: *parentRefs
+        rules:
+          - matches:
+              - path:
+                  type: Exact
+                  value: /
+              - path:
+                  type: PathPrefix
+                  value: /_open
+              - path:
+                  type: PathPrefix
+                  value: /about
+              - path:
+                  type: Exact
+                  value: /orb-small.png
+              - path:
+                  type: Exact
+                  value: /orb.webp
+            backendRefs:
+              - identifier: app
+                port: http
+    persistence:
+      auth:
+        type: secret
+        name: ghcr-pull-secret
+        advancedMounts:
+          starlight:
+            fetch:
+              - path: /auth/config.json
+                subPath: .dockerconfigjson
+                readOnly: true
+      config:
+        type: configMap
+        name: starlight-configmap
+        advancedMounts:
+          starlight:
+            app:
+              - path: /etc/nginx/nginx.conf
+                subPath: nginx.conf
+                readOnly: true
+            fetch:
+              - path: /scripts/fetch.sh
+                subPath: fetch.sh
+                readOnly: true
+      data:
+        accessMode: ReadWriteOnce
+        size: 1Gi
+        storageClass: ceph-block
+        advancedMounts:
+          starlight:
+            app:
+              - path: /site
+                readOnly: true
+            fetch:
+              - path: /site
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          starlight:
+            app:
+              - path: /tmp
+                subPath: nginx
+            fetch:
+              - path: /tmp
+                subPath: fetch

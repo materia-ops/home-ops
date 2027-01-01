@@ -212,6 +212,15 @@ endpoints:
     conditions:
       # the gateway's 5xx codes pass, so raidscope being down is not a security page
       - "[STATUS] == any(307, 401, 500, 502, 503, 504)"
+  - name: starlight-sso-guard
+    group: security
+    url: https://docs.materia.wtf/me/
+    interval: 5m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] == 302"
   - name: stirling-pdf-sso-guard
     group: security
     url: https://stirling-pdf.materia.wtf
@@ -319,6 +328,15 @@ endpoints:
       dns-resolver: udp://192.168.1.2:53
     conditions:
       - "[STATUS] == 200"
+  - name: starlight
+    group: services
+    url: https://docs.materia.wtf/_open/state
+    interval: 1m
+    client:
+      dns-resolver: udp://192.168.1.2:53
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY] == fresh"
 metrics: true
 storage:
   type: sqlite
