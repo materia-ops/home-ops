@@ -4,7 +4,6 @@ version: 1
 metadata:
   name: Materia - Apps - Proxy (Admin)
 entries:
-  # ── VictoriaLogs ──────────────────────────────────────────────────────────────
   - id: provider_vlogs
     model: authentik_providers_proxy.proxyprovider
     identifiers:
