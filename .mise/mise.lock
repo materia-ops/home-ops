@@ -152,20 +152,20 @@ checksum = "sha256:b2cba65f8ec3de4f35ce499a1ea09774568cf8bca1b61569ef52bc67c5b8f
 url = "https://get.helm.sh/helm-v4.3.3-windows-amd64.tar.gz"
 
 [[tools."aqua:helmfile/helmfile"]]
-version = "1.9.0"
+version = "1.10.0"
 backend = "aqua:helmfile/helmfile"
-specifiers = ["1.9.0"]
+specifiers = ["1.10.0"]
 
 [tools."aqua:helmfile/helmfile"."platforms.linux-x64"]
-checksum = "sha256:8508bb7791ec5e934810f41f5d4919677819723499153245d182294c103ba563"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.9.0/helmfile_1.9.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/864925448"
+checksum = "sha256:e8fe9285ef030a569ac144d70a6c87611d32245fda64215e1da254b0736022df"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.10.0/helmfile_1.10.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/965351758"
 provenance = "github-attestations"
 
 [tools."aqua:helmfile/helmfile"."platforms.windows-x64"]
-checksum = "sha256:433ea893f7f15a7a773b42d4c59e213fecc72ce8e422621b6a995a7a960f354d"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.9.0/helmfile_1.9.0_windows_amd64.tar.gz"
-url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/864925445"
+checksum = "sha256:3ba7300253c79694d488276d13643bb751c5e99ae30050824adb81281683b20c"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.10.0/helmfile_1.10.0_windows_amd64.tar.gz"
+url_api = "https://api.github.com/repos/helmfile/helmfile/releases/assets/965351181"
 provenance = "github-attestations"
 
 [[tools."aqua:helmfile/vals"]]
