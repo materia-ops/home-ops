@@ -101,3 +101,10 @@ spec:
         path: /mnt/tank/data
         globalMounts:
           - path: /data
+      themes:
+        type: configMap
+        name: qui-themes
+        globalMounts:
+          - path: /config/themes/materia.css
+            subPath: materia.css
+            readOnly: true
