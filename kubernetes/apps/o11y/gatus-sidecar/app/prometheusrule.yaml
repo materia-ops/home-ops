@@ -116,7 +116,7 @@ spec:
           for: 15m
           annotations:
             summary: >-
-              Security check {{ $labels.name }} is failing (SSO guard bypassed, a pod can reach an address that Cilium should block, or an Authentik blueprint is in error)
+              Security check {{ $labels.name }} is failing (SSO guard bypassed, Grafana lost its own login, a pod can reach an address that Cilium should block, or an Authentik blueprint is in error)
           labels:
             severity: critical
 
