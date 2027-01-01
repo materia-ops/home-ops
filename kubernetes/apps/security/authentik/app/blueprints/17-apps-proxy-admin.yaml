@@ -259,7 +259,7 @@ entries:
     identifiers:
       slug: starlight
     attrs:
-      name: Materia docs
+      name: Materia Docs
       provider: !KeyOf provider_starlight
       group: infra
       meta_launch_url: https://docs.materia.wtf
