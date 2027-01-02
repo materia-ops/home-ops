@@ -287,8 +287,7 @@ spec:
       trustedCIDRs:
         - 10.42.0.0/16
   connection:
-    # theme-park's Lua buffers whole HTML bodies; SABnzbd's index is ~580 KiB and
-    # 500'd (response_payload_too_large) over HTTP/2 at the default limit.
+    # Other routes may rely on this: test before lowering it.
     bufferLimit: 1Mi
   headers:
     earlyRequestHeaders:

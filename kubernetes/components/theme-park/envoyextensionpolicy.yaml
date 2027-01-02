@@ -19,14 +19,23 @@ spec:
           end
         end
         function envoy_on_response(response_handle)
-          local contentType = response_handle:headers():get("content-type") or ""
-          if string.find(string.lower(contentType), "text/html") and not response_handle:headers():get("content-encoding") then
-            local body_obj = response_handle:body()
-            if body_obj and body_obj:length() > 0 then
-              local css_url = "https://${THEME_PARK_SUBDOMAIN:-theme-park}.materia.wtf/css/base/${THEME_PARK_APP:-${APP}}/${THEME_PARK_THEME:-nord}.css"
-              local inject_str = '<link rel="stylesheet" type="text/css" href="' .. css_url .. '"></head>'
-              body_obj:setBytes(string.gsub(body_obj:getBytes(0, body_obj:length()), "</[Hh][Ee][Aa][Dd]>", inject_str))
-              response_handle:headers():replace("content-length", tostring(body_obj:length()))
+          local headers = response_handle:headers()
+          local contentType = headers:get("content-type") or ""
+          if not string.find(string.lower(contentType), "text/html") or headers:get("content-encoding") then
+            return
+          end
+          local css_url = "https://${THEME_PARK_SUBDOMAIN:-theme-park}.materia.wtf/css/base/${THEME_PARK_APP:-${APP}}/${THEME_PARK_THEME:-nord}.css"
+          local inject_str = '<link rel="stylesheet" type="text/css" href="' .. css_url .. '">'
+          local seen = ""
+          headers:remove("content-length")
+          for chunk in response_handle:bodyChunks() do
+            local bytes = chunk:getBytes(0, chunk:length())
+            local _, last = string.find(seen .. bytes, "</[Hh][Ee][Aa][Dd]>")
+            if last then
+              local cut = last - #seen
+              chunk:setBytes(string.sub(bytes, 1, cut) .. inject_str .. string.sub(bytes, cut + 1))
+              return
             end
+            seen = string.sub(seen .. bytes, -6)
           end
         end
