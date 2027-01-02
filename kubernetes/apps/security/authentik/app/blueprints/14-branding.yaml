@@ -18,6 +18,224 @@ entries:
       domain: auth.materia.wtf
     attrs:
       default: true
+      branding_custom_css: |
+        html[data-theme="light"] {
+          --ak-accent: #773BC3;
+          --ak-c-divider--color: #5A6472;
+          --ak-c-sidebar__link--active--BackgroundColor: #E8E2FB;
+          --ak-c-sidebar__link--hover--BackgroundColor: #EFF2F6;
+          --ak-c-sidebar__rail--BackgroundColor: #D3D8DE;
+          --ak-c-sidebar__rail--BackgroundColor--hover: #8290A3;
+          --ak-c-structured-view__keycount--Color: #5A6472;
+          --ak-global--color--accent: #2266ED;
+          --ak-global--color--active: #773BC3;
+          --ak-global--color--active--fill: #8290A3;
+          --ak-global--color--active--hint: #2266ED;
+          --ak-global--color--active--hover: #2266ED;
+          --ak-global--color--border: #D3D8DE;
+          --ak-global--color--border--edge: #8290A3;
+          --ak-global--color--border--field-underline: #8290A3;
+          --ak-global--color--border--subtle: #D3D8DE;
+          --ak-global--color--danger: #B11D29;
+          --ak-global--color--danger--deep: #B11D29;
+          --ak-global--color--disabled: #5A6472;
+          --ak-global--color--disabled--fill: #D3D8DE;
+          --ak-global--color--disabled--readonly: #5A6472;
+          --ak-global--color--info: #096C91;
+          --ak-global--color--info--deep: #1B688A;
+          --ak-global--color--ink: #39414B;
+          --ak-global--color--ink--muted: #5A6472;
+          --ak-global--color--ink--pin-light: #39414B;
+          --ak-global--color--ink--pin-light--muted: #5A6472;
+          --ak-global--color--ink--placeholder: #5A6472;
+          --ak-global--color--ink--subtle: #5A6472;
+          --ak-global--color--link: #0F43D7;
+          --ak-global--color--link--hover: #0833B0;
+          --ak-global--color--link--visited: #0F43D7;
+          --ak-global--color--primary: #2266ED;
+          --ak-global--color--primary--active: #0D53D9;
+          --ak-global--color--primary--pin-light: #2266ED;
+          --ak-global--color--success: #00704E;
+          --ak-global--color--success--deep: #00704E;
+          --ak-global--color--surface: #FFFFFF;
+          --ak-global--color--surface--above: #FFFFFF;
+          --ak-global--color--surface--input-fill: #EEF1F5;
+          --ak-global--color--surface--muted: #F7F8FA;
+          --ak-global--color--surface--pin-light: #FFFFFF;
+          --ak-global--color--surface--pin-light--muted: #EFF2F6;
+          --ak-global--color--surface--pin-light--raised: #F7F8FA;
+          --ak-global--color--surface--raised: #EFF2F6;
+          --ak-global--color--warning: #865600;
+          --ak-global--color--warning--deep: #865600;
+          --ak-scrollbar-background-color: #F7F8FA;
+          --ak-scrollbar-thumb-background-color: #8290A3;
+          --materia-danger-fill: #CE3538;
+          --materia-danger-fill-hover: #B32228;
+          --materia-focus: #8B53DC;
+          --materia-warning-bg: #FFECCA;
+          --materia-warning-text: #865600;
+          --pf-c-toggle-group__button--m-selected--BackgroundColor: #E8E2FB;
+          --pf-global--Color--light-300: #EFF2F6;
+          --pf-global--default-color--200: #096C91;
+          --pf-global--default-color--300: #1B688A;
+          --pf-global--link--Color: #0F43D7;
+          --pf-global--link--Color--dark: #0F43D7;
+          --pf-global--link--Color--dark--hover: #0833B0;
+          --pf-global--link--Color--hover: #0833B0;
+          --pf-global--link--Color--light: #0F43D7;
+          --pf-global--link--Color--light--hover: #0833B0;
+          --pf-global--link--Color--visited: #0F43D7;
+          --pf-global--palette--blue-50: #DFF4FC;
+          --pf-global--palette--cyan-50: #DFF4FC;
+          --pf-global--palette--gold-50: #FFECCA;
+          --pf-global--palette--green-50: #E0F7E9;
+          --pf-global--palette--red-50: #FFDDDD;
+        }
+        html[data-theme="dark"] {
+          --ak-accent: #B38FF6;
+          --ak-c-divider--color: #8A99A8;
+          --ak-c-sidebar__link--active--BackgroundColor: #30234E;
+          --ak-c-sidebar__link--hover--BackgroundColor: #1F2C39;
+          --ak-c-sidebar__rail--BackgroundColor: #2A3745;
+          --ak-c-sidebar__rail--BackgroundColor--hover: #697B8D;
+          --ak-c-structured-view__keycount--Color: #8A99A8;
+          --ak-dark-background: #18232E;
+          --ak-dark-background-light: #1F2C39;
+          --ak-dark-background-lighter: #223040;
+          --ak-dark-foreground: #BFC8D3;
+          --ak-global--color--accent: #286CF4;
+          --ak-global--color--active: #B38FF6;
+          --ak-global--color--active--fill: #697B8D;
+          --ak-global--color--active--hint: #286CF4;
+          --ak-global--color--active--hover: #286CF4;
+          --ak-global--color--border: #2A3745;
+          --ak-global--color--border--edge: #697B8D;
+          --ak-global--color--border--field-underline: #697B8D;
+          --ak-global--color--border--subtle: #2A3745;
+          --ak-global--color--danger: #F88280;
+          --ak-global--color--danger--deep: #F88280;
+          --ak-global--color--disabled: #535E69;
+          --ak-global--color--disabled--fill: #2A3745;
+          --ak-global--color--disabled--readonly: #8A99A8;
+          --ak-global--color--info: #4CAAD3;
+          --ak-global--color--info--deep: #6EADCA;
+          --ak-global--color--ink: #BFC8D3;
+          --ak-global--color--ink--muted: #8A99A8;
+          --ak-global--color--ink--placeholder: #8A99A8;
+          --ak-global--color--ink--subtle: #8A99A8;
+          --ak-global--color--link: #7BA4FF;
+          --ak-global--color--link--hover: #A9C4FF;
+          --ak-global--color--link--visited: #7BA4FF;
+          --ak-global--color--primary: #286CF4;
+          --ak-global--color--primary--active: #195DE4;
+          --ak-global--color--success: #65D1A0;
+          --ak-global--color--success--deep: #65D1A0;
+          --ak-global--color--surface: #18232E;
+          --ak-global--color--surface--above: #223040;
+          --ak-global--color--surface--input-fill: #0B1219;
+          --ak-global--color--surface--muted: #101820;
+          --ak-global--color--surface--raised: #1F2C39;
+          --ak-global--color--warning: #EBAF37;
+          --ak-global--color--warning--deep: #EBAF37;
+          --ak-scrollbar-background-color: #101820;
+          --ak-scrollbar-thumb-background-color: #697B8D;
+          --materia-danger-fill: #D73341;
+          --materia-danger-fill-hover: #C02435;
+          --materia-focus: #CAB3F9;
+          --materia-warning-bg: #3B270C;
+          --materia-warning-text: #EBAF37;
+          --pf-c-toggle-group__button--m-selected--BackgroundColor: #30234E;
+          --pf-global--BackgroundColor--100: #18232E;
+          --pf-global--BackgroundColor--150: #1F2C39;
+          --pf-global--BackgroundColor--200: #101820;
+          --pf-global--BackgroundColor--300: #1F2C39;
+          --pf-global--BackgroundColor--400: #223040;
+          --pf-global--BackgroundColor--dark-100: #18232E;
+          --pf-global--BackgroundColor--dark-200: #101820;
+          --pf-global--BackgroundColor--dark-300: #1F2C39;
+          --pf-global--BackgroundColor--dark-400: #223040;
+          --pf-global--BackgroundColor--light-100: #18232E;
+          --pf-global--BackgroundColor--light-200: #101820;
+          --pf-global--BackgroundColor--light-300: #1F2C39;
+          --pf-global--BorderColor--100: #2A3745;
+          --pf-global--BorderColor--200: #697B8D;
+          --pf-global--BorderColor--300: #2A3745;
+          --pf-global--BorderColor--400: #697B8D;
+          --pf-global--BorderColor--dark-100: #2A3745;
+          --pf-global--BorderColor--light-100: #2A3745;
+          --pf-global--Color--100: #BFC8D3;
+          --pf-global--Color--200: #8A99A8;
+          --pf-global--Color--dark-100: #BFC8D3;
+          --pf-global--Color--dark-200: #8A99A8;
+          --pf-global--Color--light-100: #FFFFFF;
+          --pf-global--Color--light-200: #8A99A8;
+          --pf-global--Color--light-300: #1F2C39;
+          --pf-global--active-color--100: #B38FF6;
+          --pf-global--active-color--200: #697B8D;
+          --pf-global--active-color--300: #286CF4;
+          --pf-global--active-color--400: #286CF4;
+          --pf-global--danger-color--100: #F88280;
+          --pf-global--danger-color--200: #F88280;
+          --pf-global--default-color--200: #4CAAD3;
+          --pf-global--default-color--300: #6EADCA;
+          --pf-global--disabled-color--100: #535E69;
+          --pf-global--disabled-color--200: #2A3745;
+          --pf-global--disabled-color--300: #8A99A8;
+          --pf-global--icon--Color--dark: #8A99A8;
+          --pf-global--icon--Color--light: #8A99A8;
+          --pf-global--info-color--100: #4CAAD3;
+          --pf-global--info-color--200: #6EADCA;
+          --pf-global--link--Color: #7BA4FF;
+          --pf-global--link--Color--dark: #7BA4FF;
+          --pf-global--link--Color--dark--hover: #A9C4FF;
+          --pf-global--link--Color--hover: #A9C4FF;
+          --pf-global--link--Color--light: #7BA4FF;
+          --pf-global--link--Color--light--hover: #A9C4FF;
+          --pf-global--link--Color--visited: #7BA4FF;
+          --pf-global--primary-color--100: #286CF4;
+          --pf-global--primary-color--200: #195DE4;
+          --pf-global--primary-color--300: #286CF4;
+          --pf-global--primary-color--dark-100: #7BA4FF;
+          --pf-global--primary-color--light-100: #7BA4FF;
+          --pf-global--success-color--100: #65D1A0;
+          --pf-global--success-color--200: #65D1A0;
+          --pf-global--warning-color--100: #EBAF37;
+          --pf-global--warning-color--200: #EBAF37;
+        }
+        :focus-visible {
+          outline-color: var(--materia-focus, currentcolor);
+        }
+        .pf-c-button.pf-m-danger:not(.pf-m-link):not(.pf-m-secondary) {
+          --pf-c-button--m-danger--BackgroundColor: var(--materia-danger-fill, #CE3538);
+          --pf-c-button--m-danger--Color: #FFFFFF;
+          --pf-c-button--m-danger--active--BackgroundColor: var(--materia-danger-fill-hover, #B32228);
+          --pf-c-button--m-danger--active--Color: #FFFFFF;
+          --pf-c-button--m-danger--focus--BackgroundColor: var(--materia-danger-fill-hover, #B32228);
+          --pf-c-button--m-danger--focus--Color: #FFFFFF;
+          --pf-c-button--m-danger--hover--BackgroundColor: var(--materia-danger-fill-hover, #B32228);
+          --pf-c-button--m-danger--hover--Color: #FFFFFF;
+        }
+        .pf-c-button.pf-m-warning:not(.pf-m-link):not(.pf-m-secondary) {
+          --pf-c-button--m-warning--BackgroundColor: var(--materia-warning-bg, #FFECCA);
+          --pf-c-button--m-warning--Color: var(--materia-warning-text, #865600);
+          --pf-c-button--m-warning--active--BackgroundColor: var(--materia-warning-bg, #FFECCA);
+          --pf-c-button--m-warning--active--Color: var(--materia-warning-text, #865600);
+          --pf-c-button--m-warning--focus--BackgroundColor: var(--materia-warning-bg, #FFECCA);
+          --pf-c-button--m-warning--focus--Color: var(--materia-warning-text, #865600);
+          --pf-c-button--m-warning--hover--BackgroundColor: var(--materia-warning-bg, #FFECCA);
+          --pf-c-button--m-warning--hover--Color: var(--materia-warning-text, #865600);
+        }
+        label.pf-c-radio:not(:has(:checked)) {
+          --pf-c-radio--checkmark--BorderColor: var(--pf-global--BorderColor--200);
+        }
+        .pf-c-page.pf-c-page.pf-c-page {
+          --ak-user-interface--slant-m-dark: var(--pf-global--BackgroundColor--200);
+          --ak-user-interface--slant-m-light: var(--pf-global--BackgroundColor--200);
+        }
+        ak-skip-to-content {
+          --ak-accent: var(--ak-global--color--primary, #2266ED);
+          --ak-dark-foreground: #FFFFFF;
+        }
       branding_title: Materia
       branding_logo: icons/orb.svg
       branding_favicon: icons/orb.png
