@@ -10,6 +10,7 @@ spec:
   instances: 2
   type: rw
   pgbouncer:
+    image: ghcr.io/cloudnative-pg/pgbouncer:1.26.2@sha256:8de393efefa500815547af9008474a8af5ae7b1d50ef2197a027443c345d7b28
     poolMode: session
     parameters:
       max_client_conn: "200"
