@@ -287,8 +287,7 @@ spec:
       trustedCIDRs:
         - 10.42.0.0/16
   connection:
-    # Raised when theme-park's Lua still buffered whole pages. It no longer does,
-    # but other routes may rely on this by now: test before lowering it.
+    # Other routes may rely on this: test before lowering it.
     bufferLimit: 1Mi
   headers:
     earlyRequestHeaders:

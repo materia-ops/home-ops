@@ -1,0 +1,324 @@
+/* @name: Materia
+ * @description: The Materia colours, dark and light
+ */
+
+:root {
+  --background: #F7F8FA;
+  --foreground: #39414B;
+  --card: #FFFFFF;
+  --card-foreground: #39414B;
+  --popover: #FFFFFF;
+  --popover-foreground: #39414B;
+  --primary: #0F43D7;
+  --primary-foreground: #F7F8FA;
+  --secondary: #EFF2F6;
+  --secondary-foreground: #0B0E14;
+  --muted: #EFF2F6;
+  --muted-foreground: #5A6472;
+  --accent: #EFF2F6;
+  --accent-foreground: #0B0E14;
+  --destructive: #B11D29;
+  --destructive-foreground: #F7F8FA;
+  --success: #00704E;
+  --warning: #865600;
+  --info: #1B688A;
+  --border: #D3D8DE;
+  --input: #8290A3;
+  --ring: #8B53DC;
+  --chart-1: #8068DC;
+  --chart-2: #8F5300;
+  --chart-3: #0B4DA7;
+  --chart-4: #8F9401;
+  --chart-5: #049FA6;
+  --chart-text-1: #0B0E14;
+  --chart-text-2: #1B688A;
+  --chart-text-3: #00704E;
+  --chart-text-4: #5A6472;
+  --chart-text-5: #865600;
+  --sidebar: #EEF1F5;
+  --sidebar-foreground: #39414B;
+  --sidebar-primary: #E8E2FB;
+  --sidebar-primary-foreground: #773BC3;
+  --sidebar-accent: #EFF2F6;
+  --sidebar-accent-foreground: #0B0E14;
+  --sidebar-border: #D3D8DE;
+  --sidebar-ring: #8B53DC;
+  --color-purple-500: #865600;
+  --materia-accent-fill: #2266ED;
+  --materia-accent-fill-hover: #0D53D9;
+  --materia-accent-text: #773BC3;
+  --materia-bg-selected: #E8E2FB;
+  --materia-chart-other: #818C9B;
+  --materia-danger-bg: #FFDDDD;
+  --materia-danger-fill: #CE3538;
+  --materia-danger-fill-hover: #B32228;
+  --materia-info-bg: #DFF4FC;
+  --materia-on-accent: #FFFFFF;
+  --materia-on-danger: #FFFFFF;
+  --materia-success-bg: #E0F7E9;
+  --materia-text-heading: #0B0E14;
+  --materia-warning-bg: #FFECCA;
+}
+
+.dark {
+  --background: #101820;
+  --foreground: #BFC8D3;
+  --card: #18232E;
+  --card-foreground: #BFC8D3;
+  --popover: #223040;
+  --popover-foreground: #BFC8D3;
+  --primary: #7BA4FF;
+  --primary-foreground: #101820;
+  --secondary: #1F2C39;
+  --secondary-foreground: #F1F4F8;
+  --muted: #1F2C39;
+  --muted-foreground: #8A99A8;
+  --accent: #1F2C39;
+  --accent-foreground: #F1F4F8;
+  --destructive: #F88280;
+  --destructive-foreground: #101820;
+  --success: #65D1A0;
+  --warning: #EBAF37;
+  --info: #6EADCA;
+  --border: #2A3745;
+  --input: #697B8D;
+  --ring: #CAB3F9;
+  --chart-1: #A085FB;
+  --chart-2: #C98E53;
+  --chart-3: #136ACC;
+  --chart-4: #647303;
+  --chart-5: #04B3B0;
+  --chart-text-1: #F1F4F8;
+  --chart-text-2: #6EADCA;
+  --chart-text-3: #65D1A0;
+  --chart-text-4: #8A99A8;
+  --chart-text-5: #EBAF37;
+  --sidebar: #0B1219;
+  --sidebar-foreground: #BFC8D3;
+  --sidebar-primary: #30234E;
+  --sidebar-primary-foreground: #B38FF6;
+  --sidebar-accent: #1F2C39;
+  --sidebar-accent-foreground: #F1F4F8;
+  --sidebar-border: #2A3745;
+  --sidebar-ring: #CAB3F9;
+  --color-purple-500: #EBAF37;
+  --materia-accent-fill: #286CF4;
+  --materia-accent-fill-hover: #195DE4;
+  --materia-accent-text: #B38FF6;
+  --materia-bg-selected: #30234E;
+  --materia-chart-other: #647280;
+  --materia-danger-bg: #4D121B;
+  --materia-danger-fill: #D73341;
+  --materia-danger-fill-hover: #C02435;
+  --materia-info-bg: #0F2931;
+  --materia-on-accent: #FFFFFF;
+  --materia-on-danger: #FFFFFF;
+  --materia-success-bg: #152B1F;
+  --materia-text-heading: #F1F4F8;
+  --materia-warning-bg: #3B270C;
+}
+
+@layer base {
+  * {
+    outline-color: var(--ring);
+  }
+
+  h1, h2, h3, h4,
+  [data-slot="card-title"],
+  [data-slot="dialog-title"],
+  [data-slot="sheet-title"],
+  [data-slot="alert-dialog-title"] {
+    color: var(--materia-text-heading);
+  }
+}
+
+@layer utilities {
+  [class~="text-muted-foreground/40"],
+  [class~="text-muted-foreground/50"],
+  [class~="text-muted-foreground/60"],
+  [class~="text-muted-foreground/70"],
+  [class*="text-sidebar-foreground/"] {
+    color: var(--muted-foreground);
+  }
+
+  [class*="text-sidebar-primary-foreground/"] {
+    color: var(--sidebar-primary-foreground);
+  }
+}
+
+[class~="text-xs"][class~="opacity-70"] {
+  opacity: 1;
+}
+
+[data-qui-area="app-sidebar"] [data-slot="badge"] {
+  color: inherit;
+}
+
+[class~="bg-popover"] [class~="bg-foreground/[0.03]"] {
+  background-color: transparent;
+}
+
+[data-slot="dialog-content"],
+[data-slot="sheet-content"],
+[data-slot="alert-dialog-content"] {
+  --background: var(--popover);
+}
+
+button,
+[data-slot="button"] {
+  --border: var(--input);
+}
+
+[data-qui-area="mobile-nav"],
+[class~="data-[state=active]:text-primary"] {
+  --primary: var(--materia-accent-text);
+}
+
+[data-qui-area="torrent-row"][class~="bg-muted/40"] {
+  background-color: var(--card);
+}
+
+[data-qui-area="torrent-row"]:hover {
+  background-color: var(--accent);
+}
+
+[data-qui-area="dashboard-card"] g[fill*="var(--foreground) 88%"]:not([data-pointed]) {
+  fill: var(--chart-1);
+}
+
+[data-qui-area="dashboard-card"] span[style*="var(--foreground) 88%"] {
+  background: var(--chart-1) !important;
+}
+
+[data-qui-area="dashboard-card"] g[fill*="var(--foreground) 58%"]:not([data-pointed]) {
+  fill: var(--chart-2);
+}
+
+[data-qui-area="dashboard-card"] span[style*="var(--foreground) 58%"] {
+  background: var(--chart-2) !important;
+}
+
+[data-qui-area="dashboard-card"] g[fill*="var(--foreground) 36%"]:not([data-pointed]) {
+  fill: var(--chart-3);
+}
+
+[data-qui-area="dashboard-card"] span[style*="var(--foreground) 36%"] {
+  background: var(--chart-3) !important;
+}
+
+[data-qui-area="dashboard-card"] g[fill*="var(--foreground) 22%"]:not([data-pointed]) {
+  fill: var(--chart-4);
+}
+
+[data-qui-area="dashboard-card"] span[style*="var(--foreground) 22%"] {
+  background: var(--chart-4) !important;
+}
+
+[data-qui-area="dashboard-card"] g[fill*="var(--foreground) 13%"]:not([data-pointed]) {
+  fill: var(--chart-5);
+}
+
+[data-qui-area="dashboard-card"] span[style*="var(--foreground) 13%"] {
+  background: var(--chart-5) !important;
+}
+
+[data-qui-area="dashboard-card"] g[fill*="var(--muted-foreground) 30%"]:not([data-pointed]) {
+  fill: var(--materia-chart-other);
+}
+
+[data-qui-area="dashboard-card"] span[style*="var(--muted-foreground) 30%"] {
+  background: var(--materia-chart-other) !important;
+}
+
+[class~="bg-accent"],
+[class~="bg-accent/50"],
+[class~="bg-popover"] {
+  --accent: var(--materia-bg-selected);
+}
+
+[class~="bg-primary"],
+[class~="data-[state=checked]:bg-primary"] {
+  --primary: var(--materia-accent-fill);
+  --primary-foreground: var(--materia-on-accent);
+}
+
+.dark [class~="dark:bg-input/30"]:not([data-state="checked"], [data-state="indeterminate"]) {
+  background-color: var(--card);
+}
+
+.dark [data-slot="switch"][data-state="unchecked"] {
+  background-color: var(--input);
+}
+
+.dark [data-slot="switch-thumb"][data-state="unchecked"] {
+  background-color: var(--materia-on-accent);
+}
+
+.dark [class~="dark:hover:bg-input/50"]:hover {
+  background-color: var(--accent);
+}
+
+[class~="hover:bg-primary/90"]:hover {
+  background-color: var(--materia-accent-fill-hover);
+}
+
+[class~="bg-destructive"]:is(button, [data-slot="button"]) {
+  background-color: var(--materia-danger-fill);
+  color: var(--materia-on-danger);
+}
+
+[data-slot="badge"][class~="bg-destructive"] {
+  background-color: var(--materia-danger-bg);
+  color: var(--destructive);
+}
+
+:is([data-qui-area="torrent-row"], [data-qui-area="torrent-card"]) {
+  --primary: var(--info);
+}
+
+[data-slot="badge"][class~="bg-primary"] {
+  background-color: var(--materia-info-bg);
+  color: var(--info);
+}
+
+[class~="hover:bg-destructive/90"]:hover {
+  background-color: var(--materia-danger-fill-hover);
+}
+
+[class~="bg-primary/10"]:not([class~="absolute"]),
+[class~="bg-primary/15"] {
+  --primary: var(--materia-accent-text);
+  background-color: var(--materia-bg-selected);
+}
+
+[class~="bg-destructive/10"],
+[data-slot$="-menu-item"][data-variant="destructive"]:focus {
+  background-color: var(--materia-danger-bg);
+}
+
+[class~="bg-info/10"] {
+  background-color: var(--materia-info-bg);
+}
+
+[class~="bg-success/10"] {
+  background-color: var(--materia-success-bg);
+}
+
+[class~="bg-warning/10"],
+[class~="bg-purple-500/10"] {
+  background-color: var(--materia-warning-bg);
+}
+
+[role="tooltip"][class~="bg-primary"] {
+  background-color: var(--popover);
+  box-shadow: 0 0 0 1px var(--border);
+  color: var(--popover-foreground);
+}
+
+[role="tooltip"][class~="bg-primary"] [class~="fill-primary"] {
+  fill: var(--popover);
+}
+
+[class~="hover:border-muted-foreground/50"]:hover {
+  border-color: var(--muted-foreground);
+}
