@@ -272,7 +272,9 @@ resources are reverted on the next reconcile — Git is the only durable interfa
 **Backups:** [kopiur](https://github.com/home-operations/kopiur) runs in `kopiur-system`
 and owns one `ClusterRepository` (`materia`, a Kopia repository on
 `nas.internal:/mnt/apps/kopiur`); the `kopiur/secret` component distributes the repository
-password to every namespace that takes backups. The shared
+password to every namespace that takes backups, and to `restore-drill`, which only
+restores: a drill there loads the realm's newest database dumps into a private MySQL every
+Sunday and checks them. The shared
 [`kopiur/backup` component](../kubernetes/components/kopiur/backup) gives any app a
 `SnapshotPolicy` + `SnapshotSchedule` (scheduled snapshot into that repository) and a
 `Restore` that populates the PVC on a rebuild, parameterised per app with `KOPIUR_CAPACITY`

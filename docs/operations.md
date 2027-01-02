@@ -141,7 +141,8 @@ Defence in depth, roughly outermost-in:
   Ceph to keep two machines off one volume. The second group is the Postgres databases,
   which live on a node's own disk. Authentik's has replicas on the other nodes; those of
   tracearr and Silo stay down until the node returns or they are restored, fenced or not.
-  Neither command has been rehearsed.
+  Both commands were rehearsed on `matalos-c3` on 2027-01-02: the waiting apps ran again
+  within three minutes of the fence.
 - **`PodSecurityRefused`** (an app or a job does not start, and there is no pod to look at) →
   `kubectl get events -A --field-selector reason=FailedCreate` names the pod and the setting
   that `baseline` refuses. Change that setting. If the pod really needs it, take
