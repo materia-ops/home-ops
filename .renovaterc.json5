@@ -117,6 +117,13 @@
       automerge: false,
     },
     {
+      description: "Grafana versions wait for a person: an update can migrate the database, and its volume has no backup",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["docker.io/grafana/grafana"],
+      matchUpdateTypes: ["minor", "patch"],
+      automerge: false,
+    },
+    {
       description: "Auto-merge mise tools once all their checks are green",
       matchManagers: ["mise"],
       matchUpdateTypes: ["minor", "patch"],
