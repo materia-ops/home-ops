@@ -1,0 +1,314 @@
+---
+# yaml-language-server: $schema=https://schemas.materia.wtf/gateway.envoyproxy.io/envoyextensionpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: vitrine-palette
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: vitrine
+  lua:
+    - type: Inline
+      inline: |
+        local dark = [[
+            --vt-bg: #101820;
+            --vt-bg-subtle: #0B1219;
+            --vt-border: #2A3745;
+            --vt-border-strong: #697B8D;
+            --vt-chart-1: #A085FB;
+            --vt-chart-2: #C98E53;
+            --vt-chart-3: #136ACC;
+            --vt-chart-4: #647303;
+            --vt-chart-5: #04B3B0;
+            --vt-chart-6: #A25280;
+            --vt-chart-7: #647280;
+            --vt-chart-8: #647280;
+            --vt-chart-axis: #697B8D;
+            --vt-chart-grid: #2A3745;
+            --vt-chart-label: #8A99A8;
+            --vt-danger: #ED4851;
+            --vt-div-1: #87BAFD;
+            --vt-div-2: #4885DF;
+            --vt-div-3: #305289;
+            --vt-div-4: #30363D;
+            --vt-div-5: #704823;
+            --vt-div-6: #B9742E;
+            --vt-div-7: #E8AE69;
+            --vt-faint: #8A99A8;
+            --vt-info: #4CAAD3;
+            --vt-ink: #F1F4F8;
+            --vt-ink-2: #BFC8D3;
+            --vt-muted: #8A99A8;
+            --vt-seq-1: #202E47;
+            --vt-seq-2: #283F6A;
+            --vt-seq-3: #305394;
+            --vt-seq-4: #3D6BC2;
+            --vt-seq-5: #5889E6;
+            --vt-seq-6: #84AEFA;
+            --vt-seq-7: #BED5FF;
+            --vt-success: #65D1A0;
+            --vt-surface: #18232E;
+            --vt-surface-2: #1F2C39;
+            --vt-surface-3: #1F2C39;
+            --vt-warning: #EBAF37;
+        ]]
+        local added = {}
+        added.frame = [[
+        :root {
+          --accent: #2266ED !important;
+          --accent-hover: #0D53D9;
+          --accent-press: #0D53D9;
+          --accent-soft: #E8E2FB;
+          --accent-subtle: #E8E2FB;
+          --accent-text: #773BC3;
+          --bg: #EEF1F5;
+          --border: #D3D8DE;
+          --border-soft: #D3D8DE;
+          --border-strong: #8290A3;
+          --canvas: #F7F8FA;
+          --danger: #B11D29;
+          --danger-subtle: #FFDDDD;
+          --faint: #5A6472;
+          --info: #1B688A;
+          --info-subtle: #DFF4FC;
+          --ink: #0B0E14;
+          --ink-2: #39414B;
+          --materia-danger-fill: #CE3538;
+          --materia-danger-fill-hover: #B32228;
+          --materia-danger-mark: #C51A2B;
+          --materia-link: #0F43D7;
+          --materia-link-hover: #0833B0;
+          --materia-success-mark: #24986E;
+          --materia-warning-mark: #B6780B;
+          --muted: #5A6472;
+          --raised: #FFFFFF;
+          --ring: 0 0 0 2px #8B53DC;
+          --ring-border: #8B53DC;
+          --success: #00704E;
+          --success-subtle: #E0F7E9;
+          --surface: #FFFFFF;
+          --surface-2: #EFF2F6;
+          --surface-3: #EFF2F6;
+          --syn-attr: #01727C;
+          --syn-comment: #5A6472;
+          --syn-fn: #3964B8;
+          --syn-keyword: #7854AF;
+          --syn-number: #A15100;
+          --syn-punct: #5A6472;
+          --syn-string: #007642;
+          --syn-tag: #7854AF;
+          --syn-type: #01727C;
+          --warning: #865600;
+          --warning-subtle: #FFECCA;
+        }
+        [data-theme="dark"] {
+          --accent: #286CF4 !important;
+          --accent-hover: #195DE4;
+          --accent-press: #195DE4;
+          --accent-soft: #30234E;
+          --accent-subtle: #30234E;
+          --accent-text: #B38FF6;
+          --bg: #0B1219;
+          --border: #2A3745;
+          --border-soft: #2A3745;
+          --border-strong: #697B8D;
+          --canvas: #101820;
+          --danger: #F88280;
+          --danger-subtle: #4D121B;
+          --faint: #8A99A8;
+          --info: #6EADCA;
+          --info-subtle: #0F2931;
+          --ink: #F1F4F8;
+          --ink-2: #BFC8D3;
+          --materia-danger-fill: #D73341;
+          --materia-danger-fill-hover: #C02435;
+          --materia-danger-mark: #ED4851;
+          --materia-link: #7BA4FF;
+          --materia-link-hover: #A9C4FF;
+          --materia-success-mark: #65D1A0;
+          --materia-warning-mark: #EBAF37;
+          --muted: #8A99A8;
+          --raised: #223040;
+          --ring: 0 0 0 2px #CAB3F9;
+          --ring-border: #CAB3F9;
+          --success: #65D1A0;
+          --success-subtle: #152B1F;
+          --surface: #18232E;
+          --surface-2: #1F2C39;
+          --surface-3: #1F2C39;
+          --syn-attr: #4DBCC1;
+          --syn-comment: #8A99A8;
+          --syn-fn: #80AFEA;
+          --syn-keyword: #B8A1E5;
+          --syn-number: #DCA06A;
+          --syn-punct: #8A99A8;
+          --syn-string: #73BC8D;
+          --syn-tag: #B8A1E5;
+          --syn-type: #4DBCC1;
+          --warning: #EBAF37;
+          --warning-subtle: #3B270C;
+        }
+        .nav-item.active { background: var(--accent-soft); }
+        .anchor-chip, .comment-anchor, .cv-active, .nav-item.active, .share-vis-opt[aria-pressed="true"], .space-pick-opt[aria-checked="true"], .theme-card[aria-pressed="true"], .tl-item.current { --accent: var(--accent-text); }
+        .share-vis-opt[aria-pressed="true"] .share-vis-icon { color: var(--surface); }
+        .tabs a[aria-current="page"]::after, .tabs button[aria-selected="true"]::after { background: var(--accent-text); }
+        .acard-star.on, .star-btn.on { color: var(--accent-text); }
+        .consent-user button, .cv-text a, .link, .login-switch button { color: var(--materia-link); }
+        .acard-title:hover { color: var(--materia-link-hover); }
+        .btn-secondary, .input, .select, .sidebar-search, .textarea { border-color: var(--border-strong); }
+        .btn-danger { background: var(--materia-danger-fill); }
+        .btn-danger:hover:not(:disabled) { background: var(--materia-danger-fill-hover); }
+        :root .login-art { background: var(--surface-2); }
+        .callout.danger > svg { color: var(--materia-danger-mark); }
+        .callout.warning > svg, .editbar-stale > svg, .stage-banner > svg { color: var(--materia-warning-mark); }
+        .live-dot.on, .tl-item:first-child .tl-dot { --success: var(--materia-success-mark); }
+        .toast, .tooltip { --canvas: var(--ink); background: var(--raised); border: 1px solid var(--border-strong); }
+        .toast.success > svg { color: var(--materia-success-mark); }
+        .toast.error > svg { color: var(--materia-danger-mark); }
+        ]]
+        added.kit = [[
+        :root {
+          --vt-accent: #2266ED;
+          --vt-accent-contrast: #FFFFFF;
+          --vt-bg: #F7F8FA;
+          --vt-bg-subtle: #EEF1F5;
+          --vt-border: #D3D8DE;
+          --vt-border-strong: #8290A3;
+          --vt-chart-1: #8068DC;
+          --vt-chart-2: #8F5300;
+          --vt-chart-3: #0B4DA7;
+          --vt-chart-4: #8F9401;
+          --vt-chart-5: #049FA6;
+          --vt-chart-6: #8F185E;
+          --vt-chart-7: #818C9B;
+          --vt-chart-8: #818C9B;
+          --vt-chart-axis: #8290A3;
+          --vt-chart-grid: #D3D8DE;
+          --vt-chart-label: #5A6472;
+          --vt-danger: #C51A2B;
+          --vt-div-1: #0B4196;
+          --vt-div-2: #3573DA;
+          --vt-div-3: #9EC0F2;
+          --vt-div-4: #E5E8EC;
+          --vt-div-5: #E6BF97;
+          --vt-div-6: #B96F28;
+          --vt-div-7: #723E14;
+          --vt-faint: #5A6472;
+          --vt-info: #096C91;
+          --vt-ink: #0B0E14;
+          --vt-ink-2: #39414B;
+          --vt-muted: #5A6472;
+          --vt-seq-1: #DDE8FD;
+          --vt-seq-2: #BCD2F9;
+          --vt-seq-3: #91B5F4;
+          --vt-seq-4: #6593EB;
+          --vt-seq-5: #3870DF;
+          --vt-seq-6: #1A51BD;
+          --vt-seq-7: #123780;
+          --vt-success: #24986E;
+          --vt-surface: #FFFFFF;
+          --vt-surface-2: #EFF2F6;
+          --vt-surface-3: #EFF2F6;
+          --vt-warning: #B6780B;
+        }
+        @media screen and (prefers-color-scheme: dark) {
+          :root:where(:not([data-theme="light"])) { --vt-accent: #286CF4; }
+          :root:not([data-theme="light"]) {
+        ]] .. dark .. [[
+          }
+        }
+        @media screen {
+          :root:where([data-theme="dark"]) { --vt-accent: #286CF4; }
+          :root[data-theme="dark"] {
+        ]] .. dark .. [[
+          }
+        }
+        @supports (color: if(else: red)) {
+          :root {
+            --vt-accent-border: if(style(--vt-accent: #2266ED) or style(--vt-accent: #286CF4): light-dark(#773BC3, #B38FF6); else: color-mix(in oklab, var(--vt-accent) 38%, var(--vt-border)));
+            --vt-accent-hover: if(style(--vt-accent: #2266ED) or style(--vt-accent: #286CF4): light-dark(#0D53D9, #195DE4); else: color-mix(in oklab, var(--vt-accent-solid) 88%, var(--vt-ink)));
+            --vt-accent-soft: if(style(--vt-accent: #2266ED) or style(--vt-accent: #286CF4): light-dark(#E8E2FB, #30234E); else: color-mix(in oklab, var(--vt-accent) 13%, var(--vt-surface)));
+            --vt-accent-softer: if(style(--vt-accent: #2266ED) or style(--vt-accent: #286CF4): light-dark(#E8E2FB, #30234E); else: color-mix(in oklab, var(--vt-accent) 6%, var(--vt-surface)));
+            --vt-accent-solid: if(style(--vt-accent: #2266ED) or style(--vt-accent: #286CF4): light-dark(#2266ED, #286CF4); else: color-mix(in oklab, var(--vt-accent) 92%, black));
+            --vt-accent-text: if(style(--vt-accent: #2266ED) or style(--vt-accent: #286CF4): light-dark(#0F43D7, #7BA4FF); else: color-mix(in oklab, var(--vt-accent) 80%, var(--vt-ink)));
+            --vt-danger-soft: if(style(--vt-danger: #C51A2B) or style(--vt-danger: #ED4851): light-dark(#FFDDDD, #4D121B); else: color-mix(in oklab, var(--vt-danger) 12%, var(--vt-surface)));
+            --vt-danger-text: if(style(--vt-danger: #C51A2B) or style(--vt-danger: #ED4851): light-dark(#B11D29, #F88280); else: color-mix(in oklab, var(--vt-danger) 82%, var(--vt-ink)));
+            --vt-info-soft: if(style(--vt-info: #096C91) or style(--vt-info: #4CAAD3): light-dark(#DFF4FC, #0F2931); else: color-mix(in oklab, var(--vt-info) 12%, var(--vt-surface)));
+            --vt-info-text: if(style(--vt-info: #096C91) or style(--vt-info: #4CAAD3): light-dark(#1B688A, #6EADCA); else: color-mix(in oklab, var(--vt-info) 82%, var(--vt-ink)));
+            --vt-ring: if(style(--vt-accent: #2266ED) or style(--vt-accent: #286CF4): 0 0 0 2px light-dark(#8B53DC, #CAB3F9); else: 0 0 0 3px color-mix(in oklab, var(--vt-accent) 30%, transparent));
+            --vt-success-soft: if(style(--vt-success: #24986E) or style(--vt-success: #65D1A0): light-dark(#E0F7E9, #152B1F); else: color-mix(in oklab, var(--vt-success) 12%, var(--vt-surface)));
+            --vt-success-text: if(style(--vt-success: #24986E) or style(--vt-success: #65D1A0): light-dark(#00704E, #65D1A0); else: color-mix(in oklab, var(--vt-success) 82%, var(--vt-ink)));
+            --vt-warning-soft: if(style(--vt-warning: #B6780B) or style(--vt-warning: #EBAF37): light-dark(#FFECCA, #3B270C); else: color-mix(in oklab, var(--vt-warning) 14%, var(--vt-surface)));
+            --vt-warning-text: if(style(--vt-warning: #B6780B) or style(--vt-warning: #EBAF37): light-dark(#865600, #EBAF37); else: color-mix(in oklab, var(--vt-warning) 78%, var(--vt-ink)));
+          }
+          @layer vt-components {
+            .vt-badge--accent { --vt-badge-c: if(style(--vt-accent-text: light-dark(#0F43D7, #7BA4FF)): light-dark(#6F2CBD, #B594F4); else: var(--vt-accent-text)); }
+            .vt-btn--soft, :where(.markdown-alert, .vt-callout, .vt-card--accent) a:where(:not([class])) { color: if(style(--vt-accent-text: light-dark(#0F43D7, #7BA4FF)): light-dark(#6F2CBD, #B594F4); else: var(--vt-accent-text)); }
+            .vt-btn--danger { background: if(style(--vt-danger: #C51A2B) or style(--vt-danger: #ED4851): light-dark(#CE3538, #D73341); else: var(--vt-danger)); }
+            .vt-btn--danger:hover { background: if(style(--vt-danger: #C51A2B) or style(--vt-danger: #ED4851): light-dark(#B32228, #C02435); else: color-mix(in oklab, var(--vt-danger) 88%, black)); }
+          }
+        }
+        @layer vt-base {
+          pre, :not(pre) > code { background: var(--vt-bg-subtle); }
+        }
+        @layer vt-components {
+          .vt-slide--accent { --vt-faint: var(--vt-accent-contrast); --vt-ink-2: var(--vt-accent-contrast); --vt-muted: var(--vt-accent-contrast); }
+          .vt-slide--dark {
+            color-scheme: dark;
+            --vt-bg: #101820;
+            --vt-bg-subtle: #0B1219;
+            --vt-border: #2A3745;
+            --vt-faint: #8A99A8;
+            --vt-ink: #F1F4F8;
+            --vt-ink-2: #BFC8D3;
+            --vt-muted: #8A99A8;
+            --vt-surface: #18232E;
+            --vt-surface-2: #1F2C39;
+            background: var(--vt-bg);
+            color: var(--vt-ink);
+          }
+        }
+        pre code {
+          --vt-chart-1: light-dark(#3964B8, #80AFEA);
+          --vt-chart-2: light-dark(#007642, #73BC8D);
+          --vt-chart-3: light-dark(#A15100, #DCA06A);
+          --vt-chart-4: light-dark(#7854AF, #B8A1E5);
+        }
+        ]]
+        local function pick(headers)
+          local path = string.match(headers:get(":path") or "", "^[^?]*")
+          if path == "/_kit/kit.css" then
+            return "kit"
+          end
+          if string.match(path, "^/assets/index%-[%w_%-]+%.css") == path then
+            return "frame"
+          end
+        end
+        function envoy_on_request(request_handle)
+          local headers = request_handle:headers()
+          local part = pick(headers)
+          if part then
+            for _, name in ipairs({"accept-encoding", "if-modified-since", "if-none-match", "if-range", "range"}) do
+              headers:remove(name)
+            end
+            request_handle:streamInfo():dynamicMetadata():set("materia.palette", "part", part)
+          end
+        end
+        function envoy_on_response(response_handle)
+          local meta = response_handle:streamInfo():dynamicMetadata():get("materia.palette")
+          local headers = response_handle:headers()
+          if not meta or headers:get(":status") ~= "200" or headers:get("content-encoding") then
+            return
+          end
+          for _, name in ipairs({"accept-ranges", "content-length", "etag", "last-modified"}) do
+            headers:remove(name)
+          end
+          headers:replace("cache-control", "public, max-age=3600")
+          for chunk in response_handle:bodyChunks() do
+            if chunk:length() == 0 then
+              chunk:setBytes(added[meta["part"]])
+            end
+          end
+        end
