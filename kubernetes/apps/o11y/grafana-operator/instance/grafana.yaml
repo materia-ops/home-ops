@@ -116,4 +116,4 @@ spec:
       storageClassName: ceph-block
   disableDefaultSecurityContext: All
   # renovate: datasource=docker depName=docker.io/grafana/grafana
-  version: 12.4.1
+  version: 12.4.18
