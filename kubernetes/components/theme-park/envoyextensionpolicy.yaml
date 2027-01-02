@@ -24,7 +24,7 @@ spec:
           if not string.find(string.lower(contentType), "text/html") or headers:get("content-encoding") then
             return
           end
-          local css_url = "https://${THEME_PARK_SUBDOMAIN:-theme-park}.materia.wtf/css/base/${THEME_PARK_APP:-${APP}}/${THEME_PARK_THEME:-nord}.css"
+          local css_url = "https://${THEME_PARK_SUBDOMAIN:-theme-park}.materia.wtf/css/base/${THEME_PARK_APP:-${APP}}/${THEME_PARK_THEME:-materia}.css"
           local inject_str = '<link rel="stylesheet" type="text/css" href="' .. css_url .. '">'
           local seen = ""
           headers:remove("content-length")

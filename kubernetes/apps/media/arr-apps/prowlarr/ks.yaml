@@ -19,6 +19,7 @@ spec:
     substitute:
       APP: *app
       KOPIUR_NODE: matalos-c3
+      THEME_PARK_APP: arr
   prune: true
   sourceRef:
     kind: GitRepository

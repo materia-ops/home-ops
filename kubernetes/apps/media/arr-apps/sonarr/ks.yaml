@@ -7,6 +7,7 @@ metadata:
 spec:
   components:
     - ../../../../../components/kopiur/backup
+    - ../../../../../components/theme-park
     - ../../../../../components/zeroscaler
   dependsOn:
     - name: rook-ceph-cluster
@@ -18,6 +19,7 @@ spec:
       APP: *app
       KOPIUR_CAPACITY: 10Gi
       KOPIUR_NODE: matalos-c2
+      THEME_PARK_APP: arr
   prune: true
   sourceRef:
     kind: GitRepository
