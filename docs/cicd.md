@@ -241,8 +241,8 @@ Minor and patch bumps of these charts and images still wait for a person:
 - the cluster core: Kubernetes, Cilium, CoreDNS, Multus, Envoy Gateway, Rook-Ceph, the
   CSI drivers, the snapshot controller, OpenEBS and Flux, plus tuppr, etcd-defrag and
   the Intel GPU resource driver;
-- the databases: MySQL, CNPG Postgres and its operator charts, the TimescaleDB operand,
-  and Dragonfly and its operator;
+- the databases: MySQL, CNPG Postgres, its operator charts and its PgBouncer pooler image,
+  the TimescaleDB operand, and Dragonfly and its operator;
 - mysqld-exporter, because it runs in the realm database pod and a bump restarts MySQL;
 - qBittorrent, because trackers approve clients by version and going back below 5.3
   resets the WebUI settings. Its digest rebuilds still auto-merge;
